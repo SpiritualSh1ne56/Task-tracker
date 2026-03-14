@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid black;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .main-content {
+            margin: 20px;
+        }
+        .alert {
+            margin-top: 5px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid black;
+        }
+        .task-window {
+            border: 1px solid black;
+            border-radius: 15px;
+            width: 50%;
+            height: 200px;
+            margin: 20px auto;
+            background-color: #f9f9f9;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>TaskTracker</div>
+        <div>
+            Тестовый пользователь
+            <div class="alert">Пока регистрации нет</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <h1>Привет, Тестовый пользователь!</h1>
+        <h2>Сегодня у тебя неизвестно сколько активных задач</h2>
+    </div>
+
+    <div class="task-window"></div>
+
+</body>
+</html>
