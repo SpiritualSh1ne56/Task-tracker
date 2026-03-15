@@ -6,4 +6,4 @@ from django.shortcuts import render
 
 def main_page(request: WSGIRequest):
     context = {}
-    return render(request, "main_page.html", context)
+    return render(request, "pages/main_page.html", context)
