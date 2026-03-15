@@ -21,5 +21,5 @@ from app import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.main_page),
+    path('tasks/', views.tasks_page),
 ]

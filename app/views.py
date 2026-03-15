@@ -4,6 +4,6 @@ from django.shortcuts import render
 
 # Create your views here.
 
-def main_page(request: WSGIRequest):
+def tasks_page(request: WSGIRequest):
     context = {}
-    return render(request, "main_page.html", context)
+    return render(request, "tasks_page.html", context)
