@@ -1,57 +1,260 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}
+<!doctype html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Task Tracker</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 0;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 2px solid black;
-            padding: 10px;
-            margin-bottom: 20px;
-        }
-        .main-content {
-            margin: 20px;
-        }
-        .alert {
-            margin-top: 5px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid black;
-        }
-        .task-window {
-            border: 1px solid black;
-            border-radius: 15px;
-            width: 50%;
-            height: 200px;
-            margin: 20px auto;
-            background-color: #f9f9f9;
-            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}Task Tracker · S103{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+  {% block extra_css %}
+  <style>
+    /* Дополнительные стили для Task Tracker */
+    .task-tracker-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 16px 16px 0 0;
+      padding: 20px 30px;
+      margin-bottom: 0;
+    }
+
+    .task-tracker-header .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .user-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-badge {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      margin-top: 5px;
+      padding-top: 5px;
+    }
+
+    .main-content {
+      padding: 40px 20px;
+      text-align: center;
+      background: #f8f9fa;
+    }
+
+    .greeting-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 15px;
+    }
+
+    .task-stats {
+      color: #6c757d;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .task-window {
+      border: 2px solid #e9ecef;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      margin: 20px auto;
+      max-width: 900px;
+    }
+
+    .task-window:hover {
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .nav-buttons-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      padding: 30px;
+    }
+
+    .nav-link-btn {
+      min-width: 130px;
+      padding: 12px 24px;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 50px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      border: 2px solid transparent;
+    }
+
+    .nav-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      text-decoration: none;
+    }
+
+    .nav-link-btn:active {
+      transform: translateY(0);
+    }
+
+    .feedback-area {
+      border-top: 1px solid #e9ecef;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 0 0 20px 20px;
+    }
+
+    .feedback-badge {
+      background: #e9ecef;
+      padding: 5px 15px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: #495057;
+      display: inline-block;
+    }
+
+    @media (max-width: 768px) {
+      .greeting-title {
+        font-size: 1.8rem;
+      }
+
+      .nav-link-btn {
+        min-width: 110px;
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+
+      .nav-buttons-grid {
+        gap: 12px;
+        padding: 20px;
+      }
+    }
+  </style>
+  {% endblock %}
 </head>
+
 <body>
+<div class="animated-bg"></div>
+<div class="app">
+  <header>
+    {% include 'base/menu.html' %}
+  </header>
 
-    <div class="header">
-        <div>TaskTracker</div>
-        <div>
-            Тестовый пользователь
-            <div class="alert">Пока регистрации нет</div>
+  <main>
+    <div class="container py-4">
+      {% block content %}
+      <!-- Блок Task Tracker -->
+      <div class="task-tracker-container">
+        <!-- Шапка Task Tracker -->
+        <div class="task-tracker-header shadow-sm">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="logo">
+              <i class="bi bi-check2-square"></i> TaskTracker
+            </div>
+            <div class="user-card text-end">
+              <div class="fw-semibold">Тестовый пользователь</div>
+              <div class="alert-badge small">⚡ Пока регистрации нет</div>
+            </div>
+          </div>
         </div>
+
+        <!-- Основной контент -->
+        <div class="main-content">
+          <h1 class="greeting-title">Привет, Тестовый пользователь!</h1>
+          <div class="task-stats">
+            <span class="badge bg-secondary bg-opacity-10 text-dark p-3">
+              📊 Сегодня у тебя неизвестно сколько активных задач
+            </span>
+          </div>
+        </div>
+
+        <!-- Центральная рамка со ссылками на другие страницы -->
+        <div class="task-window">
+          <div class="nav-buttons-grid">
+            <!-- ИСПРАВЛЕНО: добавлены правильные URL-имена -->
+            <a href="{% url 'tasks' %}" class="btn btn-outline-primary nav-link-btn">
+              <span>📋</span> Задачи
+            </a>
+            <a href="{% url 'profile' %}" class="btn btn-outline-success nav-link-btn">
+              <span>👤</span> Профиль
+            </a>
+            <a href="{% url 'teams' %}" class="btn btn-outline-info nav-link-btn">
+              <span>👥</span> Команды
+            </a>
+            <a href="{% url 'minigame' %}" class="btn btn-outline-warning nav-link-btn">
+              <span>🎮</span> Мини-Игра
+            </a>
+            <a href="{% url 'rating' %}" class="btn btn-outline-danger nav-link-btn">
+              <span>🏆</span> Рейтинг
+            </a>
+            <a href="{% url 'settings' %}" class="btn btn-outline-secondary nav-link-btn">
+              <span>⚙️</span> Настройки
+            </a>
+          </div>
+
+          <div class="feedback-area text-center">
+            <div class="feedback-badge">
+              🔗 Перейдите по ссылкам для навигации по разделам
+            </div>
+            <div class="mt-2 small text-muted">
+              Доступные разделы: Задачи, Профиль, Команды, Мини-Игра, Рейтинг, Настройки
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endblock %}
     </div>
+  </main>
 
-    <div class="main-content">
-        <h1>Привет, Тестовый пользователь!</h1>
-        <h2>Сегодня у тебя неизвестно сколько активных задач</h2>
+  <footer class="border-top mt-5">
+    <div class="container small py-3">
+      S103 · TaskTracker · {% now "Y" %}
     </div>
+  </footer>
 
-    <div class="task-window"></div>
+  {% block extra_js %}
+  <script>
+    // Добавляем Bootstrap Icons
+    if (!document.querySelector('link[href*="bootstrap-icons"]')) {
+      const bootstrapIcons = document.createElement('link');
+      bootstrapIcons.rel = 'stylesheet';
+      bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
+      document.head.appendChild(bootstrapIcons);
+    }
 
+    // Анимация появления при загрузке страницы
+    const taskWindow = document.querySelector('.task-window');
+    if (taskWindow) {
+      taskWindow.style.opacity = '0';
+      taskWindow.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        taskWindow.style.transition = 'all 0.5s ease';
+        taskWindow.style.opacity = '1';
+        taskWindow.style.transform = 'translateY(0)';
+      }, 100);
+    }
+  </script>
+  {% endblock %}
+</div>
 </body>
 </html>
