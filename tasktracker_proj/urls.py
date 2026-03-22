@@ -5,5 +5,5 @@ from app import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('leaderboard/', views.leaders_page()),
+    path('leaderboard/', views.leaders_page),
 ]
