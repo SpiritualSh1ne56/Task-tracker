@@ -127,7 +127,7 @@ class Task(models.Model):
         verbose_name="Статус"
     )
     priority = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Priority.choices,
         default=Priority.MEDIUM,
         verbose_name="Приоритет"
