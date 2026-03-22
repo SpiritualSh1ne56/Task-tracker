@@ -9,95 +9,175 @@
 
 <style>
     h2{
-        margin: 0;
-    }
+    margin: 0;
+}
 
-    .prof{
-        margin-top: 27px;
-        width: 100%;
-        display: flex;
-        justify-content: end;
-    }
 
-    header{
-        width: 100%;
-        display: flex;
-        height: 100px;
-        border-color: black;
-        border-radius: 4px;
-    }
+body{
+    width: 96%;
+    margin: 0;
+    background: linear-gradient(to right, rgb(247, 214, 238), rgb(236, 237, 238));
+}
 
-    .icon{
-        height: 30px;
-        width: 30px;
-        background-color: red;
-        margin-right: 10px;
-    }
+.prof{
+    margin-right: 50px;
+    margin-top: 27px;
+    width: 100%;
+    display: flex;
+    justify-content: end;
+}
 
-    .title{
-        padding: 0;
-        display: flex;
-    }
+header{
+    padding: 0 10px;
+    width: 102%;
+    display: flex;
+    height: 100px;
 
-    .s1{
-        width: 100%;
-        display: flex;
-        justify-content: center;
-    }
+    border-color: black;
+    border-bottom: 1px solid;
+}
 
-    .tt1{
-        margin: 10px;
-    }
+.icon{
+    height: 30px;
+    width: 30px;
+    background-color: red;
+    margin-right: 10px;
+    border-radius: 100%;
 
-    .TasksTitle{
-        height: 100px;
-        width: 300px;
-        background-color: blueviolet;
-        text-align: center;
-    }
+    transition-duration: 0.3s;
+}
 
-    .s2{
-        max-height: 500px;
-        width: 100%;
-        margin-top: 20px;
-        display: flex;
-        justify-content: center;
+.icon:hover{
+    transform: scale(110%);
+}
 
-        padding: 20px;
-    }
+.title{
+    padding: 0;
+    display: flex;
+}
 
-    .tasksmenu{
-        width: 80%;
-        height: 100%;
-        background-color: palevioletred;
-        display: flex;
-        flex-flow: row wrap;
-        padding: 20px;
-    }
+.s1{
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
 
-    .task{
-        padding: 0;
-        height: 100px;
-        width: 23.33%;
-        background-color: aqua;
-        display: flex;
-        margin: 50px 5% 50px 5%;
-    }
+.tt1{
+    margin: 10px;
+}
 
-    .AddBtn{
-        height: 100px;
-        width: 100%;
-        display: flex;
-        justify-content: end;
-    }
+.TasksTitle{
+    height: 100px;
+    width: 300px;
+    background-color: rgb(209, 172, 243);
+    text-align: center;
+    border-radius: 40px;
+    box-shadow: 1px 2px 2px;
+}
 
-    #Addbtn{
-        height: 80%;
-        width: 120px;
-        background-color: brown;
-        margin: 20px;
-        margin-right: 100px;
-    }
+
+.s2{
+    max-height: 500px;
+    width: 100%;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.tasksmenu{
+    width: 80%;
+    height: 100%;
+    background-color: rgb(230, 177, 195);
+    display: flex;
+    flex-flow: row wrap;
+    padding: 20px;
+    border-radius: 40px;
+
+    box-shadow: 3px 3px 3px;
+}
+
+.task{
+    padding: 10px;
+    height: 90px;
+    width: 20%;
+    margin: 50px 5% 50px 5%;
+    border-radius: 15px;
+    display: flex;
+    background-color: white;
+    box-shadow: 1px 1px 1px;
+
+    transition-duration: 0.3s;
+}
+
+.task:hover{
+    transform: scale(105%);
+}
+
+.AddBtn{
+    height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: end;
+}
+
+#Addbtn{
+    height: 80%;
+    width: 120px;
+    background: linear-gradient(to right, white, rgb(197, 44, 202));
+    margin: 20px;
+    margin-right: 100px;
+    border-radius: 15px;
+    border-width: 0;
+
+    box-shadow: 1px 1px 1px;
+
+    transition-duration: 0.3s;
+}
+
+#Addbtn:hover{
+    transform: scale(105%);
+}
+
+.teamTag{
+    width: 40%;
+    height: 20px;
+    background-color: rgb(216, 112, 112);
+    border-radius: 40px;
+    text-align: center;
+    color: white;
+    font-size: small;
+}
+
+.taskStatus{
+    margin-top: 10px;
+    display: flex;
+}
+
+.taskName{
+    margin-left: 10px;
+}
+
+.taskDeadline{
+    margin: 5px 0 0 28px;
+}
+
+.taskStage{
+    height: 18px;
+    width: 20px;
+    border-radius: 100%;
+    background-color: red;
+    bottom: 15px;
+    left: 15px;
+    position: relative;
+}
+
+.taskMainBlock{
+    width: 100%;
+
+}
 </style>
 
 <body>
@@ -122,11 +202,47 @@
     </section>
     <section class="s2">
         <div class="tasksmenu">
-        <div class="task"></div>
-        <div class="task"></div>
-        <div class="task"></div>
 
-        <div class="AddBtn"><input type="button" id="Addbtn" value="Новая задача"></div>
+        <div class="task">
+            <div class="taskMainBlock">
+            <div class="teamTag">Команда 1</div>
+            <div class="taskStatus">
+                <input type="checkbox" class="statusBox">
+                <div class="taskName">merg request</div>
+            </div>
+            <div class="taskDeadline">Срок: --:--</div>
+            </div>
+
+            <div class="taskStage"></div>
+        </div>
+
+        <div class="task">
+            <div class="taskMainBlock">
+            <div class="teamTag">Команда 1</div>
+            <div class="taskStatus">
+                <input type="checkbox" class="statusBox">
+                <div class="taskName">merg request</div>
+            </div>
+            <div class="taskDeadline">Срок: --:--</div>
+            </div>
+
+            <div class="taskStage"></div>
+        </div>
+
+        <div class="task">
+            <div class="taskMainBlock">
+            <div class="teamTag">Команда 1</div>
+            <div class="taskStatus">
+                <input type="checkbox" class="statusBox">
+                <div class="taskName">merg request</div>
+            </div>
+            <div class="taskDeadline">Срок: --:--</div>
+            </div>
+
+            <div class="taskStage"></div>
+        </div>
+
+        <div class="AddBtn"><input type="button" id="Addbtn" value="+Новая задача"></div>
         </div>
     </section>
 </main>
