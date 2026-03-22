@@ -18,6 +18,9 @@ def profile_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/profile_page.html", context)
 
+def autorization_page(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/autorization_page.html", context)
 
 def teams_page(request: WSGIRequest):
     context = {}

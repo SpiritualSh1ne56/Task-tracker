@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.main_page, name='index'),
     path('tasks_page/', views.task_page, name='tasks'),
+    path('authorization_page/', views.autorization_page, name ='authorization'),
     path('profile_page/', views.profile_page, name='profile'),
     path('teams_page/', views.teams_page, name='teams'),
     path('minigame_page/', views.minigame_page, name='minigame'),
