@@ -571,7 +571,7 @@
                                 </div>
                             </div>
                             <div class="radar-legend">
-                                ${this.skills.map((val, i) => `<div class="legend-item"><span class="legend-dot" style="background: ${SKILL_COLORS[SKILL_LABELS[i]]};"></span> ${SKILL_LABELS[i].substring(0, 4)} ${val}%</div>`).join('')}
+                                ${this.skills.map((val, i) => `<div class="legend-item"><span class="legend-dot" style="background: ${SKILL_COLORS[SKILL_LABELS[i]]};"></span> ${SKILL_LABELS[i] === 'Frontend' ? 'Front' : SKILL_LABELS[i] === 'Design' ? 'Des' : SKILL_LABELS[i].substring(0, 4)} ${val}%</div>`).join('')}
                             </div>
                         </div>
                         <div class="member-header">
@@ -614,7 +614,7 @@
             generateRadarPoints() {
                 const centerX = 90;
                 const centerY = 90;
-                const maxRadius = 65;
+                const maxRadius = 55;
                 const points = [];
                 const angleStep = 72 * Math.PI / 180;
                 const startAngle = -Math.PI / 2;
@@ -656,7 +656,7 @@
                 status: 'busy',
                 tasks: 8,
                 completion: 95,
-                skills: [15, 95, 5, 10, 85]
+                skills: [100, 100, 100, 100, 100]
             }),
             new TeamMember({
                 name: 'Mike Wilson',
@@ -676,7 +676,7 @@
                 status: 'offline',
                 tasks: 6,
                 completion: 100,
-                skills: [5, 45, 20, 95, 10]
+                skills: [75, 45, 60, 35, 43]
             }),
             new TeamMember({
                 name: 'David Lee',
