@@ -18,10 +18,13 @@ def profile_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/profile_page.html", context)
 
-def autorization_page(request: WSGIRequest):
+def authorization_page(request: WSGIRequest):
     context = {}
-    return render(request, "pages/autorization_page.html", context)
+    return render(request, "pages/authorization_page.html", context)
 
+def authorization_page2(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/authorization_page2.html", context)
 def teams_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/teams_page.html", context)
