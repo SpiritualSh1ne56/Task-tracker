@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Магазин - TaskTracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1>Магазин скинов</h1>
+        <div class="badge bg-primary fs-5">
+            Ваш XP: <span id="user-xp">{{ user_xp }}</span>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-pills mb-4" id="shopTabs" role="tablist">
+    {% for item_type, items in items_by_type.items %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if forloop.first %}active{% endif %} {% if not items %}disabled text-secondary{% endif %}"
+                id="tab-{{ item_type.0 }}"
+                data-bs-toggle="pill"
+                data-bs-target="#pane-{{ item_type.0 }}"
+                type="button"
+                role="tab"
+                {% if not items %}disabled{% endif %}>
+            {{ item_type.1 }}
+            {% if not items %}<small>(нет)</small>{% endif %}
+        </button>
+    </li>
+    {% endfor %}
+</ul>
+
+<div class="tab-content" id="shopTabsContent">
+    {% for item_type, items in items_by_type.items %}
+    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}"
+         id="pane-{{ item_type.0 }}"
+         role="tabpanel">
+        
+        {% if items %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            {% for item in items %}
+            <div class="col">
+                <div class="card h-100 shop-item" data-item-id="{{ item.id }}" data-price="{{ item.price }}">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 150px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                        <span class="text-white">Нет изображения</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <p class="card-text small text-muted">{{ item.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-warning text-dark">{{ item.formatted_price }}</span>
+                            
+                            {% if item.id in owned_styles %}
+                                {% with active_style=active_styles|get_item:item_type.0 %}
+                                {% if active_style and active_style.style_id == item.id %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% else %}
+                                    <button class="btn btn-sm btn-outline-primary activate-btn"
+                                            data-item-id="{{ item.id }}"
+                                            data-style-id="{{ owned_styles|get_item:item.id }}">
+                                        Активировать
+                                    </button>
+                                {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <button class="btn btn-sm btn-primary buy-btn"
+                                        data-item-id="{{ item.id }}"
+                                        {% if user_xp < item.price %}disabled{% endif %}>
+                                    Купить
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-secondary">
+            Товаров данной категории пока нет в магазине.
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const buyButtons = document.querySelectorAll('.buy-btn');
+    const activateButtons = document.querySelectorAll('.activate-btn');
+    const userXpEl = document.getElementById('user-xp');
+    
+    buyButtons.forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const itemId = this.dataset.itemId;
+            
+            try {
+                const response = await fetch(`/shop/buy/${itemId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    userXpEl.textContent = data.new_xp;
+                    location.reload();
+                } else {
+                    alert(data.error || 'Ошибка при покупке');
+                }
+            } catch (e) {
+                alert('Ошибка при покупке');
+            }
+        });
+    });
+    
+    activateButtons.forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const styleId = this.dataset.styleId;
+            
+            try {
+                const response = await fetch(`/shop/activate/${styleId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Ошибка при активации');
+                }
+            } catch (e) {
+                alert('Ошибка при активации');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
