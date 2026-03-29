@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -9,6 +10,24 @@ from .forms import TaskForm
 from .models import Task
 
 DATABASE_ERRORS = (OperationalError, ProgrammingError)
+
+BOARD_COLUMNS = (
+    {
+        "status": Task.Status.TODO,
+        "title": "К выполнению",
+        "hint": "Новые и ожидающие задачи.",
+    },
+    {
+        "status": Task.Status.IN_PROGRESS,
+        "title": "В работе",
+        "hint": "Активные задачи и задачи на проверке.",
+    },
+    {
+        "status": Task.Status.DONE,
+        "title": "Выполнено",
+        "hint": "Финальная колонка.",
+    },
+)
 
 
 def _dashboard_context():
@@ -26,6 +45,20 @@ def _dashboard_context():
 def _database_unavailable_response(request, redirect_to="app:home"):
     messages.warning(request, "Database tables are not ready yet. Run migrations and try again.")
     return redirect(redirect_to)
+
+
+def _advance_target_status(current_status):
+    return {
+        Task.Status.TODO: Task.Status.IN_PROGRESS,
+        Task.Status.IN_PROGRESS: Task.Status.DONE,
+        Task.Status.REVIEW: Task.Status.DONE,
+    }.get(current_status)
+
+
+def _task_belongs_to_column(task, column_status):
+    if column_status == Task.Status.IN_PROGRESS:
+        return task.status in {Task.Status.IN_PROGRESS, Task.Status.REVIEW}
+    return task.status == column_status
 
 
 def main(request):
@@ -55,21 +88,25 @@ def main(request):
 
 
 def task_list(request):
-    """Render all tasks with optional filtering by status."""
+    """Render tasks as a three-column board."""
 
-    selected_status = request.GET.get("status", "")
     try:
-        tasks = Task.objects.all()
-        if selected_status in Task.Status.values:
-            tasks = tasks.filter(status=selected_status)
+        tasks = list(Task.objects.all())
     except DATABASE_ERRORS:
         messages.warning(request, "Task table is missing. Run migrations to load tasks.")
         tasks = []
 
+    columns = [
+        {
+            **column,
+            "tasks": [task for task in tasks if _task_belongs_to_column(task, column["status"])],
+        }
+        for column in BOARD_COLUMNS
+    ]
+
     context = {
-        "tasks": tasks,
-        "selected_status": selected_status,
-        "status_choices": Task.Status.choices,
+        "columns": columns,
+        "task_count": len(tasks),
     }
     return render(request, "app/task_list.html", context)
 
@@ -148,18 +185,46 @@ def task_toggle_status(request, pk):
 
     try:
         task = get_object_or_404(Task, pk=pk)
-        next_status_map = {
-            Task.Status.TODO: Task.Status.IN_PROGRESS,
-            Task.Status.IN_PROGRESS: Task.Status.DONE,
-            Task.Status.DONE: Task.Status.TODO,
-        }
-        task.status = next_status_map[task.status]
+        next_status = _advance_target_status(task.status)
+        if next_status is None:
+            messages.info(request, f'"{task.title}" is already in the final column.')
+            return redirect(request.POST.get("next") or task)
+        task.status = next_status
         task.save(update_fields=["status", "updated_at"])
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
 
     messages.success(request, f'"{task.title}" moved to {task.get_status_display().lower()}.')
     return redirect(request.POST.get("next") or task)
+
+
+@require_POST
+def task_move(request, pk):
+    """Move a task to the next allowed board column via drag and drop."""
+
+    try:
+        task = get_object_or_404(Task, pk=pk)
+        target_status = request.POST.get("status")
+        allowed_target = _advance_target_status(task.status)
+
+        if target_status != allowed_target:
+            return JsonResponse(
+                {"error": "Tasks can only be moved forward to the next column."},
+                status=400,
+            )
+
+        task.status = target_status
+        task.save(update_fields=["status", "updated_at"])
+    except DATABASE_ERRORS:
+        return JsonResponse({"error": "Database tables are not ready yet."}, status=503)
+
+    return JsonResponse(
+        {
+            "status": task.status,
+            "status_label": task.get_status_display(),
+            "message": f'"{task.title}" moved to {task.get_status_display().lower()}.',
+        }
+    )
 
 
 def task_delete(request, pk):

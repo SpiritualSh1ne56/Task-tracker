@@ -11,5 +11,6 @@ urlpatterns = [
     path("tasks/<int:pk>/", views.task_detail, name="task-detail"),
     path("tasks/<int:pk>/edit/", views.task_update, name="task-update"),
     path("tasks/<int:pk>/toggle-status/", views.task_toggle_status, name="task-toggle-status"),
+    path("tasks/<int:pk>/move/", views.task_move, name="task-move"),
     path("tasks/<int:pk>/delete/", views.task_delete, name="task-delete"),
 ]

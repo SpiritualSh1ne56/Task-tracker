@@ -54,11 +54,21 @@
                 {% endif %}
 
                 <div class="action-stack" style="margin-top: 1.25rem;">
-                    <form method="post" action="{% url 'app:task-toggle-status' task.pk %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{% url 'app:task-detail' task.pk %}">
-                        <button type="submit">Advance status</button>
-                    </form>
+                    {% if task.status == "todo" %}
+                        <form method="post" action="{% url 'app:task-toggle-status' task.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'app:task-detail' task.pk %}">
+                            <button type="submit">Move to "В работе"</button>
+                        </form>
+                    {% elif task.status == "in_progress" or task.status == "review" %}
+                        <form method="post" action="{% url 'app:task-toggle-status' task.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'app:task-detail' task.pk %}">
+                            <button type="submit">Move to "Выполнено"</button>
+                        </form>
+                    {% else %}
+                        <p class="helper">This task is already in the final column.</p>
+                    {% endif %}
                     <div class="task-actions">
                         <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
                         <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
