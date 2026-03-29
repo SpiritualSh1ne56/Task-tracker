@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -6,8 +8,27 @@ from django.views.decorators.http import require_POST
 from .forms import TaskForm
 from .models import Task
 
+DATABASE_ERRORS = (OperationalError, ProgrammingError)
 
-def home(request):
+
+def _dashboard_context():
+    return {
+        "total_tasks": 0,
+        "todo_tasks": 0,
+        "in_progress_tasks": 0,
+        "done_tasks": 0,
+        "overdue_tasks": 0,
+        "recent_tasks": [],
+        "urgent_tasks": [],
+    }
+
+
+def _database_unavailable_response(request, redirect_to="app:home"):
+    messages.warning(request, "Database tables are not ready yet. Run migrations and try again.")
+    return redirect(redirect_to)
+
+
+def main(request):
     """Render the main dashboard page."""
 
     status_counts = {
@@ -29,6 +50,7 @@ def home(request):
         "recent_tasks": recent_tasks,
         "urgent_tasks": urgent_tasks,
     }
+
     return render(request, "app/home.html", context)
 
 
@@ -36,9 +58,13 @@ def task_list(request):
     """Render all tasks with optional filtering by status."""
 
     selected_status = request.GET.get("status", "")
-    tasks = Task.objects.all()
-    if selected_status in Task.Status.values:
-        tasks = tasks.filter(status=selected_status)
+    try:
+        tasks = Task.objects.all()
+        if selected_status in Task.Status.values:
+            tasks = tasks.filter(status=selected_status)
+    except DATABASE_ERRORS:
+        messages.warning(request, "Task table is missing. Run migrations to load tasks.")
+        tasks = []
 
     context = {
         "tasks": tasks,
@@ -51,19 +77,34 @@ def task_list(request):
 def task_detail(request, pk):
     """Render a single task page."""
 
-    task = get_object_or_404(Task, pk=pk)
+    try:
+        task = get_object_or_404(Task, pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
     return render(request, "app/task_detail.html", {"task": task})
 
 
+@login_required
 def task_create(request):
     """Create a new task."""
 
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before creating tasks.")
+        return redirect("app:task-list")
+
     if request.method == "POST":
-        form = TaskForm(request.POST)
-        if form.is_valid():
-            task = form.save()
-            messages.success(request, "Task created successfully.")
-            return redirect(task)
+        try:
+            form = TaskForm(request.POST)
+            if form.is_valid():
+                task = form.save(commit=False)
+                task.team = membership.team
+                task.author = membership
+                task.save()
+                messages.success(request, "Task created successfully.")
+                return redirect(task)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
     else:
         form = TaskForm()
 
@@ -77,13 +118,20 @@ def task_create(request):
 def task_update(request, pk):
     """Update an existing task."""
 
-    task = get_object_or_404(Task, pk=pk)
+    try:
+        task = get_object_or_404(Task, pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+
     if request.method == "POST":
-        form = TaskForm(request.POST, instance=task)
-        if form.is_valid():
-            task = form.save()
-            messages.success(request, "Task updated successfully.")
-            return redirect(task)
+        try:
+            form = TaskForm(request.POST, instance=task)
+            if form.is_valid():
+                task = form.save()
+                messages.success(request, "Task updated successfully.")
+                return redirect(task)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
     else:
         form = TaskForm(instance=task)
 
@@ -98,14 +146,18 @@ def task_update(request, pk):
 def task_toggle_status(request, pk):
     """Move a task through its workflow states."""
 
-    task = get_object_or_404(Task, pk=pk)
-    next_status_map = {
-        Task.Status.TODO: Task.Status.IN_PROGRESS,
-        Task.Status.IN_PROGRESS: Task.Status.DONE,
-        Task.Status.DONE: Task.Status.TODO,
-    }
-    task.status = next_status_map[task.status]
-    task.save(update_fields=["status", "updated_at"])
+    try:
+        task = get_object_or_404(Task, pk=pk)
+        next_status_map = {
+            Task.Status.TODO: Task.Status.IN_PROGRESS,
+            Task.Status.IN_PROGRESS: Task.Status.DONE,
+            Task.Status.DONE: Task.Status.TODO,
+        }
+        task.status = next_status_map[task.status]
+        task.save(update_fields=["status", "updated_at"])
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+
     messages.success(request, f'"{task.title}" moved to {task.get_status_display().lower()}.')
     return redirect(request.POST.get("next") or task)
 
@@ -113,11 +165,18 @@ def task_toggle_status(request, pk):
 def task_delete(request, pk):
     """Delete a task after confirmation."""
 
-    task = get_object_or_404(Task, pk=pk)
+    try:
+        task = get_object_or_404(Task, pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+
     if request.method == "POST":
-        task_title = task.title
-        task.delete()
-        messages.success(request, f'"{task_title}" was deleted.')
-        return redirect("app:task-list")
+        try:
+            task_title = task.title
+            task.delete()
+            messages.success(request, f'"{task_title}" was deleted.')
+            return redirect("app:task-list")
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
 
     return render(request, "app/task_confirm_delete.html", {"task": task})

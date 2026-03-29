@@ -29,6 +29,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'app.middleware.DefaultAccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -99,3 +100,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+AUTO_LOGIN_DEFAULT_ACCOUNT = True
+DEFAULT_AUTOLOGIN_USERNAME = "demo"
+DEFAULT_AUTOLOGIN_EMAIL = "demo@example.com"
+DEFAULT_AUTOLOGIN_PASSWORD = "demo12345"
+DEFAULT_TEAM_NAME = "Demo Team"
+DEFAULT_TEAM_INVITE_CODE = "DEMO2026"

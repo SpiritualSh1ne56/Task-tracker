@@ -1,0 +1,40 @@
+{% extends "app/base.html" %}
+
+{% block title %}Log in | TaskTracker{% endblock %}
+
+{% block content %}
+    <section class="editor-shell">
+        <div class="screen-pill">
+            <div>
+                <span class="eyebrow">Account</span>
+                <strong>Log in to create tasks</strong>
+                <span>Only authorized users can open the task creation form.</span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <form method="post" class="field">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit">Log in</button>
+            </form>
+        </div>
+    </section>
+{% endblock %}
