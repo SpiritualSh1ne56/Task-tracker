@@ -37,3 +37,7 @@ def rating_page(request: WSGIRequest):
 def settings_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/settings_page.html", context)
+
+def team_page(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/team.html", context)
