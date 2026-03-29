@@ -14,9 +14,11 @@
 
 
 body{
+
+    transform: translateX(calc(0.5% + 1px));
     width: 96%;
     margin: 0;
-    background: linear-gradient(to right, rgb(247, 214, 238), rgb(236, 237, 238));
+    background: linear-gradient(to right, rgb(247, 214, 238), rgb(206, 225, 245));
 }
 
 .prof{
@@ -49,6 +51,7 @@ header{
 
 .icon:hover{
     transform: scale(110%);
+    border-radius: 10px;
 }
 
 .title{
@@ -126,7 +129,7 @@ header{
 #Addbtn{
     height: 80%;
     width: 120px;
-    background: linear-gradient(to right, white, rgb(197, 44, 202));
+    background-color:rgb(241, 205, 255);
     margin: 20px;
     margin-right: 100px;
     border-radius: 15px;
@@ -178,6 +181,7 @@ header{
     width: 100%;
 
 }
+
 </style>
 
 <body>
@@ -202,7 +206,6 @@ header{
     </section>
     <section class="s2">
         <div class="tasksmenu">
-
         <div class="task">
             <div class="taskMainBlock">
             <div class="teamTag">Команда 1</div>
@@ -216,36 +219,20 @@ header{
             <div class="taskStage"></div>
         </div>
 
-        <div class="task">
-            <div class="taskMainBlock">
-            <div class="teamTag">Команда 1</div>
-            <div class="taskStatus">
-                <input type="checkbox" class="statusBox">
-                <div class="taskName">merg request</div>
-            </div>
-            <div class="taskDeadline">Срок: --:--</div>
-            </div>
 
-            <div class="taskStage"></div>
-        </div>
 
-        <div class="task">
-            <div class="taskMainBlock">
-            <div class="teamTag">Команда 1</div>
-            <div class="taskStatus">
-                <input type="checkbox" class="statusBox">
-                <div class="taskName">merg request</div>
-            </div>
-            <div class="taskDeadline">Срок: --:--</div>
-            </div>
 
-            <div class="taskStage"></div>
-        </div>
 
         <div class="AddBtn"><input type="button" id="Addbtn" value="+Новая задача"></div>
         </div>
     </section>
 </main>
+
+<footer>
+    <p class="footerP"></p>
+    <p class="footerP"></p>
+    <p class="footerP"></p>
+</footer>
 
 </body>
 </html>
