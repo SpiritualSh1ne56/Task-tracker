@@ -28,4 +28,5 @@ urlpatterns = [
     path('minigame_page/', views.minigame_page, name='minigame'),
     path('rating_page/', views.rating_page, name='rating'),
     path('settings_page/', views.settings_page, name='settings'),
+    path('shop_page/', views.shop_page, name='shop'),
 ]
