@@ -562,7 +562,7 @@
                                         <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                         <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
                                         <polygon class="data-polygon" fill="${radarColor}33" stroke="${radarColor}" stroke-width="2" points="${radarPoints}"/>
-                                        <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
+<text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                         <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                         <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
                                         <text x="35" y="160" text-anchor="middle" fill="#FDCB6E" font-size="12" font-weight="600">Testing</text>
@@ -631,9 +631,7 @@
             }
             
             getRadarColor() {
-                const colors = ['#6C5CE7', '#00B894', '#E17055', '#FDCB6E', '#00CEC9'];
-                const maxIndex = this.skills.indexOf(Math.max(...this.skills));
-                return colors[maxIndex] || colors[0];
+                return '#6C5CE7';
             }
         }
         
@@ -697,6 +695,16 @@
                 tasks: 9,
                 completion: 94,
                 skills: [90, 55, 25, 35, 20]
+            }),
+            new TeamMember({
+                name: 'Peter Thompson',
+                initials: 'PT',
+                role: 'UI/UX Designer',
+                email: 'peter.t@company.com',
+                status: 'busy',
+                tasks: 4,
+                completion: 64,
+                skills: [30, 80, 25, 65, 80]
             })
         ];
         
