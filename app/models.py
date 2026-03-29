@@ -13,7 +13,6 @@ class Profile(models.Model):
         verbose_name="Пользователь"
     )
     bio = models.TextField(blank=True, verbose_name="О себе")
-    avatar = models.ImageField(upload_to="avatars/", blank=True, verbose_name="Аватар")
     timezone = models.CharField(
         max_length=50,
         default="Europe/Moscow",
