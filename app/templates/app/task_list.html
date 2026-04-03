@@ -104,8 +104,6 @@
         <div class="window-header">
             <div>
                 <div class="eyebrow">Task board</div>
-                <h2>Drag tasks forward through the workflow</h2>
-                <p class="helper">Move cards from "К выполнению" to "В работе", then to "Выполнено".</p>
             </div>
             <span class="drag-note">Drag a task into the next column to advance it.</span>
         </div>
@@ -128,6 +126,8 @@
                                 data-task-id="{{ task.pk }}"
                                 data-status="{{ task.status }}"
                                 data-move-url="{% url 'app:task-move' task.pk %}"
+                                onclick="window.location.href='{{ task.get_absolute_url }}'"
+                                style="cursor: pointer;"
                             >
                                 <div class="task-top">
                                     <div>
@@ -153,9 +153,9 @@
                                     <p class="task-copy">No description yet.</p>
                                 {% endif %}
 
-                                <div class="task-actions">
+                                <!-- <div class="task-actions">
                                     <a class="text-link" href="{{ task.get_absolute_url }}">Open task</a>
-                                </div>
+                                </div> -->
                             </article>
                         {% empty %}
                             <div class="empty-column">

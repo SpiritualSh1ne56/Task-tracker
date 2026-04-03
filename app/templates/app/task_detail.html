@@ -3,15 +3,15 @@
 {% block title %}{{ task.title }} | TaskTracker{% endblock %}
 
 {% block content %}
-    <section class="screen-pill">
-        <div>
-            <strong>{{ task.title }}</strong>
-            <span>{{ task.get_status_display }} task view.</span>
-        </div>
-        <a class="text-link" href="{% url 'app:task-list' %}">Back to tasks</a>
-    </section>
+    
 
     <article class="window">
+        <div class="task-actions" style="display: flex; justify-content: flex-end; gap: 1rem;">
+            <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+            <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
+            <a class="text-link" href="{% url 'app:task-list' %}">Back to tasks</a>
+        </div>
+        <br>
         <div class="detail-header">
             <div>
                 <div class="eyebrow">Task detail</div>
@@ -52,28 +52,6 @@
                 {% else %}
                     <p class="detail-copy">This task does not have a description yet.</p>
                 {% endif %}
-
-                <div class="action-stack" style="margin-top: 1.25rem;">
-                    {% if task.status == "todo" %}
-                        <form method="post" action="{% url 'app:task-toggle-status' task.pk %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{% url 'app:task-detail' task.pk %}">
-                            <button type="submit">Move to "В работе"</button>
-                        </form>
-                    {% elif task.status == "in_progress" or task.status == "review" %}
-                        <form method="post" action="{% url 'app:task-toggle-status' task.pk %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{% url 'app:task-detail' task.pk %}">
-                            <button type="submit">Move to "Выполнено"</button>
-                        </form>
-                    {% else %}
-                        <p class="helper">This task is already in the final column.</p>
-                    {% endif %}
-                    <div class="task-actions">
-                        <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
-                        <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
-                    </div>
-                </div>
             </section>
         </section>
     </article>
