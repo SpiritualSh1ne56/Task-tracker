@@ -15,17 +15,14 @@ BOARD_COLUMNS = (
     {
         "status": Task.Status.TODO,
         "title": "К выполнению",
-        "hint": "Новые и ожидающие задачи.",
     },
     {
         "status": Task.Status.IN_PROGRESS,
         "title": "В работе",
-        "hint": "Активные задачи и задачи на проверке.",
     },
     {
         "status": Task.Status.DONE,
         "title": "Выполнено",
-        "hint": "Финальная колонка.",
     },
 )
 
