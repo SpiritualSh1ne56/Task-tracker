@@ -135,7 +135,7 @@ def task_create(request):
                 task.team = membership.team
                 task.author = membership
                 task.save()
-                messages.success(request, "Task created successfully.")
+                messages.success(request, f'Task "{task.title}" created successfully.')
                 return redirect(task)
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
@@ -236,7 +236,7 @@ def task_delete(request, pk):
         try:
             task_title = task.title
             task.delete()
-            messages.success(request, f'"{task_title}" was deleted.')
+            messages.success(request, f'Task "{task_title}" was deleted.')
             return redirect("app:task-list")
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
