@@ -155,7 +155,7 @@ class Task(models.Model):
         verbose_name="Автор"
     )
     tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name="Теги")
-    due_date = models.DateTimeField(null=True, blank=True, verbose_name="Срок выполнения")
+    due_date = models.DateTimeField(default=timezone.now, verbose_name="Срок выполнения")
     xp_reward = models.PositiveIntegerField(default=10, verbose_name="Награда XP")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")

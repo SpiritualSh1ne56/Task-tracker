@@ -28,9 +28,15 @@
             <aside class="aside-card">
                 <div class="eyebrow">Info</div>
                 <div class="meta-grid">
-                    <div class="meta-item">
-                        <span>Created</span>
-                        <strong>{{ task.created_at|date:"M j, Y" }}</strong>
+                    <div class="meta-row">
+                        <div class="meta-item">
+                            <span>Created</span>
+                            <strong>{{ task.created_at|date:"M j, Y" }}</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>XP</span>
+                            <strong>{{ task.xp_reward }}</strong>
+                        </div>
                     </div>
                     <div class="meta-item">
                         <span>Due date</span>

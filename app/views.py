@@ -4,10 +4,11 @@ from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import TaskForm
-from .models import Task
+from .models import Task, UserStats
 
 DATABASE_ERRORS = (OperationalError, ProgrammingError)
 
@@ -56,6 +57,22 @@ def _task_belongs_to_column(task, column_status):
     if column_status == Task.Status.IN_PROGRESS:
         return task.status in {Task.Status.IN_PROGRESS, Task.Status.REVIEW}
     return task.status == column_status
+
+
+def _award_task_completion_xp(task, user):
+    recipient = task.assignee
+    if recipient is None and getattr(user, "is_authenticated", False):
+        recipient = user.team_memberships.filter(team=task.team).first()
+
+    if recipient is None:
+        return
+
+    stats, _ = UserStats.objects.get_or_create(user=recipient)
+    stats.xp += task.xp_reward
+    stats.level = stats.xp // 100 + 1
+    stats.completed_tasks += 1
+    stats.last_activity = timezone.now()
+    stats.save(update_fields=["xp", "level", "completed_tasks", "last_activity"])
 
 
 def main(request):
@@ -177,25 +194,6 @@ def task_update(request, pk):
 
 
 @require_POST
-def task_toggle_status(request, pk):
-    """Move a task through its workflow states."""
-
-    try:
-        task = get_object_or_404(Task, pk=pk)
-        next_status = _advance_target_status(task.status)
-        if next_status is None:
-            messages.info(request, f'"{task.title}" is already in the final column.')
-            return redirect(request.POST.get("next") or task)
-        task.status = next_status
-        task.save(update_fields=["status", "updated_at"])
-    except DATABASE_ERRORS:
-        return _database_unavailable_response(request)
-
-    messages.success(request, f'"{task.title}" moved to {task.get_status_display().lower()}.')
-    return redirect(request.POST.get("next") or task)
-
-
-@require_POST
 def task_move(request, pk):
     """Move a task to the next allowed board column via drag and drop."""
 
@@ -210,8 +208,15 @@ def task_move(request, pk):
                 status=400,
             )
 
+        was_done = task.status == Task.Status.DONE
         task.status = target_status
-        task.save(update_fields=["status", "updated_at"])
+        if target_status == Task.Status.DONE and not was_done:
+            task.completed_at = timezone.now()
+            task.save(update_fields=["status", "completed_at", "updated_at"])
+            _award_task_completion_xp(task, request.user)
+            messages.success(request, f'"{task.title}" completed successfully.')
+        else:
+            task.save(update_fields=["status", "updated_at"])
     except DATABASE_ERRORS:
         return JsonResponse({"error": "Database tables are not ready yet."}, status=503)
 
