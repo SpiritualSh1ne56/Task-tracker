@@ -19,16 +19,8 @@ from django.urls import path
 
 from main import views
 
-from app import views
-
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.main_page, name='index'),
-    path('tasks/', views.task_page, name='tasks'),
-    path('profile/', views.profile_page, name='profile'),
-    path('teams/', views.teams_page, name='teams'),
-    path('minigame/', views.minigame_page, name='minigame'),
-    path('rating/', views.rating_page, name='rating'),
-    path('settings/', views.settings_page, name='settings'),
-    path('team/', views.team_page, name='team'),
+    path('', views.index, name='index'),
+    path('team/', views.team, name='team'),
 ]

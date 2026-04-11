@@ -19,7 +19,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'app',
     'main',
 ]
 
@@ -102,5 +101,5 @@ STATIC_URL = 'static/'
 STATIC_ROOT = 'static/'
 
 STATICFILES_DIRS = [
-    BASE_DIR / "app" / "static",
+    BASE_DIR / "main" / "static",
 ]
