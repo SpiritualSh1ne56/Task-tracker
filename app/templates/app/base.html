@@ -515,7 +515,7 @@
                         {% if request.user.is_authenticated %}
                             {{ request.user.username|slice:":2"|upper }}
                         {% else %}
-                            EH
+                            --
                         {% endif %}
                     </span>
                     <div class="user-copy">
@@ -523,10 +523,10 @@
                             {% if request.user.is_authenticated %}
                                 {{ request.user.username }}
                             {% else %}
-                                EnderHay
+                                Not logged in
                             {% endif %}
                         </strong>
-                        <span>Workspace member</span>
+                        <span>{% if request.user.is_authenticated %}Workspace member{% else %}Authorization required for tasks{% endif %}</span>
                     </div>
                 </div>
             </header>
@@ -537,6 +537,7 @@
                 {% if request.user.is_authenticated %}
                     <a href="{% url 'app:task-create' %}" class="primary">New task</a>
                 {% else %}
+                    <a href="{% url 'register' %}">Register</a>
                     <a href="{% url 'login' %}" class="primary">Log in</a>
                 {% endif %}
             </nav>

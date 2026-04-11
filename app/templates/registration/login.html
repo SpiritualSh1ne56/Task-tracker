@@ -7,8 +7,8 @@
         <div class="screen-pill">
             <div>
                 <span class="eyebrow">Account</span>
-                <strong>Log in to create tasks</strong>
-                <span>Only authorized users can open the task creation form.</span>
+                <strong>Log in to your workspace</strong>
+                <span>Use the account you create during registration.</span>
             </div>
         </div>
 
@@ -35,6 +35,11 @@
 
                 <button type="submit">Log in</button>
             </form>
+
+            <p class="helper">
+                No account yet?
+                <a href="{% url 'register' %}" class="text-link">Create one here</a>.
+            </p>
         </div>
     </section>
 {% endblock %}

@@ -1,16 +1,18 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db import OperationalError, ProgrammingError
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 from django.views.decorators.http import require_POST
 
-from .forms import TaskForm
-from .models import Task, UserStats
+from .forms import RegisterForm, TaskForm
+from .models import Profile, Task, Team, TeamMember, UserStats
 
-DATABASE_ERRORS = (OperationalError, ProgrammingError)
+DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
 
 BOARD_COLUMNS = (
     {
@@ -26,6 +28,13 @@ BOARD_COLUMNS = (
         "title": "Выполнено",
     },
 )
+
+
+def _generate_invite_code():
+    while True:
+        invite_code = get_random_string(8, allowed_chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        if not Team.objects.filter(invite_code=invite_code).exists():
+            return invite_code
 
 
 def _dashboard_context():
@@ -59,6 +68,10 @@ def _task_belongs_to_column(task, column_status):
     return task.status == column_status
 
 
+def _user_tasks_queryset(user):
+    return Task.objects.filter(author__user=user).distinct()
+
+
 def _award_task_completion_xp(task, user):
     recipient = task.assignee
     if recipient is None and getattr(user, "is_authenticated", False):
@@ -78,11 +91,15 @@ def _award_task_completion_xp(task, user):
 def main(request):
     """Render the main dashboard page."""
 
+    if not request.user.is_authenticated:
+        return render(request, "app/home.html", _dashboard_context())
+
+    user_tasks = _user_tasks_queryset(request.user)
     status_counts = {
         item["status"]: item["total"]
-        for item in Task.objects.values("status").annotate(total=Count("id"))
+        for item in user_tasks.values("status").annotate(total=Count("id"))
     }
-    all_tasks = Task.objects.all()
+    all_tasks = user_tasks
     recent_tasks = all_tasks.order_by("-updated_at")[:5]
     urgent_tasks = all_tasks.exclude(status=Task.Status.DONE).filter(
         Q(due_date__isnull=False)
@@ -101,11 +118,51 @@ def main(request):
     return render(request, "app/home.html", context)
 
 
+def register(request):
+    """Create a new account and a personal team workspace."""
+
+    if request.user.is_authenticated:
+        return redirect("app:home")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save(commit=False)
+                    user.email = form.cleaned_data["email"]
+                    user.save()
+
+                    Profile.objects.create(user=user, display_name=user.username)
+
+                    team = Team.objects.create(
+                        name=f"{user.username}'s team",
+                        description="Personal workspace",
+                        invite_code=_generate_invite_code(),
+                        owner=user,
+                    )
+                    TeamMember.objects.create(
+                        user=user,
+                        team=team,
+                        role=TeamMember.Role.OWNER,
+                    )
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not create the account right now. Please try again.")
+            else:
+                messages.success(request, "Account created successfully. You can log in now.")
+                return redirect("login")
+    else:
+        form = RegisterForm()
+
+    return render(request, "registration/register.html", {"form": form})
+
+
+@login_required
 def task_list(request):
     """Render tasks as a three-column board."""
 
     try:
-        tasks = list(Task.objects.all())
+        tasks = list(_user_tasks_queryset(request.user))
     except DATABASE_ERRORS:
         messages.warning(request, "Task table is missing. Run migrations to load tasks.")
         tasks = []
@@ -125,11 +182,12 @@ def task_list(request):
     return render(request, "app/task_list.html", context)
 
 
+@login_required
 def task_detail(request, pk):
     """Render a single task page."""
 
     try:
-        task = get_object_or_404(Task, pk=pk)
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
     return render(request, "app/task_detail.html", {"task": task})
@@ -151,6 +209,7 @@ def task_create(request):
                 task = form.save(commit=False)
                 task.team = membership.team
                 task.author = membership
+                task.assignee = membership
                 task.save()
                 messages.success(request, f'Task "{task.title}" created successfully.')
                 return redirect(task)
@@ -166,11 +225,12 @@ def task_create(request):
     )
 
 
+@login_required
 def task_update(request, pk):
     """Update an existing task."""
 
     try:
-        task = get_object_or_404(Task, pk=pk)
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
 
@@ -193,12 +253,13 @@ def task_update(request, pk):
     )
 
 
+@login_required
 @require_POST
 def task_move(request, pk):
     """Move a task to the next allowed board column via drag and drop."""
 
     try:
-        task = get_object_or_404(Task, pk=pk)
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
         target_status = request.POST.get("status")
         allowed_target = _advance_target_status(task.status)
 
@@ -229,11 +290,12 @@ def task_move(request, pk):
     )
 
 
+@login_required
 def task_delete(request, pk):
     """Delete a task after confirmation."""
 
     try:
-        task = get_object_or_404(Task, pk=pk)
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
 
