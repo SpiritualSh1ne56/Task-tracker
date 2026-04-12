@@ -69,7 +69,7 @@ class TeamMember(models.Model):
         verbose_name="Команда"
     )
     role = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Role.choices,
         default=Role.MEMBER,
         verbose_name="Роль"
@@ -127,7 +127,7 @@ class Task(models.Model):
         verbose_name="Статус"
     )
     priority = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Priority.choices,
         default=Priority.MEDIUM,
         verbose_name="Приоритет"
