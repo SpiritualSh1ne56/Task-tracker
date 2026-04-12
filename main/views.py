@@ -14,3 +14,7 @@ def teams(request: WSGIRequest):
 def index(request: WSGIRequest):
     context = {}
     return render(request, "pages/index.html", context)
+
+def create_task(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/create_task.html", context)
