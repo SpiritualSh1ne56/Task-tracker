@@ -211,7 +211,7 @@ class Achievement(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     category = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Category.choices,
         verbose_name="Категория"
     )
