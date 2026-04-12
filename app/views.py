@@ -1,5 +1,5 @@
 from django.core.handlers.wsgi import WSGIRequest
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 
 # Create your views here.
@@ -21,7 +21,11 @@ def profile_page(request: WSGIRequest):
 
 def authorization_page(request: WSGIRequest):
     context = {}
+
+    if request.method == "POST":
+        return redirect("/")
     return render(request, "pages/authorization_page.html", context)
+
 
 
 def authorization_page2(request: WSGIRequest):
@@ -31,11 +35,15 @@ def authorization_page2(request: WSGIRequest):
         password = request.POST.get("password")
         password_repeat = request.POST.get("password_repeat")
 
+
         if password == password_repeat:
             from django.contrib.auth.models import User
             user = User.objects.create_user(username, password)
             user.save()
+            return redirect("/")
     return render(request, "pages/authorization_page2.html", context)
+
+
 
 
 def teams_page(request: WSGIRequest):
@@ -56,3 +64,6 @@ def rating_page(request: WSGIRequest):
 def settings_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/settings_page.html", context)
+
+
+
