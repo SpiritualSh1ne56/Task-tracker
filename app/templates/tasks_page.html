@@ -240,10 +240,10 @@
             </div>
 
             <div class="tasks_box">
-
+                {% for product in items %}
                 <div class="task">
                     <div class="task_info_block">
-                        <p>Задача важная</p>
+                        <p>{{ product.title }}</p>
                     </div>
                     <div class="task_info_border"></div>
                     <div class="task_info_block">
@@ -254,8 +254,7 @@
                         <p>01.07.2020</p>
                     </div>
                 </div>
-
-                <div class="task"></div>
+                {% endfor %}
 
 
 
