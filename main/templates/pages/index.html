@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/index.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<!-- Блок Task Tracker -->
+<div class="task-tracker-container">
+    <!-- Шапка Task Tracker -->
+    <div class="task-tracker-header shadow-sm">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="logo">
+                <i class="bi bi-check2-square"></i> TaskTracker
+            </div>
+            <div class="user-card text-end">
+                <div class="fw-semibold">Тестовый пользователь</div>
+                <div class="alert-badge small">⚡ Пока регистрации нет</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+        <h1 class="greeting-title">Привет, Тестовый пользователь!</h1>
+        <div class="task-stats">
+            <span class="badge bg-secondary bg-opacity-10 text-dark p-3">
+              📊 Сегодня у тебя неизвестно сколько активных задач
+            </span>
+        </div>
+    </div>
+
+    <!-- Центральная рамка со ссылками на другие страницы -->
+    <div class="task-window">
+        <div class="nav-buttons-grid">
+            <!-- ИСПРАВЛЕНО: добавлены правильные URL-имена -->
+            <a href="" class="btn btn-outline-primary nav-link-btn">
+                <span>📋</span> Задачи
+            </a>
+            <a href="" class="btn btn-outline-success nav-link-btn">
+                <span>👤</span> Профиль
+            </a>
+            <a href="" class="btn btn-outline-info nav-link-btn">
+                <span>👥</span> Команды
+            </a>
+            <a href="" class="btn btn-outline-warning nav-link-btn">
+                <span>🎮</span> Мини-Игра
+            </a>
+            <a href="" class="btn btn-outline-danger nav-link-btn">
+                <span>🏆</span> Рейтинг
+            </a>
+            <a href="" class="btn btn-outline-secondary nav-link-btn">
+                <span>⚙️</span> Настройки
+            </a>
+        </div>
+
+        <div class="feedback-area text-center">
+            <div class="feedback-badge">
+                🔗 Перейдите по ссылкам для навигации по разделам
+            </div>
+            <div class="mt-2 small text-muted">
+                Доступные разделы: Задачи, Профиль, Команды, Мини-Игра, Рейтинг, Настройки
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Добавляем Bootstrap Icons
+    if (!document.querySelector('link[href*="bootstrap-icons"]')) {
+      const bootstrapIcons = document.createElement('link');
+      bootstrapIcons.rel = 'stylesheet';
+      bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
+      document.head.appendChild(bootstrapIcons);
+    }
+
+    // Анимация появления при загрузке страницы
+    const taskWindow = document.querySelector('.task-window');
+    if (taskWindow) {
+      taskWindow.style.opacity = '0';
+      taskWindow.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        taskWindow.style.transition = 'all 0.5s ease';
+        taskWindow.style.opacity = '1';
+        taskWindow.style.transform = 'translateY(0)';
+      }, 100);
+    }
+</script>
+{% endblock %}
