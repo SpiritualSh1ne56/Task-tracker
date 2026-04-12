@@ -1,0 +1,37 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+  <link href="{% static 'css/tasks.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <section class="s1">
+        <div class="TasksTitle">
+            <h2 id="tt1">Задачи</h2>
+            <p>У вас n задач</p>
+        </div>
+    </section>
+    <section class="s2">
+        <div class="tasksmenu">
+        <div class="task">
+            <div class="taskMainBlock">
+            <div class="teamTag">Команда 1</div>
+            <div class="taskStatus">
+                <input type="checkbox" class="statusBox">
+                <div class="taskName">merg request</div>
+            </div>
+            <div class="taskDeadline">Срок: --:--</div>
+            </div>
+
+            <div class="taskStage"></div>
+        </div>
+
+
+
+
+
+        <div class="AddBtn"><input type="button" id="Addbtn" value="+Новая задача"></div>
+        </div>
+    </section>
+{% endblock %}
