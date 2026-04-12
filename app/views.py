@@ -28,7 +28,7 @@ def authorization_page(request: WSGIRequest):
 
 
 
-def authorization_page2(request: WSGIRequest):
+def authorization2_page(request: WSGIRequest):
     context = {}
     if request.method == "POST":
         username = request.POST.get("username")
@@ -41,7 +41,7 @@ def authorization_page2(request: WSGIRequest):
             user = User.objects.create_user(username, password)
             user.save()
             return redirect("/")
-    return render(request, "pages/authorization_page2.html", context)
+    return render(request, "pages/authorization2_page.html", context)
 
 
 
