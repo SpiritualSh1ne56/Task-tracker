@@ -1,0 +1,101 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block extra_css %}
+  <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+
+
+  <style>
+    /* Розовый градиент для фона */
+    .pink-gradient-bg {
+      background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%) !important;
+      min-height: 100vh;
+    }
+
+    /* Стиль для розовой кнопки */
+    .btn-pink {
+      background: linear-gradient(to right, #ff758c, #ff7eb3);
+      border: none;
+      color: white;
+    }
+    .btn-pink:hover {
+      opacity: 0.9;
+      color: white;
+    }
+
+    /* Заголовки и верхняя панель */
+    .header-top {
+      padding: 10px 20px;
+      font-weight: 600;
+      font-size: 1.4rem;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.8rem;
+    }
+    .user-info {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    /* Центральное окно */
+    .center-box {
+      margin: 50px auto;
+      width: 300px;
+      height: 300px;
+      background-color: #fff;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      font-size: 1.3rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    @media(max-width: 400px) {
+      .center-box {
+        width: 80%;
+        height: auto;
+        padding: 20px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+  {% endblock %}
+
+{% block content %}
+<!-- Блок магазина -->
+<div class="d-flex flex-column align-items-stretch ">
+  </div>
+
+  <!-- Центральное квадратное окно -->
+  <div class="center-box">
+    Товаров пока нет!
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Подключение Bootstrap Icons, если нужно
+  if (!document.querySelector('link[href*="bootstrap-icons"]')) {
+    const bootstrapIcons = document.createElement('link');
+    bootstrapIcons.rel = 'stylesheet';
+    bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
+    document.head.appendChild(bootstrapIcons);
+  }
+
+  // Анимация появления для .task-window (можете убрать, если не нужно)
+  const taskWindow = document.querySelector('.task-window');
+  if (taskWindow) {
+    taskWindow.style.opacity = '0';
+    taskWindow.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      taskWindow.style.transition = 'all 0.5s ease';
+      taskWindow.style.opacity = '1';
+      taskWindow.style.transform = 'translateY(0)';
+    }, 100);
+  }
+</script>
+{% endblock %}

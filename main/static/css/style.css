@@ -1,3 +1,16 @@
-.red-block {
-  background-color: red;
+/* Нежный розовый градиент */
+.pink-gradient-bg {
+    background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+    min-height: 100vh; /* Чтобы растянуть на весь экран */
+}
+
+/* Яркий градиент для кнопок */
+.btn-pink {
+    background: linear-gradient(to right, #ff758c, #ff7eb3);
+    border: none;
+    color: white;
+}
+
+.center-box {
+    background-color: #FFCC22;
 }
