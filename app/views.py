@@ -1,10 +1,9 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render
+from django.utils import timezone
+from .models import TeamMember, UserStats, Task
 def leaders_page(request: WSGIRequest):
-    context = {
-        'pagename': "Таблица лидеров",
-        #'users': ПУТЬ К БД С ЛИДЕРАМИ
-    }
+    context={}
     return render(request, 'leaderboard.html', context)
 
 def main_page(request: WSGIRequest):
@@ -33,7 +32,14 @@ def minigame_page(request: WSGIRequest):
 
 
 def rating_page(request: WSGIRequest):
-    context = {}
+    context = {
+        'pagename': "Таблица лидеров",
+        'users': [],
+        'teams_rating': [],
+        'user_count': 0,
+        'team_count': 0,
+    }
+
     return render(request, "pages/rating_page.html", context)
 
 
