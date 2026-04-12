@@ -1,6 +1,6 @@
 {% extends "app/base.html" %}
 
-{% block title %}Tasks | TaskTracker{% endblock %}
+{% block title %}{{ project.name }} | TaskTracker{% endblock %}
 
 {% block content %}
     <style>
@@ -81,6 +81,57 @@
             background: rgba(255, 255, 255, 0.38);
         }
 
+        .project-info {
+            display: grid;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-radius: 1.2rem;
+            background: rgba(255, 255, 255, 0.55);
+            margin-bottom: 1.5rem;
+        }
+
+        .project-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .project-info h1 {
+            margin: 0;
+            font-size: 2rem;
+            flex: 1;
+        }
+
+        .project-description {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .project-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            padding: 0.8rem 0.9rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .meta-item span {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .meta-item strong {
+            color: var(--text);
+        }
+
         @media (max-width: 980px) {
             .kanban-board {
                 grid-template-columns: 1fr;
@@ -89,15 +140,45 @@
             .kanban-column {
                 min-height: auto;
             }
+
+            .project-meta-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 
+    <section class="project-info">
+        <div class="project-header-row">
+            <h1>{{ project.name }}</h1>
+            <a class="button" href="{% url 'app:project-list' %}">Projects</a>
+        </div>
+        <div>
+            {% if project.description %}
+                <p class="project-description">{{ project.description }}</p>
+            {% endif %}
+        </div>
+        <div class="project-meta-grid">
+            <div class="meta-item">
+                <span>Teamlead</span>
+                <strong>{{ project.teamlead.user.username }}</strong>
+            </div>
+            <div class="meta-item">
+                <span>Team</span>
+                <strong>{{ project.team.name }}</strong>
+            </div>
+            <div class="meta-item">
+                <span>Created</span>
+                <strong>{{ project.created_at|date:"M j, Y" }}</strong>
+            </div>
+        </div>
+    </section>
+
     <section class="screen-pill">
         <div>
-            <strong>Tasks</strong>
-            <span>{{ task_count }} task{{ task_count|pluralize }} across the board.</span>
+            <strong>Project Tasks</strong>
+            <span>{{ task_count }} task{{ task_count|pluralize }} in this project.</span>
         </div>
-        <a class="button" href="{% url 'app:task-create' %}">New task</a>
+        <a class="button" href="{% url 'app:task-create' %}?project_id={{ project.pk }}">New task</a>
     </section>
 
     <section class="window">
@@ -146,16 +227,6 @@
                                         <span class="chip overdue">Overdue</span>
                                     {% endif %}
                                 </div>
-
-                                <!-- {% if task.description %}
-                                    <p class="task-copy">{{ task.description|truncatechars:140 }}</p>
-                                {% else %}
-                                    <p class="task-copy">No description yet.</p>
-                                {% endif %} -->
-
-                                <!-- <div class="task-actions">
-                                    <a class="text-link" href="{{ task.get_absolute_url }}">Open task</a>
-                                </div> -->
                             </article>
                         {% empty %}
                             <div class="empty-column">

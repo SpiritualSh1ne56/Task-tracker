@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Task
+from .models import Task, Project
 
 User = get_user_model()
 
@@ -44,5 +44,21 @@ class TaskForm(forms.ModelForm):
             ),
             "description": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Task details"},
+            ),
+        }
+
+
+class ProjectForm(forms.ModelForm):
+    """Form for creating and updating projects."""
+
+    class Meta:
+        model = Project
+        fields = ["name", "description"]
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"placeholder": "Project name"},
+            ),
+            "description": forms.Textarea(
+                attrs={"rows": 5, "placeholder": "Project description"},
             ),
         }

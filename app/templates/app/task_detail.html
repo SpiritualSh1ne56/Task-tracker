@@ -9,7 +9,7 @@
         <div class="task-actions" style="display: flex; justify-content: flex-end; gap: 1rem;">
             <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
             <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
-            <a class="text-link" href="{% url 'app:task-list' %}">Back to tasks</a>
+            <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">Back to project</a>
         </div>
         <br>
         <div class="detail-header">

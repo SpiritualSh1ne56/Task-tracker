@@ -9,8 +9,8 @@ from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.views.decorators.http import require_POST
 
-from .forms import RegisterForm, TaskForm
-from .models import Profile, Task, Team, TeamMember, UserStats
+from .forms import RegisterForm, TaskForm, ProjectForm
+from .models import Profile, Task, Team, TeamMember, UserStats, Project
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
 
@@ -157,6 +157,7 @@ def register(request):
     return render(request, "registration/register.html", {"form": form})
 
 
+''' no needed now
 @login_required
 def task_list(request):
     """Render tasks as a three-column board."""
@@ -180,7 +181,7 @@ def task_list(request):
         "task_count": len(tasks),
     }
     return render(request, "app/task_list.html", context)
-
+'''
 
 @login_required
 def task_detail(request, pk):
@@ -192,6 +193,85 @@ def task_detail(request, pk):
         return _database_unavailable_response(request)
     return render(request, "app/task_detail.html", {"task": task})
 
+@login_required
+def project_list(request):
+    """Render all projects from user's teams."""
+
+    try:
+        memberships = request.user.team_memberships.select_related("team")
+        teams = [m.team for m in memberships]
+        projects = Project.objects.filter(team__in=teams).select_related("team", "teamlead__user").annotate(task_count=Count("tasks"))
+    except DATABASE_ERRORS:
+        messages.warning(request, "Project table is missing. Run migrations.")
+        projects = []
+
+    context = {
+        "projects": projects,
+        "project_count": len(projects),
+    }
+    return render(request, "app/project_list.html", context)
+
+
+@login_required
+def project_create(request):
+    """Create a new project."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before creating projects.")
+        return redirect("app:home")
+
+    if request.method == "POST":
+        try:
+            form = ProjectForm(request.POST)
+            if form.is_valid():
+                project = form.save(commit=False)
+                project.team = membership.team
+                project.teamlead = membership
+                project.save()
+                messages.success(request, f'Project "{project.name}" created successfully.')
+                return redirect("app:project-detail", pk=project.pk)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request, "app:project-list")
+    else:
+        form = ProjectForm()
+
+    return render(
+        request,
+        "app/project_form.html",
+        {"form": form, "page_title": "Create project", "submit_label": "Create"},
+    )
+
+
+@login_required
+def project_detail(request, pk):
+    """Show project with embedded Kanban board for project's tasks."""
+
+    try:
+        project = get_object_or_404(Project.objects.select_related("team", "teamlead__user"), pk=pk)
+        if not request.user.team_memberships.filter(team=project.team).exists():
+            messages.error(request, "You don't have access to this project.")
+            return redirect("app:project-list")
+        
+        all_tasks = list(Task.objects.filter(project=project))
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request, "app:project-list")
+
+    columns = [
+        {
+            **column,
+            "tasks": [task for task in all_tasks if _task_belongs_to_column(task, column["status"])],
+        }
+        for column in BOARD_COLUMNS
+    ]
+
+    context = {
+        "project": project,
+        "columns": columns,
+        "task_count": len(all_tasks),
+    }
+    return render(request, "app/project_detail.html", context)
+
 
 @login_required
 def task_create(request):
@@ -202,16 +282,31 @@ def task_create(request):
         messages.error(request, "Join a team before creating tasks.")
         return redirect("app:task-list")
 
+    project = None
+    project_id = request.GET.get("project_id")
+    if project_id:
+        try:
+            project = get_object_or_404(Project.objects.select_related("team"), pk=project_id)
+            if project.team != membership.team:
+                messages.error(request, "You don't have access to this project.")
+                return redirect("app:task-list")
+        except DATABASE_ERRORS:
+            messages.error(request, "Could not load project.")
+            return redirect("app:task-list")
+
     if request.method == "POST":
         try:
             form = TaskForm(request.POST)
             if form.is_valid():
                 task = form.save(commit=False)
                 task.team = membership.team
+                task.project = project
                 task.author = membership
                 task.assignee = membership
                 task.save()
                 messages.success(request, f'Task "{task.title}" created successfully.')
+                if project:
+                    return redirect("app:project-detail", pk=project.pk)
                 return redirect(task)
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
@@ -221,7 +316,7 @@ def task_create(request):
     return render(
         request,
         "app/task_form.html",
-        {"form": form, "page_title": "Create task", "submit_label": "Create"},
+        {"form": form, "page_title": "Create task", "submit_label": "Create", "project": project},
     )
 
 
@@ -304,7 +399,7 @@ def task_delete(request, pk):
             task_title = task.title
             task.delete()
             messages.success(request, f'Task "{task_title}" was deleted.')
-            return redirect("app:task-list")
+            return redirect("app:project-detail", pk=task.project.pk)
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
 

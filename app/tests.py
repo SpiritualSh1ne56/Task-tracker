@@ -1,8 +1,9 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Profile, Task, Team, TeamMember
+from .models import Profile, Project, Task, Team, TeamMember
 
 User = get_user_model()
 
@@ -127,3 +128,85 @@ class RegistrationFlowTests(TestCase):
         self.assertNotContains(list_response, "Second task")
         self.assertEqual(detail_response.status_code, 404)
         self.assertEqual(self.client.get(reverse("app:task-detail", args=[own_task.pk])).status_code, 200)
+
+
+class ProjectModelTests(TestCase):
+    def test_create_for_member_sets_member_team_and_teamlead(self):
+        owner = User.objects.create_user(username="lead", password="LeadPass123")
+        team = Team.objects.create(
+            name="Core team",
+            description="Core",
+            invite_code="CORE1234",
+            owner=owner,
+        )
+        member = TeamMember.objects.create(
+            user=owner,
+            team=team,
+            role=TeamMember.Role.OWNER,
+        )
+
+        project = Project.create_for_member(
+            member,
+            name="Platform",
+            description="Internal tools",
+        )
+
+        self.assertEqual(project.team, team)
+        self.assertEqual(project.teamlead, member)
+
+    def test_project_teamlead_must_belong_to_same_team(self):
+        first_user = User.objects.create_user(username="alpha", password="AlphaPass123")
+        second_user = User.objects.create_user(username="beta", password="BetaPass123")
+
+        first_team = Team.objects.create(
+            name="Alpha",
+            description="First",
+            invite_code="ALPH1234",
+            owner=first_user,
+        )
+        second_team = Team.objects.create(
+            name="Beta",
+            description="Second",
+            invite_code="BETA1234",
+            owner=second_user,
+        )
+
+        foreign_member = TeamMember.objects.create(
+            user=second_user,
+            team=second_team,
+            role=TeamMember.Role.OWNER,
+        )
+
+        with self.assertRaises(ValidationError):
+            Project.objects.create(
+                name="Forbidden",
+                description="Wrong lead",
+                team=first_team,
+                teamlead=foreign_member,
+            )
+
+    def test_deleting_project_deletes_related_tasks(self):
+        owner = User.objects.create_user(username="owner_project", password="OwnerPass123")
+        team = Team.objects.create(
+            name="Projects",
+            description="Workspace",
+            invite_code="PRJT1234",
+            owner=owner,
+        )
+        member = TeamMember.objects.create(
+            user=owner,
+            team=team,
+            role=TeamMember.Role.OWNER,
+        )
+        project = Project.create_for_member(member, name="Launch", description="Release prep")
+        task = Task.objects.create(
+            title="Ship release",
+            team=team,
+            project=project,
+            author=member,
+            assignee=member,
+        )
+
+        project.delete()
+
+        self.assertFalse(Task.objects.filter(pk=task.pk).exists())
