@@ -1,0 +1,22 @@
+.card {
+    background-color: transparent;
+    background-filter: blur(20px);
+
+    border-radius: 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    height: 500px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4f7cff, #7b5cff);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #3f6fff, #6a4cff);
+}
