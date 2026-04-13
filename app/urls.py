@@ -1,0 +1,18 @@
+from django.urls import path
+
+from . import views
+
+app_name = "app"
+
+urlpatterns = [
+    path("", views.main, name="home"),
+    path("projects/", views.project_list, name="project-list"),
+    path("projects/create/", views.project_create, name="project-create"),
+    path("projects/<int:pk>/", views.project_detail, name="project-detail"),
+    #path("tasks/", views.task_list, name="task-list"),
+    path("tasks/create/", views.task_create, name="task-create"),
+    path("tasks/<int:pk>/", views.task_detail, name="task-detail"),
+    path("tasks/<int:pk>/edit/", views.task_update, name="task-update"),
+    path("tasks/<int:pk>/move/", views.task_move, name="task-move"),
+    path("tasks/<int:pk>/delete/", views.task_delete, name="task-delete"),
+]
