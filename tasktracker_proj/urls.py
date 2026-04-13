@@ -17,13 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from main import views
+from app import views as app_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.index, name='index'),
-    path('team/', views.team, name='team'),
-    path('teams/', views.teams, name='teams'),
-    path('create_task/', views.create_task, name='create_task'),
-    path('tasks/', views.tasks, name='tasks'),
+    path('', app_views.index, name='index'),
+    path('team/', app_views.team, name='team'),
+    path('teams/', app_views.teams, name='teams'),
+    path('create_task/', app_views.create_task, name='create_task'),
+    path('tasks/', app_views.tasks, name='tasks'),
+    path('tasks_page/', app_views.tasks_page, name='tasks_page'),
 ]
