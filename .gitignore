@@ -344,4 +344,4 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
-app/migrations/
+main/migrations/
