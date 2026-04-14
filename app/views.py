@@ -1,12 +1,33 @@
-from types import SimpleNamespace
-
-from django.apps import apps
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db import OperationalError, ProgrammingError
-from django.db.models import Q
-from django.shortcuts import render
+from django.db.models import Count, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.crypto import get_random_string
+from django.views.decorators.http import require_POST
 
-DATABASE_ERRORS = (OperationalError, ProgrammingError)
+from .forms import RegisterForm, TaskForm, ProjectForm
+from .models import Profile, Task, Team, TeamMember, UserStats, Project
+
+DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
+
+BOARD_COLUMNS = (
+    {
+        "status": Task.Status.TODO,
+        "title": "К выполнению",
+    },
+    {
+        "status": Task.Status.IN_PROGRESS,
+        "title": "В работе",
+    },
+    {
+        "status": Task.Status.DONE,
+        "title": "Выполнено",
+    },
+)
 
 
 def _build_profile(user):
@@ -26,6 +47,382 @@ def _get_model(model_name):
         return apps.get_model("app", model_name)
     except LookupError:
         return None
+
+
+def _generate_invite_code():
+    while True:
+        invite_code = get_random_string(8, allowed_chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        if not Team.objects.filter(invite_code=invite_code).exists():
+            return invite_code
+
+
+def _dashboard_context():
+    return {
+        "total_tasks": 0,
+        "todo_tasks": 0,
+        "in_progress_tasks": 0,
+        "done_tasks": 0,
+        "overdue_tasks": 0,
+        "recent_tasks": [],
+        "urgent_tasks": [],
+    }
+
+
+def _database_unavailable_response(request, redirect_to="app:home"):
+    messages.warning(request, "Database tables are not ready yet. Run migrations and try again.")
+    return redirect(redirect_to)
+
+
+def _advance_target_status(current_status):
+    return {
+        Task.Status.TODO: Task.Status.IN_PROGRESS,
+        Task.Status.IN_PROGRESS: Task.Status.DONE,
+        Task.Status.REVIEW: Task.Status.DONE,
+    }.get(current_status)
+
+
+def _task_belongs_to_column(task, column_status):
+    if column_status == Task.Status.IN_PROGRESS:
+        return task.status in {Task.Status.IN_PROGRESS, Task.Status.REVIEW}
+    return task.status == column_status
+
+
+def _user_tasks_queryset(user):
+    return Task.objects.filter(author__user=user).distinct()
+
+
+def _award_task_completion_xp(task, user):
+    recipient = task.assignee
+    if recipient is None and getattr(user, "is_authenticated", False):
+        recipient = user.team_memberships.filter(team=task.team).first()
+
+    if recipient is None:
+        return
+
+    stats, _ = UserStats.objects.get_or_create(user=recipient)
+    stats.xp += task.xp_reward
+    stats.level = stats.xp // 100 + 1
+    stats.completed_tasks += 1
+    stats.last_activity = timezone.now()
+    stats.save(update_fields=["xp", "level", "completed_tasks", "last_activity"])
+
+
+def main(request):
+    """Render the main dashboard page."""
+
+    if not request.user.is_authenticated:
+        return render(request, "app/home.html", _dashboard_context())
+
+    user_tasks = _user_tasks_queryset(request.user)
+    status_counts = {
+        item["status"]: item["total"]
+        for item in user_tasks.values("status").annotate(total=Count("id"))
+    }
+    all_tasks = user_tasks
+    recent_tasks = all_tasks.order_by("-updated_at")[:5]
+    urgent_tasks = all_tasks.exclude(status=Task.Status.DONE).filter(
+        Q(due_date__isnull=False)
+    ).order_by("due_date", "-priority")[:5]
+
+    context = {
+        "total_tasks": all_tasks.count(),
+        "todo_tasks": status_counts.get(Task.Status.TODO, 0),
+        "in_progress_tasks": status_counts.get(Task.Status.IN_PROGRESS, 0),
+        "done_tasks": status_counts.get(Task.Status.DONE, 0),
+        "overdue_tasks": sum(task.is_overdue for task in all_tasks),
+        "recent_tasks": recent_tasks,
+        "urgent_tasks": urgent_tasks,
+    }
+
+    return render(request, "app/home.html", context)
+
+
+def register(request):
+    """Create a new account and a personal team workspace."""
+
+    if request.user.is_authenticated:
+        return redirect("app:home")
+
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save(commit=False)
+                    user.email = form.cleaned_data["email"]
+                    user.save()
+
+                    Profile.objects.create(user=user, display_name=user.username)
+
+                    team = Team.objects.create(
+                        name=f"{user.username}'s team",
+                        description="Personal workspace",
+                        invite_code=_generate_invite_code(),
+                        owner=user,
+                    )
+                    TeamMember.objects.create(
+                        user=user,
+                        team=team,
+                        role=TeamMember.Role.OWNER,
+                    )
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not create the account right now. Please try again.")
+            else:
+                messages.success(request, "Account created successfully. You can log in now.")
+                return redirect("login")
+    else:
+        form = RegisterForm()
+
+    return render(request, "registration/register.html", {"form": form})
+
+
+''' no needed now
+@login_required
+def task_list(request):
+    """Render tasks as a three-column board."""
+
+    try:
+        tasks = list(_user_tasks_queryset(request.user))
+    except DATABASE_ERRORS:
+        messages.warning(request, "Task table is missing. Run migrations to load tasks.")
+        tasks = []
+
+    columns = [
+        {
+            **column,
+            "tasks": [task for task in tasks if _task_belongs_to_column(task, column["status"])],
+        }
+        for column in BOARD_COLUMNS
+    ]
+
+    context = {
+        "columns": columns,
+        "task_count": len(tasks),
+    }
+    return render(request, "app/task_list.html", context)
+'''
+
+@login_required
+def task_detail(request, pk):
+    """Render a single task page."""
+
+    try:
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+    return render(request, "app/task_detail.html", {"task": task})
+
+@login_required
+def project_list(request):
+    """Render all projects from user's teams."""
+
+    try:
+        memberships = request.user.team_memberships.select_related("team")
+        teams = [m.team for m in memberships]
+        projects = Project.objects.filter(team__in=teams).select_related("team", "teamlead__user").annotate(task_count=Count("tasks"))
+    except DATABASE_ERRORS:
+        messages.warning(request, "Project table is missing. Run migrations.")
+        projects = []
+
+    context = {
+        "projects": projects,
+        "project_count": len(projects),
+    }
+    return render(request, "app/project_list.html", context)
+
+
+@login_required
+def project_create(request):
+    """Create a new project."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before creating projects.")
+        return redirect("app:home")
+
+    if request.method == "POST":
+        try:
+            form = ProjectForm(request.POST)
+            if form.is_valid():
+                project = form.save(commit=False)
+                project.team = membership.team
+                project.teamlead = membership
+                project.save()
+                messages.success(request, f'Project "{project.name}" created successfully.')
+                return redirect("app:project-detail", pk=project.pk)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request, "app:project-list")
+    else:
+        form = ProjectForm()
+
+    return render(
+        request,
+        "app/project_form.html",
+        {"form": form, "page_title": "Create project", "submit_label": "Create"},
+    )
+
+
+@login_required
+def project_detail(request, pk):
+    """Show project with embedded Kanban board for project's tasks."""
+
+    try:
+        project = get_object_or_404(Project.objects.select_related("team", "teamlead__user"), pk=pk)
+        if not request.user.team_memberships.filter(team=project.team).exists():
+            messages.error(request, "You don't have access to this project.")
+            return redirect("app:project-list")
+        
+        all_tasks = list(Task.objects.filter(project=project))
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request, "app:project-list")
+
+    columns = [
+        {
+            **column,
+            "tasks": [task for task in all_tasks if _task_belongs_to_column(task, column["status"])],
+        }
+        for column in BOARD_COLUMNS
+    ]
+
+    context = {
+        "project": project,
+        "columns": columns,
+        "task_count": len(all_tasks),
+    }
+    return render(request, "app/project_detail.html", context)
+
+
+@login_required
+def task_create(request):
+    """Create a new task."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before creating tasks.")
+        return redirect("app:task-list")
+
+    project = None
+    project_id = request.GET.get("project_id")
+    if project_id:
+        try:
+            project = get_object_or_404(Project.objects.select_related("team"), pk=project_id)
+            if project.team != membership.team:
+                messages.error(request, "You don't have access to this project.")
+                return redirect("app:task-list")
+        except DATABASE_ERRORS:
+            messages.error(request, "Could not load project.")
+            return redirect("app:task-list")
+
+    if request.method == "POST":
+        try:
+            form = TaskForm(request.POST)
+            if form.is_valid():
+                task = form.save(commit=False)
+                task.team = membership.team
+                task.project = project
+                task.author = membership
+                task.assignee = membership
+                task.save()
+                messages.success(request, f'Task "{task.title}" created successfully.')
+                if project:
+                    return redirect("app:project-detail", pk=project.pk)
+                return redirect(task)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
+    else:
+        form = TaskForm()
+
+    return render(
+        request,
+        "app/task_form.html",
+        {"form": form, "page_title": "Create task", "submit_label": "Create", "project": project},
+    )
+
+
+@login_required
+def task_update(request, pk):
+    """Update an existing task."""
+
+    try:
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+
+    if request.method == "POST":
+        try:
+            form = TaskForm(request.POST, instance=task)
+            if form.is_valid():
+                task = form.save()
+                messages.success(request, "Task updated successfully.")
+                return redirect(task)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
+    else:
+        form = TaskForm(instance=task)
+
+    return render(
+        request,
+        "app/task_form.html",
+        {"form": form, "task": task, "page_title": "Edit task", "submit_label": "Save"},
+    )
+
+
+@login_required
+@require_POST
+def task_move(request, pk):
+    """Move a task to the next allowed board column via drag and drop."""
+
+    try:
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+        target_status = request.POST.get("status")
+        allowed_target = _advance_target_status(task.status)
+
+        if target_status != allowed_target:
+            return JsonResponse(
+                {"error": "Tasks can only be moved forward to the next column."},
+                status=400,
+            )
+
+        was_done = task.status == Task.Status.DONE
+        task.status = target_status
+        if target_status == Task.Status.DONE and not was_done:
+            task.completed_at = timezone.now()
+            task.save(update_fields=["status", "completed_at", "updated_at"])
+            _award_task_completion_xp(task, request.user)
+            messages.success(request, f'"{task.title}" completed successfully.')
+        else:
+            task.save(update_fields=["status", "updated_at"])
+    except DATABASE_ERRORS:
+        return JsonResponse({"error": "Database tables are not ready yet."}, status=503)
+
+    return JsonResponse(
+        {
+            "status": task.status,
+            "status_label": task.get_status_display(),
+            "message": f'"{task.title}" moved to {task.get_status_display().lower()}.',
+        }
+    )
+
+
+@login_required
+def task_delete(request, pk):
+    """Delete a task after confirmation."""
+
+    try:
+        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request)
+
+    if request.method == "POST":
+        try:
+            task_title = task.title
+            task.delete()
+            messages.success(request, f'Task "{task_title}" was deleted.')
+            return redirect("app:project-detail", pk=task.project.pk)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request)
+
+    return render(request, "app/task_confirm_delete.html", {"task": task})
 
 
 @login_required
@@ -78,3 +475,31 @@ def account(request):
         pass
 
     return render(request, "app/account.html", context)
+
+''' from develop
+def team(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/team.html", context)
+
+def teams(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/teams.html", context)
+
+
+def index(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/index.html", context)
+
+def create_task(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/create_task.html", context)
+
+def tasks(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/tasks.html", context)
+
+def tasks_page(request: WSGIRequest):
+    tasks = Task.objects.all()
+
+    context = {"items" : tasks}
+'''
