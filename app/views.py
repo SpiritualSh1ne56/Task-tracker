@@ -8,6 +8,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.views.decorators.http import require_POST
+from types import SimpleNamespace
+
+from django.apps import apps
 
 from .forms import RegisterForm, TaskForm, ProjectForm
 from .models import Profile, Task, Team, TeamMember, UserStats, Project
