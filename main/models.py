@@ -21,6 +21,7 @@ class Profile(models.Model):
     )
     github = models.CharField(max_length=100, blank=True, verbose_name="GitHub")
     display_name = models.CharField(max_length=100, blank=True, verbose_name="Отображаемое имя")
+    coins = models.PositiveIntegerField(default=0, verbose_name="Монеты")
 
     class Meta:
         verbose_name = "Профиль"
@@ -69,7 +70,7 @@ class TeamMember(models.Model):
         verbose_name="Команда"
     )
     role = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Role.choices,
         default=Role.MEMBER,
         verbose_name="Роль"
@@ -156,6 +157,7 @@ class Task(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name="Теги")
     due_date = models.DateTimeField(null=True, blank=True, verbose_name="Срок выполнения")
     xp_reward = models.PositiveIntegerField(default=10, verbose_name="Награда XP")
+    coins_reward = models.PositiveIntegerField(default=0, verbose_name="Награда монет")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
     completed_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата завершения")
@@ -172,6 +174,10 @@ class Task(models.Model):
         self.status = self.Status.DONE
         self.completed_at = timezone.now()
         self.save()
+        if self.assignee and self.assignee.user.profile:
+            profile = self.assignee.user.profile
+            profile.coins += self.coins_reward
+            profile.save()
 
 
 class Comment(models.Model):
@@ -211,7 +217,7 @@ class Achievement(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     category = models.CharField(
-        max_length=10,
+        max_length=100,
         choices=Category.choices,
         verbose_name="Категория"
     )

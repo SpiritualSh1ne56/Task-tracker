@@ -1,0 +1,345 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="create-task-page">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header class="page-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="{% url 'index' %}" class="logo">
+                    <span class="logo-icon">✓</span>
+                    <span class="logo-text">TaskTracker</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="{% url 'tasks' %}" class="nav-link">Tasks</a>
+                    <a href="{% url 'teams' %}" class="nav-link">Teams</a>
+                    <a href="{% url 'team' %}" class="nav-link">Teammates</a>
+                </nav>
+                <div class="user-menu">
+                    <div class="user-avatar">TU</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="create-task-main">
+        <div class="container">
+            <div class="create-task-container">
+                <div class="glass-card create-task-card">
+                    <div class="card-header">
+                        <h1>Create Task</h1>
+                        <p>Fill in the title, description and due date.</p>
+                    </div>
+
+                    <form method="POST" class="create-task-form">
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="id_title">Title</label>
+                            <input type="text" id="id_title" name="title" placeholder="e.g., Fix authentication bug" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_description">Description</label>
+                            <textarea id="id_description" name="description" rows="4" placeholder="Describe the task briefly" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_priority">Priority</label>
+                            <select id="id_priority" name="priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_deadline">Due Date</label>
+                            <input type="date" id="id_deadline" name="deadline" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_coins_reward">Coins Reward</label>
+                            <input type="number" id="id_coins_reward" name="coins_reward" value="10" min="0" placeholder="Coins for completing this task">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_team">Team</label>
+                            <select id="id_team" name="team">
+                                <option value="">Personal</option>
+                                <option value="1">Team Alpha</option>
+                                <option value="2">Team Beta</option>
+                            </select>
+                        </div>
+
+                        <div class="form-hint">
+                            Tip: Detailed description and realistic deadline is the key to success
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="glass-button">Create Task</button>
+                            <a href="{% url 'tasks' %}" class="glass-button secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                    {% if message %}
+                    <div class="alert-error">{{ message }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .create-task-page {
+        min-height: 100vh;
+        position: relative;
+    }
+
+    .page-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 16px 0;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 20px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .logo-text {
+        color: var(--text-primary);
+    }
+
+    .header-nav {
+        display: flex;
+        gap: 24px;
+    }
+
+    .nav-link {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+        color: var(--text-primary);
+    }
+
+    .user-menu {
+        display: flex;
+        align-items: center;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .create-task-main {
+        padding: 120px 0 60px;
+    }
+
+    .create-task-container {
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    .create-task-card {
+        padding: 40px;
+    }
+
+    .card-header {
+        margin-bottom: 32px;
+    }
+
+    .card-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .card-header p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .create-task-form {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        background: var(--glass-bg-dark);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all var(--transition-fast);
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+        color: var(--text-muted);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-group select {
+        cursor: pointer;
+    }
+
+    .form-hint {
+        font-size: 13px;
+        color: var(--text-muted);
+        padding: 12px 16px;
+        background: rgba(99, 102, 241, 0.05);
+        border-radius: var(--radius-md);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .form-actions .glass-button {
+        flex: 1;
+    }
+
+    .alert-error {
+        margin-top: 20px;
+        padding: 12px 16px;
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: var(--radius-md);
+        color: var(--error);
+        font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .create-task-card {
+            padding: 24px;
+        }
+    }
+</style>
+
+<script>
+    const questions = [
+        "Fix authentication bug",
+        "Implement user profile page",
+        "Add email login",
+        "Create mobile version",
+        "Add loading animation",
+        "Create tasks API",
+        "Add user table",
+        "Add projects table",
+        "Add teams table",
+        "Add members table",
+        "Add login logs table",
+        "Add statistics table",
+        "Write filter tests",
+        "Add security API tests",
+        "Add profile API tests",
+        "Add HTTPS",
+        "Configure firewall",
+        "Add error logging",
+        "Add backup system",
+        "Add error monitoring",
+        "Setup DB monitoring",
+        "Write README",
+        "Add API documentation",
+        "Write setup guide",
+    ];
+
+    const nameInput = document.getElementById('id_title');
+    if (nameInput) {
+        nameInput.placeholder = "e.g., " + questions[Math.floor(Math.random() * questions.length)];
+
+        nameInput.addEventListener('input', function() {
+            if (this.value === '') {
+                this.placeholder = "e.g., " + questions[Math.floor(Math.random() * questions.length)];
+            }
+        });
+    }
+</script>
+{% endblock %}
