@@ -22,3 +22,7 @@ def create_task(request: WSGIRequest):
 def tasks(request: WSGIRequest):
     context = {}
     return render(request, "pages/tasks.html", context)
+
+def profile(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/profile.html", context)

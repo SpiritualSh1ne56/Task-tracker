@@ -2,91 +2,408 @@
 
 {% load static %}
 {% block extra_css %}
-    <link href="{% static 'css/index.css' %}" rel="stylesheet">
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
-<!-- Блок Task Tracker -->
-<div class="task-tracker-container">
-    <!-- Шапка Task Tracker -->
-    <div class="task-tracker-header shadow-sm">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div class="logo">
-                <i class="bi bi-check2-square"></i> TaskTracker
-            </div>
-            <div class="user-card text-end">
-                <div class="fw-semibold">Тестовый пользователь</div>
-                <div class="alert-badge small">⚡ Пока регистрации нет</div>
-            </div>
-        </div>
+<div class="landing-page">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
     </div>
 
-    <!-- Основной контент -->
-    <div class="main-content">
-        <h1 class="greeting-title">Привет, Тестовый пользователь!</h1>
-        <div class="task-stats">
-            <span class="badge bg-secondary bg-opacity-10 text-dark p-3">
-              📊 Сегодня у тебя неизвестно сколько активных задач
-            </span>
-        </div>
-    </div>
-
-    <!-- Центральная рамка со ссылками на другие страницы -->
-    <div class="task-window">
-        <div class="nav-buttons-grid">
-            <!-- ИСПРАВЛЕНО: добавлены правильные URL-имена -->
-            <a href="" class="btn btn-outline-primary nav-link-btn">
-                <span>📋</span> Задачи
-            </a>
-            <a href="" class="btn btn-outline-success nav-link-btn">
-                <span>👤</span> Профиль
-            </a>
-            <a href="" class="btn btn-outline-info nav-link-btn">
-                <span>👥</span> Команды
-            </a>
-            <a href="" class="btn btn-outline-warning nav-link-btn">
-                <span>🎮</span> Мини-Игра
-            </a>
-            <a href="" class="btn btn-outline-danger nav-link-btn">
-                <span>🏆</span> Рейтинг
-            </a>
-            <a href="" class="btn btn-outline-secondary nav-link-btn">
-                <span>⚙️</span> Настройки
-            </a>
-        </div>
-
-        <div class="feedback-area text-center">
-            <div class="feedback-badge">
-                🔗 Перейдите по ссылкам для навигации по разделам
-            </div>
-            <div class="mt-2 small text-muted">
-                Доступные разделы: Задачи, Профиль, Команды, Мини-Игра, Рейтинг, Настройки
+    <header class="landing-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">✓</span>
+                    <span class="logo-text">TaskTracker</span>
+                </div>
+                <nav class="header-nav">
+                    <a href="" class="nav-link">Log in</a>
+                    <a href="" class="glass-button">Get Started</a>
+                </nav>
             </div>
         </div>
-    </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title animate-fadeIn">
+                        Manage tasks with<br>
+                        <span class="text-gradient">liquid glass</span> design
+                    </h1>
+                    <p class="hero-subtitle animate-fadeIn stagger-1">
+                        A modern task management application with iOS-inspired aesthetics.
+                        Beautiful, functional, and designed for teams.
+                    </p>
+                    <div class="hero-actions animate-slideUp stagger-2">
+                        <a href="" class="glass-button">Start Free</a>
+                        <a href="" class="glass-button secondary">Log in</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual animate-fadeIn stagger-3">
+                    <div class="glass-card hero-card">
+                        <div class="card-header">
+                            <div class="card-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="task-preview">
+                                <div class="task-item">
+                                    <div class="task-check"></div>
+                                    <span>Design new dashboard</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check checked"></div>
+                                    <span class="completed">Review PRs</span>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-check"></div>
+                                    <span>Team standup</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title animate-fadeIn">Everything you need</h2>
+                <div class="features-grid">
+                    <div class="feature-card glass-card animate-fadeIn stagger-1">
+                        <div class="feature-icon">📋</div>
+                        <h3>Task Management</h3>
+                        <p>Create, organize, and track tasks with ease</p>
+                    </div>
+                    <div class="feature-card glass-card animate-fadeIn stagger-2">
+                        <div class="feature-icon">👥</div>
+                        <h3>Team Collaboration</h3>
+                        <p>Work together with your team in real-time</p>
+                    </div>
+                    <div class="feature-card glass-card animate-fadeIn stagger-3">
+                        <div class="feature-icon">📊</div>
+                        <h3>Analytics</h3>
+                        <p>Track productivity with beautiful charts</p>
+                    </div>
+                    <div class="feature-card glass-card animate-fadeIn stagger-4">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Secure</h3>
+                        <p>Your data is safe and protected</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="container">
+                <div class="glass-card cta-card animate-fadeIn">
+                    <h2>Ready to get started?</h2>
+                    <p>Join thousands of teams already using TaskTracker</p>
+                    <a href="" class="glass-button">Create Free Account</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <div class="container">
+            <p>© 2026 TaskTracker. All rights reserved.</p>
+        </div>
+    </footer>
 </div>
+
+<style>
+    .landing-page {
+        min-height: 100vh;
+        position: relative;
+    }
+
+    .landing-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 16px 0;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .logo-text {
+        color: var(--text-primary);
+    }
+
+    .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .nav-link {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+        color: var(--text-primary);
+    }
+
+    .hero {
+        padding: 160px 0 100px;
+    }
+
+    .hero > .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+    }
+
+    .hero-title {
+        font-size: 56px;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 24px;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+        max-width: 450px;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 16px;
+    }
+
+    .hero-visual {
+        display: flex;
+        justify-content: center;
+    }
+
+    .hero-card {
+        width: 100%;
+        max-width: 400px;
+        padding: 24px;
+    }
+
+    .card-header {
+        margin-bottom: 20px;
+    }
+
+    .card-dots {
+        display: flex;
+        gap: 6px;
+    }
+
+    .card-dots span {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .card-dots span:first-child {
+        background: #ef4444;
+    }
+
+    .card-dots span:nth-child(2) {
+        background: #eab308;
+    }
+
+    .card-dots span:nth-child(3) {
+        background: #22c55e;
+    }
+
+    .task-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+    }
+
+    .task-check {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .task-check.checked {
+        background: #22c55e;
+        border-color: #22c55e;
+    }
+
+    .task-item .completed {
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+
+    .features {
+        padding: 80px 0;
+    }
+
+    .section-title {
+        font-size: 36px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 48px;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .feature-card {
+        padding: 32px 24px;
+        text-align: center;
+    }
+
+    .feature-icon {
+        font-size: 32px;
+        margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .feature-card p {
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    .cta {
+        padding: 40px 0 80px;
+    }
+
+    .cta-card {
+        text-align: center;
+        padding: 60px 40px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+    }
+
+    .cta-card h2 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .cta-card p {
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+    }
+
+    .landing-footer {
+        padding: 24px 0;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 14px;
+    }
+
+    @media (max-width: 1024px) {
+        .hero > .container {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+
+        .hero-subtitle {
+            margin: 0 auto 32px;
+        }
+
+        .hero-actions {
+            justify-content: center;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .hero-title {
+            font-size: 36px;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cta-card {
+            padding: 40px 24px;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    // Добавляем Bootstrap Icons
-    if (!document.querySelector('link[href*="bootstrap-icons"]')) {
-      const bootstrapIcons = document.createElement('link');
-      bootstrapIcons.rel = 'stylesheet';
-      bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
-      document.head.appendChild(bootstrapIcons);
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
 
-    // Анимация появления при загрузке страницы
-    const taskWindow = document.querySelector('.task-window');
-    if (taskWindow) {
-      taskWindow.style.opacity = '0';
-      taskWindow.style.transform = 'translateY(20px)';
-      setTimeout(() => {
-        taskWindow.style.transition = 'all 0.5s ease';
-        taskWindow.style.opacity = '1';
-        taskWindow.style.transform = 'translateY(0)';
-      }, 100);
-    }
+        document.querySelectorAll('.animate-fadeIn, .animate-slideUp').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            observer.observe(el);
+        });
+    });
 </script>
 {% endblock %}

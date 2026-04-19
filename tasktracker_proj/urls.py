@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from app import views
+from main import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,4 +26,5 @@ urlpatterns = [
     path('teams/', views.teams, name='teams'),
     path('create_task/', views.create_task, name='create_task'),
     path('tasks/', views.tasks, name='tasks'),
+    path('profile/', views.profile, name='profile'),
 ]
