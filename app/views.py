@@ -14,6 +14,9 @@ from django.shortcuts import render
 from django.utils import timezone
 from .models import TeamMember, UserStats, Task
 from django.apps import apps
+from django.shortcuts import render, get_object_or_404
+from django.core.handlers.wsgi import WSGIRequest
+from .models import Team, TeamMember
 
 from .forms import RegisterForm, TaskForm, ProjectForm
 from .models import Profile, Task, Team, TeamMember, UserStats, Project
@@ -486,9 +489,14 @@ def account(request):
 
     return render(request, "app/account.html", context)
 
-''' from develop
+
 def team(request: WSGIRequest):
-    context = {}
+    user = request.user
+    membership = get_object_or_404(TeamMember, user_id=user.id)
+    team = membership.team
+    context = {
+    "team": team
+    }
     return render(request, "pages/team.html", context)
 
 def teams(request: WSGIRequest):
@@ -504,7 +512,7 @@ def create_task(request: WSGIRequest):
     context = {}
     return render(request, "pages/create_task.html", context)
 
-'''
+
 def rating_page(request: WSGIRequest):
     team_members = TeamMember.objects.select_related('user', 'team', 'user__profile').prefetch_related('stats').all()
 
