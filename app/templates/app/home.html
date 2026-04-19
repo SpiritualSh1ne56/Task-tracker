@@ -1,0 +1,103 @@
+{% extends "app/base.html" %}
+
+{% block title %}Dashboard | TaskTracker{% endblock %}
+
+{% block content %}
+    <section class="screen-pill">
+        <div>
+            <strong>
+                {% if request.user.is_authenticated %}
+                    Hello, {{ request.user.username }}
+                {% else %}
+                    TaskTracker
+                {% endif %}
+            </strong>
+            {% if request.user.is_authenticated %}
+                <span>{{ todo_tasks|add:in_progress_tasks }} active tasks right now.</span>
+            {% else %}
+                <span>Log in to create and manage your personal tasks.</span>
+            {% endif %}
+        </div>
+        {% if request.user.is_authenticated %}
+            <!-- <a class="button" href="{% url 'app:task-create' %}">Create task</a> -->
+        {% else %}
+            <a class="button" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+    </section>
+
+    <section class="metrics-row">
+        <article class="mini-stat">
+            <strong>{{ total_tasks }}</strong>
+            <span>Total</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ todo_tasks }}</strong>
+            <span>To do</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ in_progress_tasks }}</strong>
+            <span>In progress</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ done_tasks }}</strong>
+            <span>Done</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ overdue_tasks }}</strong>
+            <span>Overdue</span>
+        </article>
+    </section>
+
+    <section class="panel-grid">
+        <article class="window">
+            <div class="eyebrow">Recent updates</div>
+            <h2>Latest activity</h2>
+            <div class="list-stack">
+                {% for task in recent_tasks %}
+                    <article class="mini-task"
+                            onclick="window.location.href='{{ task.get_absolute_url }}'"
+                            style="cursor: pointer;">
+                        <div class="mini-task-copy">
+                            <h3><a>{{ task.title }}</a></h3>
+                            <p class="helper">Updated {{ task.updated_at|date:"M j, Y H:i" }}</p>
+                        </div>
+                        <span class="chip status-{{ task.status }}">{{ task.get_status_display }}</span>
+                    </article>
+                {% empty %}
+                    <section class="empty-state">
+                        <h2>No tasks yet</h2>
+                        <p>Create the first task to populate the dashboard.</p>
+                    </section>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="window">
+            <div class="eyebrow">Urgent tasks</div>
+            <h2>Deadline focus</h2>
+            <div class="list-stack">
+                {% for task in urgent_tasks %}
+                    <article class="mini-task"
+                            onclick="window.location.href='{{ task.get_absolute_url }}'"
+                            style="cursor: pointer;">
+                        <div class="mini-task-copy">
+                            <h3><a>{{ task.title }}</a></h3>
+                            <p class="helper">Due {{ task.due_date|date:"M j, Y" }}</p>
+                        </div>
+                        <div class="task-meta">
+                            <span class="chip priority-{{ task.get_priority_display|lower }}">{{ task.get_priority_display }}</span>
+                            {% if task.is_overdue %}
+                                <span class="chip overdue">Overdue</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <section class="empty-state">
+                        <h2>No urgent items</h2>
+                        <p>Tasks with upcoming due dates will appear here.</p>
+                    </section>
+                {% endfor %}
+            </div>
+        </article>
+    </section>
+{% endblock %}

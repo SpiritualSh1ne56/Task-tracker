@@ -1,0 +1,153 @@
+{% extends 'base/base.html' %}
+
+{% block extra_css %}
+<style>
+
+    .card{
+        background-color: transparent;
+        background-filter: blur(20px);
+
+        border-radius: 18px;
+
+        border: 1px solid rgba(255, 255, 255, 0.4);
+
+        box-shadow:
+            0 15px 40px rgba(0,0,0,0.08),
+            inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .btn-primary{
+        background: linear-gradient(135deg, #4f7cff, #7b5cff);
+        color: #ffffff;
+    }
+    .btn-primary:hover{
+        background: linear-gradient(135deg, #3f6fff, #6a4cff);
+    }
+    .input{
+        background-color: transparent;
+        background-filter: blur(20px);
+    }
+    .input:focus{
+        background-color: transparent;
+        background-filter: blur(20px);
+    }
+    .input:-webkit-autofill {
+      transition: all 5000s ease-in-out 0s;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <div class="page-title">Создание задачи</div>
+        <div class="muted mb-3">Заполни название, описание и срок выполнения.</div>
+
+        <form action="" method="POST">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">Название</label>
+            <input id='name' type="text" name="title" placeholder="Например: Какой язык учить дальше?"
+                   class="form-control input" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea rows="4" name="description" placeholder="Коротко поясни суть задания"
+                      class="form-control input" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Срок выполнения</label>
+            <input id='deadline' type="date" name="дедлайн" class="form-control input" required>
+          </div>
+
+          <div class="mb-3">
+            <div class="small muted mt-2">
+              Совет: подробное описание и реалистичный дедлайн - залог успеха
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Создать</button>
+            <a class="btn btn-outline-secondary">Отмена</a>
+          </div>
+        </form>
+
+        {% if message %}
+          <div class="alert alert-danger mt-3 mb-0">{{ message }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  questions = [
+    "Исправить баг авторизации",
+    "Сверстать страницу профиля",
+    "Реализовать вход через email",
+    "Сделать мобильную версию страницы",
+    "Сделать анимацию загрузки",
+    "Создать API задач",
+    "Создать таблицу пользователей",
+    "Сделать таблицу проектов",
+    "Добавить таблицу команд",
+    "Добавить таблицу участников",
+    "Добавить таблицу логов входа",
+    "Добавить таблицу статистики",
+    "Написать тест фильтрации",
+    "Добавить тест API безопасности",
+    "Написать тест API настроек профиля",
+    "Добавить HTTPS",
+    "Настроить firewall",
+    "Добавить логирование ошибок",
+    "Добавить систему бэкапов",
+    "Добавить мониторинг ошибок",
+    "Настроить мониторинг БД",
+    "Написать README проекта",
+    "Добавить документацию API",
+    "Написать гайд установки",
+    "Описать архитектуру проекта",
+    "Написать changelog",
+    "Сделать описание API",
+    "Описать модели данных",
+    "Описать систему ролей",
+    "Настроить серверную безопасность",
+    "Добавить алерты сервера",
+    "Настроить alert систему",
+    "Настроить бэкап базы",
+    "Реализовать JWT авторизацию",
+    "Написать тест API проектов",
+    "Добавить тест API статистики",
+    "Настроить CI/CD",
+    "Настроить деплой проекта",
+    "Настроить балансировку нагрузки",
+    "Настроить кэширование",
+    "Настроить контейнеры",
+    "Добавить autoscaling",
+    "Добавить SSL сертификаты",
+    "Настроить серверные метрики",
+    "Написать документацию базы данных",
+    "Добавить документацию инфраструктуры",
+    "Добавить документацию CI/CD",
+    "Добавить CDN",
+    "Настроить Docker",
+    "Добавить Redis",
+    "Добавить документацию Redis",
+]
+
+  let name = document.getElementById("name");
+  name.placeholder = "Например: " + questions[Math.floor(Math.random() * questions.length)]
+
+  function updatePlaceholder() {
+    if (name.value === '') {
+      name.placeholder = "Например: " + questions[Math.floor(Math.random() * questions.length)]
+    }
+  }
+  name.addEventListener('input', updatePlaceholder);
+
+</script>
+{% endblock %}

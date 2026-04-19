@@ -1,0 +1,173 @@
+h2{
+    margin: 0;
+}
+
+
+body{
+
+    transform: translateX(calc(0.5% + 1px));
+    width: 96%;
+    margin: 0;
+    background: linear-gradient(to right, rgb(247, 214, 238), rgb(206, 225, 245));
+}
+
+.prof{
+    margin-right: 50px;
+    margin-top: 27px;
+    width: 100%;
+    display: flex;
+    justify-content: end;
+}
+
+header{
+    padding: 0 10px;
+    width: 102%;
+    display: flex;
+    height: 100px;
+
+    border-color: black;
+    border-bottom: 1px solid;
+}
+
+.icon{
+    height: 30px;
+    width: 30px;
+    background-color: red;
+    margin-right: 10px;
+    border-radius: 100%;
+
+    transition-duration: 0.3s;
+}
+
+.icon:hover{
+    transform: scale(110%);
+    border-radius: 10px;
+}
+
+.title{
+    padding: 0;
+    display: flex;
+}
+
+.s1{
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.tt1{
+    margin: 10px;
+}
+
+.TasksTitle{
+    height: 100px;
+    width: 300px;
+    background-color: rgb(209, 172, 243);
+    text-align: center;
+    border-radius: 40px;
+    box-shadow: 1px 2px 2px;
+}
+
+
+.s2{
+    max-height: 500px;
+    width: 100%;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.tasksmenu{
+    width: 80%;
+    height: 100%;
+    background-color: rgb(230, 177, 195);
+    display: flex;
+    flex-flow: row wrap;
+    padding: 20px;
+    border-radius: 40px;
+
+    box-shadow: 3px 3px 3px;
+}
+
+.task{
+    padding: 10px;
+    height: 90px;
+    width: 20%;
+    margin: 50px 5% 50px 5%;
+    border-radius: 15px;
+    display: flex;
+    background-color: white;
+    box-shadow: 1px 1px 1px;
+
+    transition-duration: 0.3s;
+}
+
+.task:hover{
+    transform: scale(105%);
+}
+
+.AddBtn{
+    height: 100px;
+    width: 100%;
+    display: flex;
+    justify-content: end;
+}
+
+#Addbtn{
+    height: 80%;
+    width: 120px;
+    background-color:rgb(241, 205, 255);
+    margin: 20px;
+    margin-right: 100px;
+    border-radius: 15px;
+    border-width: 0;
+
+    box-shadow: 1px 1px 1px;
+
+    transition-duration: 0.3s;
+}
+
+#Addbtn:hover{
+    transform: scale(105%);
+}
+
+.teamTag{
+    width: 40%;
+    height: 20px;
+    background-color: rgb(216, 112, 112);
+    border-radius: 40px;
+    text-align: center;
+    color: white;
+    font-size: small;
+}
+
+.taskStatus{
+    margin-top: 10px;
+    display: flex;
+}
+
+.taskName{
+    margin-left: 10px;
+}
+
+.taskDeadline{
+    margin: 5px 0 0 28px;
+}
+
+.taskStage{
+    height: 18px;
+    width: 20px;
+    border-radius: 100%;
+    background-color: red;
+    bottom: 15px;
+    left: 15px;
+    position: relative;
+}
+
+.taskMainBlock{
+    width: 100%;
+
+}

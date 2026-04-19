@@ -1,0 +1,111 @@
+{% extends "app/base.html" %}
+
+{% block title %}My Account | TaskTracker{% endblock %}
+
+{% block content %}
+    <section class="metrics-row">
+        <article class="mini-stat">
+            <strong>{{ total_tasks|default:"0" }}</strong>
+            <span>Total tasks</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ completed_tasks|default:"0" }}</strong>
+            <span>Completed</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ in_progress_tasks|default:"0" }}</strong>
+            <span>In progress</span>
+        </article>
+        <article class="mini-stat">
+            <strong>{{ user_level|default:"1" }}</strong>
+            <span>Current level</span>
+        </article>
+    </section>
+
+    <section class="account-layout">
+        <aside class="window profile-hero">
+            <div class="profile-avatar">
+                {{ profile.display_name|default:request.user.username|slice:":2"|upper }}
+            </div>
+            <div class="eyebrow">Profile</div>
+            <h1>{{ profile.display_name|default:request.user.username }}</h1>
+            <p>{{ profile.bio|default:"Add a short bio in the profile settings to make this page feel more personal." }}</p>
+
+            <div class="meta-grid">
+                <div class="meta-card">
+                    <span>Username</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+                <div class="meta-card">
+                    <span>Email</span>
+                    <strong>{{ request.user.email|default:"No email added yet" }}</strong>
+                </div>
+                <div class="meta-card">
+                    <span>Timezone</span>
+                    <strong>{{ profile.timezone|default:"Europe/Moscow" }}</strong>
+                </div>
+                <div class="meta-card">
+                    <span>Joined</span>
+                    <strong>{{ request.user.date_joined|date:"M j, Y" }}</strong>
+                </div>
+            </div>
+        </aside>
+
+        <section class="meta-grid">
+            <article class="window">
+                <div class="eyebrow">Performance</div>
+                <h2>Progress snapshot</h2>
+                <div class="meta-grid">
+                    <div class="meta-card">
+                        <span>XP earned</span>
+                        <strong>{{ user_xp|default:"0" }}</strong>
+                    </div>
+                    <div class="meta-card">
+                        <span>Longest streak</span>
+                        <strong>{{ longest_streak|default:"0" }} day{{ longest_streak|default:"0"|pluralize }}</strong>
+                    </div>
+                    <div class="meta-card">
+                        <span>Current streak</span>
+                        <strong>{{ current_streak|default:"0" }} day{{ current_streak|default:"0"|pluralize }}</strong>
+                    </div>
+                    <div class="meta-card">
+                        <span>Teams</span>
+                        <strong>{{ team_count|default:"0" }}</strong>
+                    </div>
+                </div>
+            </article>
+
+            <article class="window">
+                <div class="eyebrow">Recent activity</div>
+                <h2>Latest tasks</h2>
+                <div class="timeline">
+                    {% for task in recent_tasks %}
+                        <article class="timeline-item">
+                            <div>
+                                <h3>{{ task.title }}</h3>
+                                <p class="muted">
+                                    {% if task.description %}
+                                        {{ task.description|truncatechars:90 }}
+                                    {% else %}
+                                        Task updated recently.
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <span class="chip">
+                                {% if task.get_status_display %}
+                                    {{ task.get_status_display }}
+                                {% else %}
+                                    Updated
+                                {% endif %}
+                            </span>
+                        </article>
+                    {% empty %}
+                        <div class="empty-state">
+                            No recent activity yet. Your latest tasks can appear here.
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+    </section>
+{% endblock %}

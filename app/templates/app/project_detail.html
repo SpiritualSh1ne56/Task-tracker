@@ -1,0 +1,351 @@
+{% extends "app/base.html" %}
+
+{% block title %}{{ project.name }} | TaskTracker{% endblock %}
+
+{% block content %}
+    <style>
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .kanban-column {
+            display: grid;
+            gap: 0.9rem;
+            padding: 1rem;
+            border-radius: 1.4rem;
+            background: rgba(255, 255, 255, 0.55);
+            min-height: auto;
+        }
+
+        .kanban-column.is-active {
+            outline: 2px dashed rgba(156, 108, 255, 0.55);
+            outline-offset: 0.2rem;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .kanban-column-head {
+            display: grid;
+            gap: 0.35rem;
+        }
+
+        .kanban-column-head h2 {
+            margin: 0;
+        }
+
+        .column-count {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .column-stack {
+            display: grid;
+            gap: 0.9rem;
+            align-content: start;
+            min-height: auto;
+        }
+
+        .task-card[draggable="true"] {
+            cursor: grab;
+        }
+
+        .task-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+
+        .task-card {
+            
+            position: relative;
+            transition-duration: 0.7s;
+        }
+
+        .task-card:hover {
+            bottom: 5px;
+            right: 5px;
+            box-shadow: 5px 5px 1px rgb(160, 159, 159);
+        }
+
+        .drag-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .drag-note::before {
+            content: "";
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 50%;
+            background: var(--violet);
+        }
+
+        .empty-column {
+            min-height: 3rem;
+            padding: 1rem;
+            border: 1px dashed rgba(111, 106, 136, 0.2);
+            border-radius: 1rem;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.38);
+        }
+
+        .project-info {
+            display: grid;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-radius: 1.2rem;
+            background: rgba(255, 255, 255, 0.55);
+            margin-bottom: 1.5rem;
+        }
+
+        .project-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .project-info h1 {
+            margin: 0;
+            font-size: 2rem;
+            flex: 1;
+        }
+
+        .project-description {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .project-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            padding: 0.8rem 0.9rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .meta-item span {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .meta-item strong {
+            color: var(--text);
+        }
+
+        @media (max-width: 980px) {
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+
+            .kanban-column {
+                min-height: auto;
+            }
+
+            .project-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <section class="project-info">
+        <div class="project-header-row">
+            <h1>{{ project.name }}</h1>
+            <a class="button" href="{% url 'app:project-list' %}">Projects</a>
+        </div>
+        <div>
+            {% if project.description %}
+                <p class="project-description">{{ project.description }}</p>
+            {% endif %}
+        </div>
+        <div class="project-meta-grid">
+            <div class="meta-item">
+                <span>Teamlead</span>
+                <strong>{{ project.teamlead.user.username }}</strong>
+            </div>
+            <div class="meta-item">
+                <span>Team</span>
+                <strong>{{ project.team.name }}</strong>
+            </div>
+            <div class="meta-item">
+                <span>Created</span>
+                <strong>{{ project.created_at|date:"M j, Y" }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="screen-pill">
+        <div>
+            <strong>Project Tasks</strong>
+            <span>{{ task_count }} task{{ task_count|pluralize }} in this project.</span>
+        </div>
+        <a class="button" href="{% url 'app:task-create' %}?project_id={{ project.pk }}">New task</a>
+    </section>
+
+    <section class="window">
+        <div class="window-header">
+            <div>
+                <div class="eyebrow">Task board</div>
+            </div>
+            <span class="drag-note">Drag a task into the next column to advance it.</span>
+        </div>
+
+        <section class="kanban-board" data-board>
+            {% for column in columns %}
+                <section class="kanban-column" data-column data-status="{{ column.status }}">
+                    <div class="kanban-column-head">
+                        <h2>{{ column.title }}</h2>
+                        <span class="column-count">{{ column.tasks|length }} task{{ column.tasks|length|pluralize }}</span>
+                        <span class="helper">{{ column.hint }}</span>
+                    </div>
+
+                    <div class="column-stack">
+                        {% for task in column.tasks %}
+                            <article
+                                class="task-card"
+                                draggable="{% if task.status != 'done' %}true{% else %}false{% endif %}"
+                                data-task-card
+                                data-task-id="{{ task.pk }}"
+                                data-status="{{ task.status }}"
+                                data-move-url="{% url 'app:task-move' task.pk %}"
+                                onclick="window.location.href='{{ task.get_absolute_url }}'"
+                                style="cursor: pointer;"
+                            >
+                                <div class="task-top">
+                                    <div>
+                                        <div class="task-label">Task {{ forloop.counter }}</div>
+                                        <h2><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></h2>
+                                    </div>
+                                    <span class="chip status-{{ task.status }}">{{ task.get_status_display }}</span>
+                                </div>
+
+                                <div class="task-meta">
+                                    <span class="chip">{{ task.get_priority_display }}</span>
+                                    {% if task.due_date %}
+                                        <span class="chip">Due {{ task.due_date|date:"M j" }}</span>
+                                    {% endif %}
+                                    {% if task.is_overdue %}
+                                        <span class="chip overdue">Overdue</span>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% empty %}
+                            <div class="empty-column">
+                                <strong>No tasks here yet.</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endfor %}
+        </section>
+    </section>
+
+    <script>
+        (() => {
+            const columns = [...document.querySelectorAll("[data-column]")];
+            const cards = [...document.querySelectorAll("[data-task-card]")];
+            let draggedCard = null;
+
+            const allowedMoves = {
+                todo: "in_progress",
+                in_progress: "done",
+                review: "done",
+            };
+
+            function getCookie(name) {
+                return document.cookie
+                    .split(";")
+                    .map((item) => item.trim())
+                    .find((item) => item.startsWith(`${name}=`))
+                    ?.split("=")[1];
+            }
+
+            function clearColumnHighlights() {
+                columns.forEach((column) => column.classList.remove("is-active"));
+            }
+
+            cards.forEach((card) => {
+                if (card.draggable !== true) {
+                    return;
+                }
+
+                card.addEventListener("dragstart", () => {
+                    draggedCard = card;
+                    card.classList.add("dragging");
+                });
+
+                card.addEventListener("dragend", () => {
+                    card.classList.remove("dragging");
+                    draggedCard = null;
+                    clearColumnHighlights();
+                });
+            });
+
+            columns.forEach((column) => {
+                column.addEventListener("dragover", (event) => {
+                    if (!draggedCard) {
+                        return;
+                    }
+
+                    const targetStatus = column.dataset.status;
+                    if (allowedMoves[draggedCard.dataset.status] !== targetStatus) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    column.classList.add("is-active");
+                });
+
+                column.addEventListener("dragleave", () => {
+                    column.classList.remove("is-active");
+                });
+
+                column.addEventListener("drop", async (event) => {
+                    event.preventDefault();
+
+                    if (!draggedCard) {
+                        return;
+                    }
+
+                    const targetStatus = column.dataset.status;
+                    if (allowedMoves[draggedCard.dataset.status] !== targetStatus) {
+                        clearColumnHighlights();
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(draggedCard.dataset.moveUrl, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                                "X-CSRFToken": getCookie("csrftoken") || "",
+                            },
+                            body: new URLSearchParams({ status: targetStatus }),
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Unable to move task.");
+                        }
+
+                        window.location.reload();
+                    } catch (error) {
+                        window.alert("Task could not be moved. Please try again.");
+                    } finally {
+                        clearColumnHighlights();
+                    }
+                });
+            });
+        })();
+    </script>
+{% endblock %}

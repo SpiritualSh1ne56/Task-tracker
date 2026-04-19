@@ -1,0 +1,26 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+  <link href="{% static 'css/teams.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <div class="page-title">Команды</div>
+        <div class="muted mb-3">Ваши команды</div>
+        <div class="mb-3">
+          <div class="small muted mt-2">
+            Вы можете создать свою команду!
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Создать</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
