@@ -29,4 +29,5 @@ urlpatterns = [
     path('rating_page/', views.rating_page, name='rating'),
     path('settings_page/', views.settings_page, name='settings'),
     path('shop_page/', views.shop_page, name='shop'),
+    path('error_page/', views.error_page, name='error'),
 ]

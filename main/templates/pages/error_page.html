@@ -1,0 +1,180 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Ошибка</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+  {% block extra_css %}
+  <style>
+    /* Стили для страницы ошибки */
+    .error-page-container {
+      min-height: calc(100vh - 120px); /* Учитываем высоту хедера и футера */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .error-icon {
+      font-size: 8rem;
+      color: #6c757d; /* Серый цвет для иконки */
+      margin-bottom: 20px;
+    }
+
+    .error-title {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 10px;
+    }
+
+    .error-subtitle {
+      font-size: 1.1rem;
+      color: #6c757d;
+      margin-bottom: 30px;
+    }
+
+    .error-reasons {
+      background-color: rgba(0, 0, 0, 0.03);
+      border-radius: 12px;
+      padding: 25px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      max-width: 500px;
+    }
+
+    .error-reasons ul {
+      list-style-type: disc;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+
+    .error-reasons li {
+      margin-bottom: 8px;
+    }
+
+    .btn-return-home {
+      margin-top: 25px;
+    }
+
+    @media (max-width: 768px) {
+      .error-title {
+        font-size: 2.5rem;
+      }
+
+      .error-icon {
+        font-size: 5rem;
+        margin-bottom: 15px;
+      }
+
+      .error-subtitle {
+        font-size: 1rem;
+        margin-bottom: 20px;
+      }
+
+      .btn-return-home {
+        margin-top: 15px;
+        font-size: 0.95rem;
+        padding: 8px 20px;
+      }
+    }
+
+    /* Анимация появления */
+    .animated-error {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .animated-error.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Подключаем иконку Bootstrap Icons */
+    @import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css');
+
+  </style>
+  {% endblock %}
+</head>
+<body>
+<div class="animated-bg"></div>
+<div class="app">
+
+<header>
+  {% include 'base/menu.html' %}
+</header>
+
+<main>
+<div class="container py-4">
+
+{% block content %}
+<!-- Блок страницы ошибки -->
+<div class="task-tracker-container error-page-container animated-error">
+
+  <!-- Иконка, описывающая проблему -->
+  <i class="bi bi-file-earmark-x-fill error-icon"></i>
+
+  <h1 class="error-title">Такой страницы нет</h1>
+
+  <p class="error-subtitle">Страницы по этому адресу не существует.</p>
+
+  <div class="error-reasons">
+    <p>Вот возможные причины, почему вы видите это сообщение:</p>
+    <ul>
+      <li>В адресе допущена ошибка</li>
+      <li>Нужная вам страница была удалена</li>
+    </ul>
+
+    <a href="{% url 'index' %}" class="btn btn-primary btn-return-home">
+        Вернуться на главную страницу
+    </a>
+
+  </div>
+</div>
+{% endblock %}
+
+</div> <!-- /container -->
+</main>
+
+<footer class="border-top mt-5">
+<div class="container small py-3">
+S103 · TaskTracker · {% now "Y" %}
+</div>
+</footer>
+
+{% block extra_js %}
+<script>
+// Подключаем иконки Bootstrap (если не подключены)
+if (!document.querySelector('link[href*="bootstrap-icons"]')) {
+const bootstrapIcons = document.createElement('link');
+bootstrapIcons.rel = 'stylesheet';
+bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
+document.head.appendChild(bootstrapIcons);
+}
+
+// Анимация появления блока ошибки
+document.addEventListener('DOMContentLoaded', function() {
+const errorBlock = document.querySelector('.animated-error');
+if (errorBlock) {
+setTimeout(() => {
+errorBlock.classList.add('show');
+}, 100);
+}
+});
+</script>
+{% endblock %}
+</div> <!-- /app -->
+</body>
+</html>
