@@ -95,7 +95,7 @@ def _user_tasks_queryset(user):
     return Task.objects.filter(author__user=user).distinct()
 
 
-def _award_task_completion_xp(task, user):
+def _award_task_completion(task, user):
     recipient = task.assignee
     if recipient is None and getattr(user, "is_authenticated", False):
         recipient = user.team_memberships.filter(team=task.team).first()
@@ -110,6 +110,9 @@ def _award_task_completion_xp(task, user):
     stats.last_activity = timezone.now()
     stats.save(update_fields=["xp", "level", "completed_tasks", "last_activity"])
 
+    profile, _ = Profile.objects.get_or_create(user=recipient.user)
+    profile.coins += task.xp_reward // 10
+    profile.save(update_fields=["coins"])
 
 def main(request):
     """Render the main dashboard page."""
@@ -392,7 +395,7 @@ def task_move(request, pk):
         if target_status == Task.Status.DONE and not was_done:
             task.completed_at = timezone.now()
             task.save(update_fields=["status", "completed_at", "updated_at"])
-            _award_task_completion_xp(task, request.user)
+            _award_task_completion(task, request.user)
             messages.success(request, f'"{task.title}" completed successfully.')
         else:
             task.save(update_fields=["status", "updated_at"])
@@ -435,8 +438,10 @@ def account(request):
 
     user = request.user
     profile = _build_profile(user)
+    coins = Profile.objects.filter(user=user).values_list("coins", flat=True).first() or 0
     context = {
         "profile": profile,
+        "coins": coins,
         "total_tasks": 0,
         "completed_tasks": 0,
         "in_progress_tasks": 0,
