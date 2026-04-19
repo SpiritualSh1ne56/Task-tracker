@@ -1,0 +1,142 @@
+from django.contrib.auth import authenticate
+from django.utils.translation import gettext_lazy as _
+
+from rest_framework import status as http_status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework import generics
+
+from app.models import Profile, UserStats
+from app.serializers import ProfileSerializer, UserStatsSerializer
+
+
+class APIAuthentication:
+    def authenticate(self, request):
+        auth_header = request.headers.get('Authorization')
+        if not auth_header:
+            return None
+        
+        parts = auth_header.split()
+        if len(parts) != 2 or parts[0].lower() != 'token':
+            return None
+        
+        token_key = parts[1]
+        try:
+            token = Token.objects.get(key=token_key)
+            return token.user, token
+        except Token.DoesNotExist:
+            return None
+    
+    def authenticate_header(self, request):
+        return 'Token'
+
+
+class APIAuthTokenView(generics.GenericAPIView):
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+        
+        user = authenticate(username=username, password=password)
+        if user:
+            token, _ = Token.objects.get_or_create(user=user)
+            return Response({'token': token.key})
+        return Response({'error': 'Invalid credentials'}, status=http_status.HTTP_401_UNAUTHORIZED)
+
+
+api_login = APIAuthTokenView.as_view()
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_check_auth(request):
+    auth_header = request.headers.get('Authorization')
+    if not auth_header:
+        return Response({'authenticated': False}, status=http_status.HTTP_401_UNAUTHORIZED)
+    
+    parts = auth_header.split()
+    if len(parts) != 2 or parts[0].lower() != 'token':
+        return Response({'authenticated': False}, status=http_status.HTTP_401_UNAUTHORIZED)
+    
+    token_key = parts[1]
+    try:
+        token = Token.objects.get(key=token_key)
+        return Response({'authenticated': True, 'user': token.user.username})
+    except Token.DoesNotExist:
+        return Response({'authenticated': False}, status=http_status.HTTP_401_UNAUTHORIZED)
+
+
+@api_view(['GET', 'PUT', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def api_profile(request):
+    profile = request.user.profile
+    
+    if request.method == 'GET':
+        serializer = ProfileSerializer(profile)
+        return Response(serializer.data)
+    
+    serializer = ProfileSerializer(profile, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=http_status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_add_coins(request):
+    amount = request.data.get('amount', 0)
+    
+    try:
+        amount = int(amount)
+        if amount <= 0:
+            return Response({'error': 'Amount must be positive'}, status=http_status.HTTP_400_BAD_REQUEST)
+    except (TypeError, ValueError):
+        return Response({'error': 'Invalid amount'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    memberships = request.user.team_memberships.first()
+    if not memberships:
+        return Response({'error': 'User not in team'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    user_stats, _ = UserStats.objects.get_or_create(user=memberships)
+    user_stats.xp += amount
+    user_stats.save()
+    
+    serializer = UserStatsSerializer(user_stats)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_user_stats(request):
+    memberships = request.user.team_memberships.first()
+    if not memberships:
+        return Response({'error': 'User not in team'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    user_stats, _ = UserStats.objects.get_or_create(user=memberships)
+    serializer = UserStatsSerializer(user_stats)
+    return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_add_coins_profile(request):
+    amount = request.data.get('amount', 0)
+    
+    try:
+        amount = int(amount)
+        if amount <= 0:
+            return Response({'error': 'Amount must be positive'}, status=http_status.HTTP_400_BAD_REQUEST)
+    except (TypeError, ValueError):
+        return Response({'error': 'Invalid amount'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    profile = request.user.profile
+    profile.coins += amount
+    profile.save(update_fields=['coins'])
+    
+    serializer = ProfileSerializer(profile)
+    return Response(serializer.data)

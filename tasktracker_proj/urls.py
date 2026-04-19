@@ -23,6 +23,7 @@ urlpatterns = [
     path('account/', app_views.account, name='account'),
     path("accounts/register/", app_views.register, name="register"),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("api/", include("api.urls")),
     path("", include("app.urls")),
 ]
 
