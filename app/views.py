@@ -31,7 +31,7 @@ def minigame_page(request: WSGIRequest):
     return render(request, "pages/minigame_page.html", context)
 
 
-def rating_page(request: HttpRequest):
+def rating_page(request: WSGIRequest):
     team_members = TeamMember.objects.select_related('user', 'team', 'user__profile').prefetch_related('stats').all()
 
     users_data = []
