@@ -2,6 +2,8 @@ from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render
 from django.shortcuts import render, redirect
 
+from main.models import Profile
+
 
 def team(request: WSGIRequest):
     context = {}
@@ -49,5 +51,6 @@ def registration(request: WSGIRequest):
             from django.contrib.auth.models import User
             user = User.objects.create_user(username, password)
             user.save()
+            Profile.objects.create(user=user, display_name=user.username)
             return redirect("/")
     return render(request, "pages/registration.html", context)

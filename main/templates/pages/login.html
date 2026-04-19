@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
 {% extends 'base/base.html' %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -42,5 +40,3 @@
 </div>
 
 {% endblock %}
-</body>
-</html>
