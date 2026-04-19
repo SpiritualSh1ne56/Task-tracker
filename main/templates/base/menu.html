@@ -1,5 +1,5 @@
 <nav id="header_menu" class="navbar navbar-expand-lg">
-  <div class="container">
+  <div class="container d-flex align-items-center">
     <a class="navbar-brand fw-semibold logo-link" href="{% url 'index' %}">
         <span class="logo-icon">✓</span>
         TaskTracker
@@ -8,6 +8,10 @@
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
             aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <button id="theme-toggle" class="theme-toggle" title="Сменить тему">
+      <span class="theme-icon">◐</span>
     </button>
 
     <div class="collapse navbar-collapse" id="navMain">
@@ -80,9 +84,34 @@
     .navbar-toggler {
         border: 1px solid rgba(255, 255, 255, 0.2);
         padding: 8px;
+        margin-left: auto;
+    }
+
+    #theme-toggle {
+        background: var(--glass-bg, rgba(255,255,255,0.1));
+        border: 1px solid var(--glass-border, rgba(255,255,255,0.2));
+        border-radius: var(--radius-md, 8px);
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.15s ease);
+        margin-left: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .theme-icon {
+        font-size: 18px;
+        line-height: 1;
+        color: var(--text-primary, #1e293b);
     }
 
     .navbar-toggler-icon {
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(100, 116, 139, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
     }
-</style>
+
+    </style>

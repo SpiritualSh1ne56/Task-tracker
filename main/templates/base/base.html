@@ -13,8 +13,8 @@
           integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
           crossorigin="anonymous"></script>
 
-  <link href="{% static 'css/base.css' %}" rel="stylesheet">
-  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <link id="theme-base-css" href="{% static 'css_theme1/base.css' %}" rel="stylesheet">
+  <link id="theme-style-css" href="{% static 'css_theme1/style.css' %}" rel="stylesheet">
   {% block extra_css %}{% endblock %}
 </head>
 
@@ -35,13 +35,20 @@
   </main>
 
   <footer class="glass-footer">
-    <div class="container small">
-      TaskTracker · {% now "Y" %}
+    <div class="container small d-flex justify-content-between align-items-center">
+      <span>TaskTracker · {% now "Y" %}</span>
+      <button id="theme-toggle" class="theme-toggle" title="Сменить тему" onclick="var t=localStorage.getItem('tasktracker_theme')||'theme1';var n=t==='theme1'?'theme2':'theme1';document.getElementById('theme-base-css').href='/static/css_'+n+'/base.css';document.getElementById('theme-style-css').href='/static/css_'+n+'/style.css';localStorage.setItem('tasktracker_theme',n)">◐</button>
     </div>
   </footer>
 
   {% block extra_js %}{% endblock %}
-</div>
+<script>
+(function() {
+    var t = localStorage.getItem('tasktracker_theme') || 'theme1';
+    document.getElementById('theme-base-css').href = '/static/css_' + t + '/base.css';
+    document.getElementById('theme-style-css').href = '/static/css_' + t + '/style.css';
+})();
+</script>
 
 <style>
     .glass-header {
@@ -64,6 +71,16 @@
         background: rgba(255, 255, 255, 0.05);
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         margin-top: 60px;
+    }
+
+    #theme-toggle {
+        background: var(--glass-bg, rgba(255,255,255,0.1));
+        border: 1px solid var(--glass-border, rgba(255,255,255,0.2));
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        color: var(--text-primary, #1e293b);
+        font-size: 18px;
     }
 
     .app {

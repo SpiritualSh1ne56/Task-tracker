@@ -1,9 +1,4 @@
 {% extends 'base/base.html' %}
-{% load static %}
-
-{% block extra_css %}
-  <link href="{% static 'css/base.css' %}" rel="stylesheet">
-{% endblock %}
 
 {% block content %}
 <div class="team-page">
@@ -73,16 +68,16 @@
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
-                                    <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
-                                    <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
-                                    <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(108,92,231,0.3)" stroke="#6C5CE7" stroke-width="2" points="90,30 145,73 133,143 50,143 35,73"/>
-                                    <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
-                                    <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
-                                    <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
-                                    <text x="35" y="160" text-anchor="middle" fill="#FDCB6E" font-size="12" font-weight="600">Testing</text>
-                                    <text x="18" y="72" text-anchor="end" fill="#00CEC9" font-size="12" font-weight="600">Design</text>
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
+                                    <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,20 156,69 131,147 49,147 24,69"/>
+                                    <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,34 142,75 126,139 54,139 38,75"/>
+                                    <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,48 129,81 118,131 62,131 51,81"/>
+                                    <polygon class="data-polygon" fill="rgba(108,92,231,0.1)" stroke="#6C5CE7" stroke-width="2" points="90,27 140,72 125,144 55,144 40,72"/>
+                                    <text x="90" y="12" text-anchor="middle" fill="#6C5CE7" font-size="10" font-weight="600">Lead</text>
+                                    <text x="165" y="70" text-anchor="start" fill="#00B894" font-size="10" font-weight="600">Frontend</text>
+                                    <text x="145" y="165" text-anchor="middle" fill="#E17055" font-size="10" font-weight="600">Backend</text>
+                                    <text x="35" y="165" text-anchor="middle" fill="#FDCB6E" font-size="10" font-weight="600">Testing</text>
+                                    <text x="15" y="70" text-anchor="end" fill="#00CEC9" font-size="10" font-weight="600">Design</text>
                                 </svg>
                             </div>
                         </div>
@@ -138,11 +133,11 @@
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
                                     <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
                                     <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                     <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(0,184,148,0.3)" stroke="#00B894" stroke-width="2" points="90,90 152,73 137,142 46,142 28,73"/>
+                                    <polygon class="data-polygon" fill="rgba(0,184,148,0.1)" stroke="#00B894" stroke-width="2" points="90,90 152,73 137,142 46,142 28,73"/>
                                     <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                     <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                     <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
@@ -203,11 +198,11 @@
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
                                     <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
                                     <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                     <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(225,112,85,0.3)" stroke="#E17055" stroke-width="2" points="67,57 142,74 132,143 47,143 32,74"/>
+                                    <polygon class="data-polygon" fill="rgba(225,112,85,0.1)" stroke="#E17055" stroke-width="2" points="67,57 142,74 132,143 47,143 32,74"/>
                                     <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                     <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                     <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
@@ -268,11 +263,11 @@
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
                                     <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
                                     <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                     <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(253,203,110,0.3)" stroke="#FDCB6E" stroke-width="2" points="87,84 119,77 113,142 56,142 54,77"/>
+                                    <polygon class="data-polygon" fill="rgba(253,203,110,0.1)" stroke="#FDCB6E" stroke-width="2" points="87,84 119,77 113,142 56,142 54,77"/>
                                     <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                     <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                     <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
@@ -326,18 +321,18 @@
                     </div>
                 </div>
 
-                <div class="member-card" data-skills="8,92,18,45,2">
+                <div class="member-card" data-skills="100,100,100,100,100">
                     <div class="radar-overlay">
                         <div class="radar-header">
                             <span class="radar-title">Skills Overview</span>
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
                                     <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
                                     <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                     <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(0,206,201,0.3)" stroke="#00CEC9" stroke-width="2" points="85,85 150,74 131,143 48,143 29,74"/>
+                                    <polygon class="data-polygon" fill="rgba(0,206,201,0.1)" stroke="#00CEC9" stroke-width="2" points="85,85 150,74 131,143 48,143 29,74"/>
                                     <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                     <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                     <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
@@ -398,11 +393,11 @@
                         </div>
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
-                                <svg class="radar-svg" viewBox="0 0 180 180">
+                                <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
                                     <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,25 155,72 137,145 43,145 25,72"/>
                                     <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,40 142,76 125,138 55,138 38,76"/>
                                     <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,55 129,80 113,131 67,131 51,80"/>
-                                    <polygon class="data-polygon" fill="rgba(232,67,147,0.3)" stroke="#E84393" stroke-width="2" points="31,58 126,69 114,142 52,142 49,69"/>
+                                    <polygon class="data-polygon" fill="rgba(232,67,147,0.1)" stroke="#E84393" stroke-width="2" points="31,58 126,69 114,142 52,142 49,69"/>
                                     <text x="90" y="14" text-anchor="middle" fill="#6C5CE7" font-size="12" font-weight="600">Lead</text>
                                     <text x="162" y="72" text-anchor="start" fill="#00B894" font-size="12" font-weight="600">Frontend</text>
                                     <text x="145" y="160" text-anchor="middle" fill="#E17055" font-size="12" font-weight="600">Backend</text>
@@ -646,6 +641,7 @@
         border-radius: var(--radius-lg);
         padding: 24px;
         transition: all var(--transition-base);
+        overflow: hidden;
     }
 
     .member-card:hover {
@@ -677,6 +673,10 @@
         font-size: 16px;
         font-weight: 600;
         margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 180px;
     }
 
     .member-role {
@@ -791,14 +791,16 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(255, 255, 255, 0.98);
+        background: var(--bg-primary, #fff);
         border-radius: var(--radius-lg);
-        padding: 20px;
+        padding: 12px;
         opacity: 0;
         visibility: hidden;
         transition: all 0.3s;
         display: flex;
         flex-direction: column;
+        z-index: 10;
+        overflow: hidden;
     }
 
     .member-card:hover .radar-overlay {
@@ -807,24 +809,27 @@
     }
 
     .radar-header {
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
 
     .radar-title {
         font-size: 14px;
         font-weight: 600;
+        color: var(--text-primary);
     }
 
-    .radar-chart {
+.radar-chart {
         flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
+        min-height: 140px;
     }
 
     .radar-chart-inner {
-        width: 180px;
-        height: 180px;
+        width: 220px;
+        height: 220px;
+        overflow: visible;
     }
 
     .radar-svg {
@@ -832,41 +837,62 @@
         height: 100%;
     }
 
+    .radar-svg text {
+        fill: var(--text-primary, #1e293b);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .radar-chart-inner {
+        width: 100%;
+        max-width: 180px;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .radar-svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .radar-svg text {
+        font-size: 11px;
+    }
+
     .radar-legend {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
         justify-content: center;
-        padding-top: 12px;
-        border-top: 1px solid rgba(108, 92, 231, 0.1);
+        padding-top: 8px;
+        border-top: 1px solid var(--glass-border);
     }
 
     .legend-item {
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 11px;
+        font-size: 10px;
+        color: var(--text-secondary);
     }
 
     .legend-dot {
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
     }
 
-    @media (max-width: 768px) {
-        .team-header-card {
-            flex-direction: column;
-            text-align: center;
-        }
+    .radar-svg text {
+        fill: var(--text-primary, #1e293b);
+        font-size: 10px;
+        font-weight: 600;
+    }
 
-        .search-card {
-            flex-direction: column;
-        }
-
-        .search-box {
-            width: 100%;
-        }
+.radar-svg polygon,
+    .radar-svg line {
+        stroke: var(--primary);
     }
 </style>
 
@@ -890,36 +916,50 @@
         }
     }
 
-    function generateRadarChart(skills) {
-        const centerX = 90;
-        const centerY = 90;
-        const maxRadius = 65;
-        const points = [];
-
-        const angleStep = 72 * Math.PI / 180;
-        const startAngle = -Math.PI / 2;
-
-        for (let i = 0; i < 5; i++) {
-            const angle = startAngle + i * angleStep;
-            const value = skills[i] / 100;
-            const x = centerX + maxRadius * value * Math.cos(angle);
-            const y = centerY + maxRadius * value * Math.sin(angle);
-            points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-        }
-
-        return points.join(' ');
-    }
-
     function initRadarCharts() {
         const cards = document.querySelectorAll('.member-card');
+        const centerX = 90;
+        const centerY = 90;
+        const maxRadius = 70;
+        const labels = ['Lead', 'Frontend', 'Backend', 'Testing', 'Design'];
+        const shortLabels = ['Lead', 'Front', 'Back', 'Test', 'Des'];
+
         cards.forEach(card => {
             const skillsAttr = card.getAttribute('data-skills');
             if (skillsAttr) {
                 const skills = skillsAttr.split(',').map(Number);
                 const dataPolygon = card.querySelector('.data-polygon');
                 if (dataPolygon) {
-                    const points = generateRadarChart(skills);
-                    dataPolygon.setAttribute('points', points);
+                    const points = [];
+                    const angleStep = 72 * Math.PI / 180;
+                    const startAngle = -Math.PI / 2;
+
+                    for (let i = 0; i < 5; i++) {
+                        const angle = startAngle + i * angleStep;
+                        const value = skills[i] / 100;
+                        const x = centerX + maxRadius * value * Math.cos(angle);
+                        const y = centerY + maxRadius * value * Math.sin(angle);
+                        points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+                    }
+                    dataPolygon.setAttribute('points', points.join(' '));
+                }
+
+                const texts = card.querySelectorAll('.radar-svg text');
+                if (texts.length >= 5) {
+                    texts[0].textContent = labels[0];
+                    texts[1].textContent = labels[1];
+                    texts[2].textContent = labels[2];
+                    texts[3].textContent = labels[3];
+                    texts[4].textContent = labels[4];
+                }
+
+                const legends = card.querySelectorAll('.legend-item');
+                if (legends.length >= 5) {
+                    legends[0].innerHTML = '<span class="legend-dot" style="background:#6C5CE7;"></span> ' + shortLabels[0] + ' ' + skills[0] + '%';
+                    legends[1].innerHTML = '<span class="legend-dot" style="background:#00B894;"></span> ' + shortLabels[1] + ' ' + skills[1] + '%';
+                    legends[2].innerHTML = '<span class="legend-dot" style="background:#E17055;"></span> ' + shortLabels[2] + ' ' + skills[2] + '%';
+                    legends[3].innerHTML = '<span class="legend-dot" style="background:#FDCB6E;"></span> ' + shortLabels[3] + ' ' + skills[3] + '%';
+                    legends[4].innerHTML = '<span class="legend-dot" style="background:#00CEC9;"></span> ' + shortLabels[4] + ' ' + skills[4] + '%';
                 }
             }
         });
