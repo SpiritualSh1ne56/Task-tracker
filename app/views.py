@@ -14,6 +14,7 @@ from django.apps import apps
 
 from .forms import RegisterForm, TaskForm, ProjectForm
 from .models import Profile, Task, Team, TeamMember, UserStats, Project
+from django.contrib.auth import logout as auth_logout
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
 
@@ -478,6 +479,10 @@ def account(request):
         pass
 
     return render(request, "app/account.html", context)
+
+def logout(request):
+    auth_logout(request)
+    return redirect("app:home")
 
 ''' from develop
 def team(request: WSGIRequest):
