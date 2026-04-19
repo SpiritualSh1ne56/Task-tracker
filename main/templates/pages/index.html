@@ -21,8 +21,8 @@
                     <span class="logo-text">TaskTracker</span>
                 </div>
                 <nav class="header-nav">
-                    <a href="" class="nav-link">Log in</a>
-                    <a href="" class="glass-button">Get Started</a>
+                    <a href="{% url 'login' %}" class="nav-link">Log in</a>
+                    <a href="{% url 'registration' %}" class="glass-button">Get Started</a>
                 </nav>
             </div>
         </div>
@@ -41,8 +41,8 @@
                         Beautiful, functional, and designed for teams.
                     </p>
                     <div class="hero-actions animate-slideUp stagger-2">
-                        <a href="" class="glass-button">Start Free</a>
-                        <a href="" class="glass-button secondary">Log in</a>
+                        <a href="{% url 'registration' %}" class="glass-button">Start Free</a>
+                        <a href="{% url 'login' %}" class="glass-button secondary">Log in</a>
                     </div>
                 </div>
 

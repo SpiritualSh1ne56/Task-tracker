@@ -1,5 +1,6 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 
 def team(request: WSGIRequest):
@@ -26,3 +27,27 @@ def tasks(request: WSGIRequest):
 def profile(request: WSGIRequest):
     context = {}
     return render(request, "pages/profile.html", context)
+
+def login(request: WSGIRequest):
+    context = {}
+
+    if request.method == "POST":
+        return redirect("/")
+    return render(request, "pages/login.html", context)
+
+
+
+def registration(request: WSGIRequest):
+    context = {}
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        password_repeat = request.POST.get("password_repeat")
+
+
+        if password == password_repeat:
+            from django.contrib.auth.models import User
+            user = User.objects.create_user(username, password)
+            user.save()
+            return redirect("/")
+    return render(request, "pages/registration.html", context)
