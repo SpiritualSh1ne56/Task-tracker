@@ -1,5 +1,7 @@
-from django.db import models
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 User = get_user_model()
@@ -70,7 +72,7 @@ class TeamMember(models.Model):
         verbose_name="Команда"
     )
     role = models.CharField(
-        max_length=100,
+        max_length=10,
         choices=Role.choices,
         default=Role.MEMBER,
         verbose_name="Роль"
@@ -105,6 +107,56 @@ class Tag(models.Model):
         return self.name
 
 
+class Project(models.Model):
+    name = models.CharField(max_length=150, verbose_name="Название")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="projects",
+        verbose_name="Команда"
+    )
+    teamlead = models.ForeignKey(
+        TeamMember,
+        on_delete=models.PROTECT,
+        related_name="led_projects",
+        verbose_name="Тимлид"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+
+    class Meta:
+        verbose_name = "Проект"
+        verbose_name_plural = "Проекты"
+        ordering = ["-created_at"]
+        unique_together = ("team", "name")
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        super().clean()
+        if self.teamlead_id and self.team_id and self.teamlead.team_id != self.team_id:
+            raise ValidationError(
+                {"teamlead": "Тимлид проекта должен быть участником выбранной команды."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def create_for_member(cls, member, *, name, description=""):
+        return cls.objects.create(
+            name=name,
+            description=description,
+            team=member.team,
+            teamlead=member,
+        )
+
+    def user_has_access(self, user):
+        return self.team.members.filter(user=user).exists()
+
+
 class Task(models.Model):
     class Priority(models.TextChoices):
         LOW = "low", "Низкий"
@@ -128,7 +180,7 @@ class Task(models.Model):
         verbose_name="Статус"
     )
     priority = models.CharField(
-        max_length=100,
+        max_length=14,
         choices=Priority.choices,
         default=Priority.MEDIUM,
         verbose_name="Приоритет"
@@ -138,6 +190,14 @@ class Task(models.Model):
         on_delete=models.CASCADE,
         related_name="tasks",
         verbose_name="Команда"
+    )
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tasks",
+        verbose_name="Проект"
     )
     assignee = models.ForeignKey(
         TeamMember,
@@ -155,7 +215,7 @@ class Task(models.Model):
         verbose_name="Автор"
     )
     tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name="Теги")
-    due_date = models.DateTimeField(null=True, blank=True, verbose_name="Срок выполнения")
+    due_date = models.DateTimeField(default=timezone.now, verbose_name="Срок выполнения")
     xp_reward = models.PositiveIntegerField(default=10, verbose_name="Награда XP")
     coins_reward = models.PositiveIntegerField(default=0, verbose_name="Награда монет")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
@@ -169,6 +229,22 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+    def clean(self):
+        super().clean()
+        if self.project_id and self.team_id and self.project.team_id != self.team_id:
+            raise ValidationError({"project": "Проект должен принадлежать той же команде, что и задача."})
+
+    def get_absolute_url(self):
+        return reverse("app:task-detail", args=[self.pk])
+
+    @property
+    def is_overdue(self):
+        return bool(
+            self.due_date
+            and self.status != self.Status.DONE
+            and self.due_date < timezone.now()
+        )
 
     def complete(self):
         self.status = self.Status.DONE
@@ -217,7 +293,7 @@ class Achievement(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     category = models.CharField(
-        max_length=100,
+        max_length=10,
         choices=Category.choices,
         verbose_name="Категория"
     )
