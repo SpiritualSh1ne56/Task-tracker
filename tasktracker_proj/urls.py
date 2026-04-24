@@ -22,6 +22,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('account/', app_views.account, name='account'),
     path("accounts/register/", app_views.register, name="register"),
+    path("accounts/logout/", app_views.logout, name='logout'),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("app.urls")),
     path('rating_page/', app_views.rating_page, name='rating'),
