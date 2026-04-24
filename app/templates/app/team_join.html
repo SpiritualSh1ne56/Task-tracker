@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}
+
+{% block title %}Join Team{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Join a Team</h1>
+    <p>Enter the invite code to join an existing team.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="invite_code">Invite Code</label>
+            <input type="text" class="form-control" id="invite_code" name="invite_code" required placeholder="Enter invite code">
+        </div>
+        <button type="submit" class="btn btn-primary">Join Team</button>
+    </form>
+</div>
+{% endblock %}

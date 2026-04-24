@@ -25,6 +25,7 @@ urlpatterns = [
     path("accounts/logout/", app_views.logout, name='logout'),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("app.urls")),
+    path('rating_page/', app_views.rating_page, name='rating'),
 ]
 
 '''from develop

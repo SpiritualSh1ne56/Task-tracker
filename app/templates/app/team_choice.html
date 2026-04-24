@@ -1,0 +1,71 @@
+{% extends "app/base.html" %}
+
+{% block title %}Dashboard | TaskTracker{% endblock %}
+
+{% block content %}
+    <section class="screen-pill">
+        <div>
+            <strong>Hello, {{ request.user.username }}</strong>
+            <span>Welcome! Choose a team to start managing tasks.</span>
+        </div>
+    </section>
+
+    <section class="metrics-row">
+        <article class="mini-stat">
+            <strong>0</strong>
+            <span>Total</span>
+        </article>
+        <article class="mini-stat">
+            <strong>0</strong>
+            <span>To do</span>
+        </article>
+        <article class="mini-stat">
+            <strong>0</strong>
+            <span>In progress</span>
+        </article>
+        <article class="mini-stat">
+            <strong>0</strong>
+            <span>Done</span>
+        </article>
+        <article class="mini-stat">
+            <strong>0</strong>
+            <span>Overdue</span>
+        </article>
+    </section>
+
+    <section class="panel-grid">
+        <article class="window">
+            <div class="eyebrow">Get started</div>
+            <h2>Choose your team</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Create Your Team</h5>
+                            <p class="card-text">Build a new team from scratch and invite members.</p>
+                            <a href="{% url 'app:team_create' %}" class="button">Create Team</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Join Existing Team</h5>
+                            <p class="card-text">Enter an invite code to join a team.</p>
+                            <a href="{% url 'app:team_join' %}" class="button">Join Team</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="window">
+            <div class="eyebrow">Welcome</div>
+            <h2>TaskTracker</h2>
+            <div class="empty-state">
+                <h2>Ready to collaborate?</h2>
+                <p>Join or create a team to start creating tasks and projects.</p>
+            </div>
+        </article>
+    </section>
+{% endblock %}
