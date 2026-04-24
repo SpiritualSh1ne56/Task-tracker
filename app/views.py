@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db import OperationalError, ProgrammingError
@@ -122,6 +123,9 @@ def main(request):
     if not request.user.is_authenticated:
         return render(request, "app/home.html", _dashboard_context())
 
+    if not request.user.team_memberships.exists():
+        return redirect("app:team_choice")
+
     user_tasks = _user_tasks_queryset(request.user)
     status_counts = {
         item["status"]: item["total"]
@@ -147,7 +151,7 @@ def main(request):
 
 
 def register(request):
-    """Create a new account and a personal team workspace."""
+    """Create a new account."""
 
     if request.user.is_authenticated:
         return redirect("app:home")
@@ -162,30 +166,94 @@ def register(request):
                     user.save()
 
                     Profile.objects.create(user=user, display_name=user.username)
-
-                    team = Team.objects.create(
-                        name=f"{user.username}'s team",
-                        description="Personal workspace",
-                        invite_code=_generate_invite_code(),
-                        owner=user,
-                    )
-                    TeamMember.objects.create(
-                        user=user,
-                        team=team,
-                        role=TeamMember.Role.OWNER,
-                    )
             except DATABASE_ERRORS:
                 messages.error(request, "Could not create the account right now. Please try again.")
             else:
-                messages.success(request, "Account created successfully. You can log in now.")
-                return redirect("login")
+                login(request, user)
+                messages.success(request, "Account created successfully. You are now logged in.")
+                return redirect("app:team_choice")
     else:
         form = RegisterForm()
 
     return render(request, "registration/register.html", {"form": form})
 
 
-''' no needed now
+@login_required
+def team_choice(request):
+    """Choose to create or join a team."""
+
+    # Check if user already has a team
+    if request.user.team_memberships.exists():
+        return redirect("app:home")
+
+    return render(request, "app/team_choice.html")
+
+
+@login_required
+def team_create(request):
+    """Create a new team."""
+
+    if request.user.team_memberships.exists():
+        messages.error(request, "You are already a member of a team.")
+        return redirect("app:home")
+
+    if request.method == "POST":
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+        if name:
+            try:
+                with transaction.atomic():
+                    team = Team.objects.create(
+                        name=name,
+                        description=description or "",
+                        invite_code=_generate_invite_code(),
+                        owner=request.user,
+                    )
+                    TeamMember.objects.create(
+                        user=request.user,
+                        team=team,
+                        role=TeamMember.Role.OWNER,
+                    )
+                messages.success(request, f'Team "{team.name}" created successfully.')
+                return redirect("app:home")
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not create the team right now. Please try again.")
+        else:
+            messages.error(request, "Team name is required.")
+    return render(request, "app/team_create.html")
+
+
+@login_required
+def team_join(request):
+    """Join an existing team using invite code."""
+
+    if request.user.team_memberships.exists():
+        messages.error(request, "You are already a member of a team.")
+        return redirect("app:home")
+
+    if request.method == "POST":
+        invite_code = request.POST.get("invite_code")
+        if invite_code:
+            try:
+                team = Team.objects.get(invite_code=invite_code)
+                # Check if user is already a member
+                if TeamMember.objects.filter(user=request.user, team=team).exists():
+                    messages.error(request, "You are already a member of this team.")
+                else:
+                    TeamMember.objects.create(
+                        user=request.user,
+                        team=team,
+                        role=TeamMember.Role.MEMBER,
+                    )
+                    messages.success(request, f'Successfully joined team "{team.name}".')
+                    return redirect("app:home")
+            except Team.DoesNotExist:
+                messages.error(request, "Invalid invite code.")
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not join the team right now. Please try again.")
+        else:
+            messages.error(request, "Invite code is required.")
+    return render(request, "app/team_join.html")
 @login_required
 def task_list(request):
     """Render tasks as a three-column board."""
@@ -209,7 +277,7 @@ def task_list(request):
         "task_count": len(tasks),
     }
     return render(request, "app/task_list.html", context)
-'''
+
 
 @login_required
 def task_detail(request, pk):
@@ -224,6 +292,9 @@ def task_detail(request, pk):
 @login_required
 def project_list(request):
     """Render all projects from user's teams."""
+
+    if not request.user.team_memberships.exists():
+        return redirect("app:team_choice")
 
     try:
         memberships = request.user.team_memberships.select_related("team")
@@ -247,7 +318,7 @@ def project_create(request):
     membership = request.user.team_memberships.select_related("team").first()
     if membership is None:
         messages.error(request, "Join a team before creating projects.")
-        return redirect("app:home")
+        return redirect("app:team_choice")
 
     if request.method == "POST":
         try:
@@ -312,7 +383,7 @@ def task_create(request):
     membership = request.user.team_memberships.select_related("team").first()
     if membership is None:
         messages.error(request, "Join a team before creating tasks.")
-        return redirect("app:task-list")
+        return redirect("app:team_choice")
 
     project = None
     project_id = request.GET.get("project_id")
@@ -492,10 +563,12 @@ def account(request):
 
 def team(request: WSGIRequest):
     user = request.user
-    membership = get_object_or_404(TeamMember, user_id=user.id)
+    membership = get_object_or_404(TeamMember.objects.select_related('team'), user_id=user.id)
     team = membership.team
+    # Prefetch related objects for the template
+    team = Team.objects.prefetch_related('members__user__profile', 'projects', 'tags', 'achievements').get(pk=team.pk)
     context = {
-    "team": team
+        "team": team
     }
     return render(request, "pages/team.html", context)
 

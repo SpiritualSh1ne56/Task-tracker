@@ -21,6 +21,9 @@
       <div class="team-owner">
         <strong>Owner:</strong> {{ team.owner.get_full_name|default:team.owner.username }}
       </div>
+      <div class="team-invite">
+        <strong>Invite Code:</strong> <code>{{ team.invite_code }}</code>
+      </div>
     </div>
   </div>
 
