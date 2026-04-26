@@ -21,7 +21,7 @@
         {% if request.user.is_authenticated %}
             <!-- <a class="button" href="{% url 'app:task-create' %}">Create task</a> -->
         {% else %}
-            <a class="button" href="{% url 'login' %}">Log in</a>
+            <a class="button dyn-text" href="{% url 'login' %}">Log in</a>
         {% endif %}
     </section>
 
