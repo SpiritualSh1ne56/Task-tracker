@@ -37,7 +37,7 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "priority", "due_date"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date"] # , "status"
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "Plan sprint demo"},

@@ -96,6 +96,18 @@
             backdrop-filter: blur(12px);
         }
 
+        .coins-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(251, 191, 36, 0.25));
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #78350f;
+        }
+
         .avatar {
             display: inline-flex;
             align-items: center;
@@ -607,6 +619,9 @@
                         </strong>
                         <span>{% if request.user.is_authenticated %}Workspace member{% else %}Not authorized{% endif %}</span>
                     </div>
+                    {% if request.user.is_authenticated and request.user.profile %}
+                        <span class="coins-badge">🪙 {{ request.user.profile.coins|default:0 }}</span>
+                    {% endif %}
                 </div>
             </header>
 

@@ -2,102 +2,501 @@
 
 {% block title %}Dashboard | TaskTracker{% endblock %}
 
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
-    <section class="screen-pill">
-        <div>
-            <strong>
-                {% if request.user.is_authenticated %}
-                    Hello, {{ request.user.username }}
-                {% else %}
-                    TaskTracker
-                {% endif %}
-            </strong>
-            {% if request.user.is_authenticated %}
-                <span>{{ todo_tasks|add:in_progress_tasks }} active tasks right now.</span>
-            {% else %}
-                <span>Log in to create and manage your personal tasks.</span>
-            {% endif %}
+<div class="dashboard-page">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <main class="dashboard-main">
+        <div class="container">
+            <!-- Hero / Greeting Card -->
+            <div class="hero-card">
+                <div class="hero-left">
+                    <div class="hero-avatar">
+                        {{ request.user.username|slice:":2"|upper }}
+                    </div>
+                    <div class="hero-text">
+                        <h1>Hello, {{ request.user.username }} 👋</h1>
+                        <p class="hero-subtitle">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                            </svg>
+                            {{ todo_tasks|default:"0"|add:in_progress_tasks|default:"0" }} active tasks right now.
+                        </p>
+                    </div>
+                </div>
+                <div class="hero-badge">
+                    <span>🔥 Let's stay productive!</span>
+                </div>
+            </div>
+
+            <!-- Statistics Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="3" y1="9" x2="21" y2="9"/>
+                            <line x1="9" y1="21" x2="9" y2="9"/>
+                        </svg>
+                    </div>
+                    <span class="stat-number">{{ total_tasks|default:"0" }}</span>
+                    <span class="stat-label">Total</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                    </div>
+                    <span class="stat-number">{{ todo_tasks|default:"0" }}</span>
+                    <span class="stat-label">To do</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <span class="stat-number">{{ in_progress_tasks|default:"0" }}</span>
+                    <span class="stat-label">In progress</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <span class="stat-number">{{ done_tasks|default:"0" }}</span>
+                    <span class="stat-label">Done</span>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <span class="stat-number">{{ overdue_tasks|default:"0" }}</span>
+                    <span class="stat-label">Overdue</span>
+                </div>
+            </div>
+
+            <!-- Main Content - 2 Columns -->
+            <div class="content-grid">
+                <!-- Left Column - Latest Activity -->
+                <div class="glass-card content-card">
+                    <div class="card-header">
+                        <div class="card-label">
+                            <span>RECENT UPDATES</span>
+                        </div>
+                        <div class="card-title-row">
+                            <h2>Latest activity</h2>
+                        </div>
+                    </div>
+                    <div class="task-list">
+                        {% for task in recent_tasks %}
+                        <div class="task-item">
+                            <div class="task-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                    <polyline points="10 9 9 9 8 9"/>
+                                </svg>
+                            </div>
+                            <div class="task-info">
+                                <h3>{{ task.title }}</h3>
+                                <p>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                    Updated {{ task.updated_at|date:"M j, Y H:i" }}
+                                </p>
+                            </div>
+                            <span class="task-badge todo">{{ task.get_status_display }}</span>
+                        </div>
+                        {% empty %}
+                        <div class="empty-task">
+                            <p>No recent activity</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Right Column - Deadline Focus -->
+                <div class="glass-card content-card">
+                    <div class="card-header">
+                        <div class="card-label urgent">
+                            <span>URGENT TASKS</span>
+                        </div>
+                        <div class="card-title-row">
+                            <h2>Deadline focus</h2>
+                        </div>
+                    </div>
+                    <div class="task-list">
+                        {% for task in urgent_tasks %}
+                        <div class="task-item">
+                            <div class="task-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </div>
+                            <div class="task-info">
+                                <h3>{{ task.title }}</h3>
+                                <p>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    Due {{ task.due_date|date:"M j, Y" }}
+                                </p>
+                            </div>
+                            <span class="task-badge priority-medium">{{ task.get_priority_display }}</span>
+                        </div>
+                        {% empty %}
+                        <div class="empty-task">
+                            <p>No urgent tasks</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
         </div>
-        {% if request.user.is_authenticated %}
-            <!-- <a class="button" href="{% url 'app:task-create' %}">Create task</a> -->
-        {% else %}
-            <a class="button dyn-text" href="{% url 'login' %}">Log in</a>
-        {% endif %}
-    </section>
+    </main>
+</div>
 
-    <section class="metrics-row">
-        <article class="mini-stat">
-            <strong>{{ total_tasks }}</strong>
-            <span>Total</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ todo_tasks }}</strong>
-            <span>To do</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ in_progress_tasks }}</strong>
-            <span>In progress</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ done_tasks }}</strong>
-            <span>Done</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ overdue_tasks }}</strong>
-            <span>Overdue</span>
-        </article>
-    </section>
+<style>
+    :root {
+        --gradient-hero: linear-gradient(135deg, var(--violet), var(--pink));
+        --color-violet: #8b5cf6;
+        --color-pink: #ec4899;
+        --color-blue: #8b5cf6;
+        --color-orange: #f59e0b;
+        --color-green: #10b981;
+        --color-red: #ef4444;
+    }
 
-    <section class="panel-grid">
-        <article class="window">
-            <div class="eyebrow">Recent updates</div>
-            <h2>Latest activity</h2>
-            <div class="list-stack">
-                {% for task in recent_tasks %}
-                    <article class="mini-task"
-                            onclick="window.location.href='{{ task.get_absolute_url }}'"
-                            style="cursor: pointer;">
-                        <div class="mini-task-copy">
-                            <h3><a>{{ task.title }}</a></h3>
-                            <p class="helper">Updated {{ task.updated_at|date:"M j, Y H:i" }}</p>
-                        </div>
-                        <span class="chip status-{{ task.status }}">{{ task.get_status_display }}</span>
-                    </article>
-                {% empty %}
-                    <section class="empty-state">
-                        <h2>No tasks yet</h2>
-                        <p>Create the first task to populate the dashboard.</p>
-                    </section>
-                {% endfor %}
-            </div>
-        </article>
+    .dashboard-page {
+        min-height: 100vh;
+        position: relative;
+    }
 
-        <article class="window">
-            <div class="eyebrow">Urgent tasks</div>
-            <h2>Deadline focus</h2>
-            <div class="list-stack">
-                {% for task in urgent_tasks %}
-                    <article class="mini-task"
-                            onclick="window.location.href='{{ task.get_absolute_url }}'"
-                            style="cursor: pointer;">
-                        <div class="mini-task-copy">
-                            <h3><a>{{ task.title }}</a></h3>
-                            <p class="helper">Due {{ task.due_date|date:"M j, Y" }}</p>
-                        </div>
-                        <div class="task-meta">
-                            <span class="chip priority-{{ task.get_priority_display|lower }}">{{ task.get_priority_display }}</span>
-                            {% if task.is_overdue %}
-                                <span class="chip overdue">Overdue</span>
-                            {% endif %}
-                        </div>
-                    </article>
-                {% empty %}
-                    <section class="empty-state">
-                        <h2>No urgent items</h2>
-                        <p>Tasks with upcoming due dates will appear here.</p>
-                    </section>
-                {% endfor %}
-            </div>
-        </article>
-    </section>
+    .dashboard-main {
+        padding: 100px 0 60px;
+    }
+
+    /* Hero Card */
+    .hero-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 32px 36px;
+        margin-bottom: 28px;
+        border-radius: 24px;
+        background: var(--gradient-hero);
+        box-shadow: 0 12px 40px rgba(139, 92, 246, 0.25);
+    }
+
+    .hero-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .hero-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .hero-text h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: white;
+        margin: 0 0 8px;
+    }
+
+    .hero-subtitle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.85);
+        margin: 0;
+    }
+
+    .hero-badge {
+        padding: 10px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .hero-badge span {
+        font-size: 14px;
+        font-weight: 600;
+        color: white;
+    }
+
+    /* Stats Row */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+
+    .stat-number {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    /* Content Grid */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .content-card {
+        padding: 24px;
+    }
+
+    .card-header {
+        margin-bottom: 20px;
+    }
+
+    .card-label {
+        margin-bottom: 6px;
+    }
+
+    .card-label span {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--color-violet);
+        text-transform: uppercase;
+    }
+
+    .card-label.urgent span {
+        color: var(--color-red);
+    }
+
+    .card-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title-row h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .btn-view-all {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view-all:hover {
+        background: rgba(139, 92, 246, 0.1);
+        color: var(--color-blue);
+    }
+
+    /* Task List */
+    .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+    }
+
+    .task-item:hover {
+        background: rgba(255, 255, 255, 0.8);
+        transform: translateX(4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .task-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(139, 92, 246, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-blue);
+        flex-shrink: 0;
+    }
+
+    .task-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-info h3 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-info p {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .task-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .task-badge.todo {
+        background: rgba(139, 92, 246, 0.15);
+        color: var(--color-blue);
+    }
+
+    .task-badge.priority-medium {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--color-orange);
+    }
+
+    .empty-task {
+        padding: 32px;
+        text-align: center;
+    }
+
+    .empty-task p {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .stats-row {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .hero-left {
+            flex-direction: column;
+        }
+
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 {% endblock %}

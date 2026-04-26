@@ -2,6 +2,7 @@
 
 import django.db.models.deletion
 import django.utils.timezone
+import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
@@ -42,6 +43,7 @@ class Migration(migrations.Migration):
                 ('timezone', models.CharField(default='Europe/Moscow', max_length=50, verbose_name='Часовой пояс')),
                 ('github', models.CharField(blank=True, max_length=100, verbose_name='GitHub')),
                 ('display_name', models.CharField(blank=True, max_length=100, verbose_name='Отображаемое имя')),
+                ('coins', models.PositiveIntegerField(default=0, verbose_name='Монеты')),
                 ('coins', models.PositiveIntegerField(default=0, verbose_name='Монеты')),
                 ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='profile', to=settings.AUTH_USER_MODEL, verbose_name='Пользователь')),
             ],
@@ -95,11 +97,27 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
+            name='Project',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('name', models.CharField(max_length=150, verbose_name='Название')),
+                ('description', models.TextField(blank=True, verbose_name='Описание')),
+                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')),
+                ('team', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='projects', to='app.team', verbose_name='Команда')),
+            ],
+            options={
+                'verbose_name': 'Проект',
+                'verbose_name_plural': 'Проекты',
+                'ordering': ['-created_at'],
+            },
+        ),
+        migrations.CreateModel(
             name='Achievement',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('name', models.CharField(max_length=100, unique=True, verbose_name='Название')),
                 ('description', models.TextField(verbose_name='Описание')),
+                ('category', models.CharField(choices=[('task', 'Задачи'), ('streak', 'Серия'), ('team', 'Команда'), ('special', 'Особое')], max_length=10, verbose_name='Категория')),
                 ('category', models.CharField(choices=[('task', 'Задачи'), ('streak', 'Серия'), ('team', 'Команда'), ('special', 'Особое')], max_length=10, verbose_name='Категория')),
                 ('icon', models.CharField(blank=True, max_length=50, verbose_name='Иконка')),
                 ('xp_reward', models.PositiveIntegerField(default=0, verbose_name='Награда XP')),
@@ -115,6 +133,7 @@ class Migration(migrations.Migration):
             name='TeamMember',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('role', models.CharField(choices=[('owner', 'Владелец'), ('admin', 'Администратор'), ('member', 'Участник')], default='member', max_length=10, verbose_name='Роль')),
                 ('role', models.CharField(choices=[('owner', 'Владелец'), ('admin', 'Администратор'), ('member', 'Участник')], default='member', max_length=10, verbose_name='Роль')),
                 ('joined_at', models.DateTimeField(auto_now_add=True, verbose_name='Дата вступления')),
                 ('team', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='members', to='app.team', verbose_name='Команда')),
@@ -135,11 +154,15 @@ class Migration(migrations.Migration):
                 ('status', models.CharField(choices=[('todo', 'К выполнению'), ('in_progress', 'В работе'), ('review', 'На проверке'), ('done', 'Выполнено')], default='todo', max_length=20, verbose_name='Статус')),
                 ('priority', models.CharField(choices=[('low', 'Низкий'), ('medium', 'Средний'), ('high', 'Высокий'), ('urgent', 'Срочный'), ('very important', 'Очень срочный')], default='medium', max_length=14, verbose_name='Приоритет')),
                 ('due_date', models.DateTimeField(default=django.utils.timezone.now, verbose_name='Срок выполнения')),
+                ('priority', models.CharField(choices=[('low', 'Низкий'), ('medium', 'Средний'), ('high', 'Высокий'), ('urgent', 'Срочный'), ('very important', 'Очень срочный')], default='medium', max_length=14, verbose_name='Приоритет')),
+                ('due_date', models.DateTimeField(default=django.utils.timezone.now, verbose_name='Срок выполнения')),
                 ('xp_reward', models.PositiveIntegerField(default=10, verbose_name='Награда XP')),
+                ('coins_reward', models.PositiveIntegerField(default=0, verbose_name='Награда монет')),
                 ('coins_reward', models.PositiveIntegerField(default=0, verbose_name='Награда монет')),
                 ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')),
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Дата обновления')),
                 ('completed_at', models.DateTimeField(blank=True, null=True, verbose_name='Дата завершения')),
+                ('project', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='app.project', verbose_name='Проект')),
                 ('project', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='app.project', verbose_name='Проект')),
                 ('tags', models.ManyToManyField(blank=True, related_name='tasks', to='app.tag', verbose_name='Теги')),
                 ('team', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='app.team', verbose_name='Команда')),
@@ -151,6 +174,11 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'Задачи',
                 'ordering': ['-created_at'],
             },
+        ),
+        migrations.AddField(
+            model_name='project',
+            name='teamlead',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='led_projects', to='app.teammember', verbose_name='Тимлид'),
         ),
         migrations.AddField(
             model_name='project',
@@ -172,6 +200,10 @@ class Migration(migrations.Migration):
                 'verbose_name_plural': 'Комментарии',
                 'ordering': ['created_at'],
             },
+        ),
+        migrations.AlterUniqueTogether(
+            name='project',
+            unique_together={('team', 'name')},
         ),
         migrations.AlterUniqueTogether(
             name='project',

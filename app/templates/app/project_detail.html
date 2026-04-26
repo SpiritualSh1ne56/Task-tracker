@@ -232,6 +232,9 @@
 
                                 <div class="task-meta">
                                     <span class="chip">{{ task.get_priority_display }}</span>
+                                    {% if task.coins_reward > 0 %}
+                                        <span class="chip" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2)); color: #78350f;">🪙 {{ task.coins_reward }}</span>
+                                    {% endif %}
                                     {% if task.due_date %}
                                         <span class="chip">Due {{ task.due_date|date:"M j" }}</span>
                                     {% endif %}
