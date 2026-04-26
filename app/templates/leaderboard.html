@@ -1,27 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <meta charset="UTF-8">
-    <title>Title</title>
-    <h1>ТАБЛИЦА С ЛИДЕРАМИ:</h1>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard | TaskTracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gradient-primary: linear-gradient(135deg, #8b5cf6, #ec4899);
+            --color-violet: #8b5cf6;
+            --color-pink: #ec4899;
+            --color-gold: #f59e0b;
+            --color-silver: #9ca3af;
+            --color-bronze: #d97706;
+            --color-green: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 50%, #faf5ff 100%);
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Page Header */
+        .page-header {
+            padding: 40px 0 32px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: #64748b;
+        }
+
+        /* Leader Cards */
+        .leaders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 60px;
+        }
+
+        .leader-card {
+            padding: 24px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .leader-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .leader-card.top-1 {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(251, 191, 36, 0.03));
+            border: 2px solid #f59e0b;
+        }
+
+        .leader-card.top-2 {
+            background: linear-gradient(135deg, rgba(156, 163, 175, 0.08), rgba(229, 231, 235, 0.03));
+            border: 2px solid #9ca3af;
+        }
+
+        .leader-card.top-3 {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.08), rgba(245, 158, 11, 0.03));
+            border: 2px solid #d97706;
+        }
+
+        .place-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .place-badge.gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .place-badge.silver { background: linear-gradient(135deg, #6b7280, #9ca3af); }
+        .place-badge.bronze { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .place-badge.default { background: #e2e8f0; color: #64748b; }
+
+        .leader-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .leader-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .leader-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .leader-stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 12px;
+        }
+
+        .leader-stat-label {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .leader-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .leader-badges {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-streak {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .empty-state p {
+            color: #64748b;
+        }
+    </style>
 </head>
 <body>
-{% for user in users %}
-  <div class="card text-center mb-3">
-    <div class="card-header">
-      {{ user.name }}
+    <div class="container">
+        <header class="page-header">
+            <h1 class="page-title">🏆 Leaderboard</h1>
+            <p class="page-subtitle">Top performers in the system</p>
+        </header>
+
+        <div class="leaders-grid">
+            {% for user in users %}
+            <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}">
+                <div class="place-badge {% if user.place == 1 %}gold{% elif user.place == 2 %}silver{% elif user.place == 3 %}bronze{% else %}default{% endif %}">
+                    #{{ user.place }}
+                </div>
+                <div class="leader-header">
+                    <div class="leader-avatar">{{ user.name|first|upper }}</div>
+                    <div>
+                        <div class="leader-name">{{ user.name }}</div>
+                    </div>
+                </div>
+                <div class="leader-stats">
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ user.score }}</div>
+                        <div class="leader-stat-label">Score</div>
+                    </div>
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ user.place }}</div>
+                        <div class="leader-stat-label">Place</div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <p>No active leaders yet</p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
-    <div class="card-body">
-      <h5 class="card-title">{{ user.score }}</h5>
-    </div>
-    <div class="card-footer text-muted">
-      Место: {{user.place}}
-    </div>
-  </div>
-  {% empty %}
-  <div class="alert alert-info">Нет активных лидеров</div>
-  {% endfor %}
 </body>
 </html>

@@ -38,9 +38,15 @@
                             <strong>{{ task.xp_reward }}</strong>
                         </div>
                     </div>
-                    <div class="meta-item">
-                        <span>Due date</span>
-                        <strong>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</strong>
+                    <div class="meta-row">
+                        <div class="meta-item">
+                            <span>Coins</span>
+                            <strong>🪙 {{ task.coins_reward|default:0 }}</strong>
+                        </div>
+                        <div class="meta-item">
+                            <span>Due date</span>
+                            <strong>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</strong>
+                        </div>
                     </div>
                     {% if task.is_overdue %}
                         <div class="meta-item">

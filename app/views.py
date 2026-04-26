@@ -579,7 +579,7 @@ def team(request: WSGIRequest):
     context = {
         "team": team
     }
-    return render(request, "pages/team.html", context)
+    return render(request, "app/team.html", context)
 
 def teams(request: WSGIRequest):
     context = {}
@@ -660,3 +660,7 @@ def rating_page(request: WSGIRequest):
     }
 
     return render(request, "pages/rating_page.html", context)
+
+def profile(request: WSGIRequest):
+    context = {}
+    return render(request, "pages/profile.html", context)

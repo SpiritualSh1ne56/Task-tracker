@@ -19,4 +19,5 @@ urlpatterns = [
     path("team/choice/", views.team_choice, name="team_choice"),
     path("team/create/", views.team_create, name="team_create"),
     path("team/join/", views.team_join, name="team_join"),
+    path("profile/", views.profile, name="profile-page"),
 ]
