@@ -1,10 +1,98 @@
+{% extends "app/base.html" %}
+
+{% block title %}My Account | TaskTracker{% endblock %}
+
 {% load static %}
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ pagename|default:"Leaderboard" }} | TaskTracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+{% block content %}
+
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <header class="page-header">
+            <h1 class="page-title">🏆 {{ pagename|default:"Leaderboard" }}</h1>
+            <p class="page-subtitle">Track your progress and compete with others</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs-nav">
+            <button class="tab-btn active">👥 Users ({{ user_count }})</button>
+            <button class="tab-btn">🏢 Teams ({{ team_count }})</button>
+        </div>
+
+        <!-- Users Ranking -->
+        <section class="ranking-grid">
+            {% for user in users %}
+            <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}">
+                <div class="leader-rank {% if user.place == 1 %}gold{% elif user.place == 2 %}silver{% elif user.place == 3 %}bronze{% else %}default{% endif %}">
+                    #{{ user.place }}
+                </div>
+                <div class="leader-header">
+                    <div class="leader-avatar {% if user.place|add:0 == 1 %}purple{% elif user.place|add:0 == 2 %}blue{% else %}pink{% endif %}">
+                    {{ user.name|first|upper }}
+                </div>
+                <div class="leader-info">
+                    <h3 class="leader-name">{{ user.name }}</h3>
+                    <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
+                </div>
+                <div class="leader-stats">
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ user.level }}</div>
+                        <div class="leader-stat-label">Level</div>
+                    </div>
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ user.xp }}</div>
+                        <div class="leader-stat-label">XP</div>
+                    </div>
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ user.completed_tasks }}</div>
+                        <div class="leader-stat-label">Tasks</div>
+                    </div>
+                </div>
+                <div class="leader-badges">
+                    {% if user.current_streak > 0 %}
+                    <span class="badge badge-streak">🔥 {{ user.current_streak }} days</span>
+                    {% endif %}
+                    {% if user.completed_today > 0 %}
+                    <span class="badge badge-today">✅ {{ user.completed_today }} today</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="ranking-grid" style="grid-column: span 3;">
+                <div class="leader-card" style="text-align: center; padding: 48px;">
+                    <p style="color: #64748b;">No active leaders yet</p>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- Info Section -->
+        <section class="ranking-grid" style="grid-template-columns: 1fr;">
+            <div class="info-card">
+                <h3>ℹ️ How points are earned</h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-item-icon">📝</span>
+                        <span>Task completion: +{{ task_xp|default:"10" }} XP</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item-icon">🔥</span>
+                        <span>Daily activity: streak bonuses</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item-icon">🏆</span>
+                        <span>Achievements: additional XP</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-item-icon">📈</span>
+                        <span>Level = XP / 100 + 1</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
     <style>
         :root {
             --gradient-primary: linear-gradient(135deg, var(--violet), var(--pink));
@@ -303,92 +391,4 @@
             }
         }
     </style>
-</head>
-<body>
-    <div class="container">
-        <!-- Page Header -->
-        <header class="page-header">
-            <h1 class="page-title">🏆 {{ pagename|default:"Leaderboard" }}</h1>
-            <p class="page-subtitle">Track your progress and compete with others</p>
-        </header>
-
-        <!-- Tabs -->
-        <div class="tabs-nav">
-            <button class="tab-btn active">👥 Users ({{ user_count }})</button>
-            <button class="tab-btn">🏢 Teams ({{ team_count }})</button>
-        </div>
-
-        <!-- Users Ranking -->
-        <section class="ranking-grid">
-            {% for user in users %}
-            <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}">
-                <div class="leader-rank {% if user.place == 1 %}gold{% elif user.place == 2 %}silver{% elif user.place == 3 %}bronze{% else %}default{% endif %}">
-                    #{{ user.place }}
-                </div>
-                <div class="leader-header">
-                    <div class="leader-avatar {% if user.place|add:0 == 1 %}purple{% elif user.place|add:0 == 2 %}blue{% else %}pink{% endif %}">
-                    {{ user.name|first|upper }}
-                </div>
-                <div class="leader-info">
-                    <h3 class="leader-name">{{ user.name }}</h3>
-                    <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
-                </div>
-                <div class="leader-stats">
-                    <div class="leader-stat">
-                        <div class="leader-stat-value">{{ user.level }}</div>
-                        <div class="leader-stat-label">Level</div>
-                    </div>
-                    <div class="leader-stat">
-                        <div class="leader-stat-value">{{ user.xp }}</div>
-                        <div class="leader-stat-label">XP</div>
-                    </div>
-                    <div class="leader-stat">
-                        <div class="leader-stat-value">{{ user.completed_tasks }}</div>
-                        <div class="leader-stat-label">Tasks</div>
-                    </div>
-                </div>
-                <div class="leader-badges">
-                    {% if user.current_streak > 0 %}
-                    <span class="badge badge-streak">🔥 {{ user.current_streak }} days</span>
-                    {% endif %}
-                    {% if user.completed_today > 0 %}
-                    <span class="badge badge-today">✅ {{ user.completed_today }} today</span>
-                    {% endif %}
-                </div>
-            </div>
-            {% empty %}
-            <div class="ranking-grid" style="grid-column: span 3;">
-                <div class="leader-card" style="text-align: center; padding: 48px;">
-                    <p style="color: #64748b;">No active leaders yet</p>
-                </div>
-            </div>
-            {% endfor %}
-        </section>
-
-        <!-- Info Section -->
-        <section class="ranking-grid" style="grid-template-columns: 1fr;">
-            <div class="info-card">
-                <h3>ℹ️ How points are earned</h3>
-                <div class="info-list">
-                    <div class="info-item">
-                        <span class="info-item-icon">📝</span>
-                        <span>Task completion: +{{ task_xp|default:"10" }} XP</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-item-icon">🔥</span>
-                        <span>Daily activity: streak bonuses</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-item-icon">🏆</span>
-                        <span>Achievements: additional XP</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-item-icon">📈</span>
-                        <span>Level = XP / 100 + 1</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </div>
-</body>
-</html>
+{% endblock %}

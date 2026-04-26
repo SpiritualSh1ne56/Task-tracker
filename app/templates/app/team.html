@@ -1,11 +1,114 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team - TaskTracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{% extends "app/base.html" %}
+
+{% block title %}My Account | TaskTracker{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/team.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <!-- Header -->
+        <!-- Team Hero Card -->
+        <div class="team-hero">
+            <div class="team-hero-left">
+                <div class="team-avatar">DT</div>
+                <div class="team-hero-info">
+                    <h1>Design Team</h1>
+                    <p>{{members}} Members • {{tasks_completed}} Tasks Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="main-layout">
+            <section class="projects-section">
+                <h2>Projects</h2>
+                <div class="projects-list">
+                    {% for project in team.projects.all %}
+                    <div class="project-card">
+                        <div class="project-left">
+                            <div class="project-avatar-wrapper">
+                                <div class="project-avatar purple">{{ project.name|slice:":1"|upper }}</div>
+                            </div>
+                            <div class="project-info">
+                                <h3>{{ project.name }}</h3>
+                                <p class="project-created">Created: {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="members-section">
+                <h2>Team Members</h2>
+                <div class="members-list">
+                    {% for member in team.members.all %}
+                    <div class="member-card">
+                        <div class="member-left">
+                            <div class="member-avatar-wrapper">
+                                <div class="member-avatar purple">{{ member.user.get_full_name|default:member.user.username|slice:":1"|upper }}</div>
+                            </div>
+                            <div class="member-info">
+                                <h3>{{ member.user.username }}</h3>
+                                <p class="member-role">{{ member.get_role_display }}</p>
+                                <p class="member-joined">Joined: {{ member.joined_at|date:"SHORT_DATE_FORMAT" }}</p>
+                                <div class="member-stats">
+                                    <div class="member-stat">
+                                        <div class="member-stat-value">{{ tasks_count.done }}</div>
+                                        <div class="member-stat-label">Completed</div>
+                                    </div>
+                                    <div class="member-stat">
+                                        <div class="member-stat-value">{{ tasks_count.in_progress }}</div>
+                                        <div class="member-stat-label">Active</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Right Column - Sidebar -->
+            <aside class="sidebar">
+
+                <!-- Team Statistics -->
+                <div class="sidebar-card">
+                    <h3>📈 Team Statistics</h3>
+                    <div class="stat-bar">
+                        <div class="stat-bar-header">
+                            <span class="stat-bar-label">Total Completed</span>
+                            <span class="stat-bar-value green"></span>
+                        </div>
+                        <div class="stat-bar-track">
+                            <div class="stat-bar-fill green" style="width: 92%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-header">
+                            <span class="stat-bar-label">Active Tasks</span>
+                            <span class="stat-bar-value orange">40</span>
+                        </div>
+                        <div class="stat-bar-track">
+                            <div class="stat-bar-fill orange" style="width: 65%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-header">
+                            <span class="stat-bar-label">Avg Productivity</span>
+                            <span class="stat-bar-value blue">91%</span>
+                        </div>
+                        <div class="stat-bar-track">
+                            <div class="stat-bar-fill blue" style="width: 91%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
     <style>
+
         :root {
             --gradient-primary: linear-gradient(135deg, var(--violet), var(--pink));
             --gradient-violet: linear-gradient(135deg, #8b5cf6, #ec4899);
@@ -161,6 +264,57 @@
             grid-template-columns: 1fr 360px;
             gap: 24px;
             padding-bottom: 60px;
+        }
+        .project-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Member Card */
+        .project-card {
+            display: flex;
+            gap: 20px;
+            padding: 24px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-left {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .project-avatar-wrapper {
+            position: relative;
+        }
+
+        .project-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
         }
 
         /* Left Column - Members */
@@ -595,131 +749,4 @@
             }
         }
     </style>
-</head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <header class="page-header">
-            <a href="#" class="back-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                Back to Teams
-            </a>
-        </header>
-
-        <!-- Team Hero Card -->
-        <div class="team-hero">
-            <div class="team-hero-left">
-                <div class="team-avatar">DT</div>
-                <div class="team-hero-info">
-                    <h1>Design Team</h1>
-                    <p>5 members • 580 tasks completed</p>
-                </div>
-            </div>
-            <div class="team-hero-right">
-                <div class="search-wrapper">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/>
-                        <path d="M21 21l-4.35-4.35"/>
-                    </svg>
-                    <input type="text" class="search-input" placeholder="Search members...">
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Layout -->
-            <section class="projects">
-                <h2>Projects</h2>
-                    {% if team.projects.exists %}
-                        <ul class="project-list">
-                            {% for project in team.projects.all %}
-                                <li class="project-item">
-                                    <div class="project-title">{{ project.name }}</div>
-                                    <div class="project-meta">
-                                        Lead: {{ project.teamlead.user.get_full_name|default:project.teamlead.user.username }}
-                                        • Created: {{ project.created_at|date:"SHORT_DATE_FORMAT" }}
-                                    </div>
-                                    {% if project.description %}
-                                        <div class="project-desc">{{ project.description }}</div>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        <p>No projects yet.</p>
-                    {% endif %}
-                </section>
-        <div class="main-layout">
-            <!-- Left Column - Members -->
-            <section class="members-section">
-                <h2>Team Members</h2>
-                <div class="members-list">
-                    <!-- Member 1: Sarah Chen -->
-                    {% for member in team.members.all %}
-                    <div class="member-card">
-                        <div class="member-left">
-                            <div class="member-avatar-wrapper">
-                                <div class="member-avatar purple">{{ member.user.get_full_name|default:member.user.username|slice:":1"|upper }}</div>
-                            </div>
-                            <div class="member-info">
-                                <h3>{{ member.user.username }}</h3>
-                                <p class="member-role">{{ member.get_role_display }}</p>
-                                <p class="member-joined">Joined: {{ member.joined_at|date:"SHORT_DATE_FORMAT" }}</p>
-                                <div class="member-stats">
-                                    <div class="member-stat">
-                                        <div class="member-stat-value"></div>
-                                        <div class="member-stat-label">Completed</div>
-                                    </div>
-                                    <div class="member-stat">
-                                        <div class="member-stat-value"></div>
-                                        <div class="member-stat-label">Active</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <!-- Right Column - Sidebar -->
-            <aside class="sidebar">
-
-                <!-- Team Statistics -->
-                <div class="sidebar-card">
-                    <h3>📈 Team Statistics</h3>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Total Completed</span>
-                            <span class="stat-bar-value green"></span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill green" style="width: 92%;"></div>
-                        </div>
-                    </div>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Active Tasks</span>
-                            <span class="stat-bar-value orange">40</span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill orange" style="width: 65%;"></div>
-                        </div>
-                    </div>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Avg Productivity</span>
-                            <span class="stat-bar-value blue">91%</span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill blue" style="width: 91%;"></div>
-                        </div>
-                    </div>
-                </div>
-
-            </aside>
-        </div>
-    </div>
-</body>
-</html>
+{% endblock %}

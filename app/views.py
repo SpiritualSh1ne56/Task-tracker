@@ -576,8 +576,18 @@ def team(request: WSGIRequest):
     team = membership.team
     # Prefetch related objects for the template
     team = Team.objects.prefetch_related('members__user__profile', 'projects', 'tags', 'achievements').get(pk=team.pk)
+    team_member = TeamMember.objects.get(team=team)
+    tasks_done = Task.objects.filter(assignee=team_member, status=Task.Status.DONE)
+    tasks_in_progress = Task.objects.filter(assignee=team_member, status=Task.Status.IN_PROGRESS)
+
+    stats = {
+        "done": len(tasks_done),
+        "in_progress": len(tasks_in_progress)
+    }
+
     context = {
-        "team": team
+        "team": team,
+        "tasks_count": stats,
     }
     return render(request, "app/team.html", context)
 
@@ -659,7 +669,7 @@ def rating_page(request: WSGIRequest):
         'team_count': len(teams_rating),
     }
 
-    return render(request, "pages/rating_page.html", context)
+    return render(request, "app/rating_page.html", context)
 
 def profile(request: WSGIRequest):
     context = {}
