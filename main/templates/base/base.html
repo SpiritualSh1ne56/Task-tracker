@@ -35,9 +35,8 @@
   </main>
 
   <footer class="glass-footer">
-    <div class="container small d-flex justify-content-between align-items-center">
+    <div class="container small">
       <span>TaskTracker · {% now "Y" %}</span>
-      <button id="theme-toggle" class="theme-toggle" title="Сменить тему" onclick="var t=localStorage.getItem('tasktracker_theme')||'theme1';var n=t==='theme1'?'theme2':'theme1';document.getElementById('theme-base-css').href='/static/css_'+n+'/base.css';document.getElementById('theme-style-css').href='/static/css_'+n+'/style.css';localStorage.setItem('tasktracker_theme',n)">◐</button>
     </div>
   </footer>
 

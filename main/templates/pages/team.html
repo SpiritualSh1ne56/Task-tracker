@@ -20,6 +20,9 @@
                     <a href="{% url 'team' %}" class="nav-link active">Teammates</a>
                 </nav>
                 <div class="user-menu">
+                    <button class="theme-toggle" title="Сменить тему" onclick="var t=localStorage.getItem('tasktracker_theme')||'theme1';var n=t==='theme1'?'theme2':'theme1';document.getElementById('theme-base-css').href='/static/css_'+n+'/base.css';document.getElementById('theme-style-css').href='/static/css_'+n+'/style.css';localStorage.setItem('tasktracker_theme',n)">
+                        <span class="theme-icon">◐</span>
+                    </button>
                     <div class="user-avatar">TU</div>
                 </div>
             </div>
@@ -69,14 +72,14 @@
                         <div class="radar-chart">
                             <div class="radar-chart-inner">
                                 <svg class="radar-svg" viewBox="0 0 180 180" style="overflow: visible;">
-                                    <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,20 156,69 131,147 49,147 24,69"/>
-                                    <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,34 142,75 126,139 54,139 38,75"/>
-                                    <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,48 129,81 118,131 62,131 51,81"/>
+                                    <polygon fill="rgba(108,92,231,0.1)" stroke="rgba(108,92,231,0.3)" stroke-width="1" points="90,20 156.6,68.4 131.1,146.7 48.9,146.7 23.4,68.4"/>
+                                    <polygon fill="rgba(108,92,231,0.08)" stroke="rgba(108,92,231,0.2)" stroke-width="1" points="90,34 142.6,73.4 124.1,136.7 55.9,136.7 37.4,73.4"/>
+                                    <polygon fill="rgba(108,92,231,0.05)" stroke="rgba(108,92,231,0.15)" stroke-width="1" points="90,48 128.6,78.4 117.1,126.7 62.9,126.7 51.4,78.4"/>
                                     <polygon class="data-polygon" fill="rgba(108,92,231,0.1)" stroke="#6C5CE7" stroke-width="2" points="90,27 140,72 125,144 55,144 40,72"/>
                                     <text x="90" y="12" text-anchor="middle" fill="#6C5CE7" font-size="10" font-weight="600">Lead</text>
                                     <text x="165" y="70" text-anchor="start" fill="#00B894" font-size="10" font-weight="600">Frontend</text>
-                                    <text x="145" y="165" text-anchor="middle" fill="#E17055" font-size="10" font-weight="600">Backend</text>
-                                    <text x="35" y="165" text-anchor="middle" fill="#FDCB6E" font-size="10" font-weight="600">Testing</text>
+                                    <text x="160" y="165" text-anchor="middle" fill="#E17055" font-size="10" font-weight="600">Backend</text>
+                                    <text x="20" y="165" text-anchor="middle" fill="#FDCB6E" font-size="10" font-weight="600">Testing</text>
                                     <text x="15" y="70" text-anchor="end" fill="#00CEC9" font-size="10" font-weight="600">Design</text>
                                 </svg>
                             </div>
@@ -522,6 +525,17 @@
     .user-menu {
         display: flex;
         align-items: center;
+        gap: 12px;
+    }
+
+    .theme-toggle {
+        background: var(--glass-bg, rgba(255,255,255,0.1));
+        border: 1px solid var(--glass-border, rgba(255,255,255,0.2));
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        color: var(--text-primary);
+        font-size: 18px;
     }
 
     .user-avatar {
@@ -918,29 +932,34 @@
 
     function initRadarCharts() {
         const cards = document.querySelectorAll('.member-card');
+        console.log('Found cards:', cards.length);
         const centerX = 90;
         const centerY = 90;
         const maxRadius = 70;
         const labels = ['Lead', 'Frontend', 'Backend', 'Testing', 'Design'];
         const shortLabels = ['Lead', 'Front', 'Back', 'Test', 'Des'];
+        const toDeg = Math.PI / 180;
+        const angles = [-90, -18, 54, 126, 198];
 
-        cards.forEach(card => {
+        cards.forEach((card, index) => {
+            console.log('Processing card', index);
             const skillsAttr = card.getAttribute('data-skills');
+            console.log('Skills:', skillsAttr);
             if (skillsAttr) {
                 const skills = skillsAttr.split(',').map(Number);
                 const dataPolygon = card.querySelector('.data-polygon');
+                console.log('Polygon:', dataPolygon);
                 if (dataPolygon) {
                     const points = [];
-                    const angleStep = 72 * Math.PI / 180;
-                    const startAngle = -Math.PI / 2;
 
                     for (let i = 0; i < 5; i++) {
-                        const angle = startAngle + i * angleStep;
+                        const angle = angles[i] * toDeg;
                         const value = skills[i] / 100;
                         const x = centerX + maxRadius * value * Math.cos(angle);
                         const y = centerY + maxRadius * value * Math.sin(angle);
                         points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
                     }
+                    console.log('Points:', points.join(' '));
                     dataPolygon.setAttribute('points', points.join(' '));
                 }
 
