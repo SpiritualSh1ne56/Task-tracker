@@ -391,6 +391,10 @@
         transition: all var(--transition-fast);
     }
 
+    .filter-btn:not(.active) {
+        color: var(--text-primary);
+    }
+
     .filter-btn:hover, .filter-btn.active {
         background: var(--primary);
         border-color: var(--primary);
@@ -498,6 +502,12 @@
         flex: 1;
         text-align: center;
         text-decoration: none;
+        padding: 8px 16px;
+        white-space: nowrap;
+    }
+
+    .glass-button.secondary {
+        color: var(--text-primary);
     }
 
     .create-team-section {
