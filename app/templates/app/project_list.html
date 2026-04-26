@@ -92,6 +92,7 @@
             <strong>Projects</strong>
             <span>{{ project_count }} project{{ project_count|pluralize }} in your teams.</span>
         </div>
+        <a class="button" href="{% url 'app:project-create' %}">New project</a>
     </section>
 
     {% if projects %}
@@ -123,8 +124,6 @@
         <section class="window empty-state">
             <strong>No projects yet.</strong>
             <span>Create your first project to get started.</span>
-            <br />
-            <a class="button" href="{% url 'app:project-create' %}" style="margin-top: 1rem;">Create project</a>
         </section>
     {% endif %}
 {% endblock %}
