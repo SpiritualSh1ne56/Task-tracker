@@ -118,7 +118,7 @@ def _award_task_completion(task, user):
     stats.save(update_fields=["xp", "level", "completed_tasks", "last_activity"])
 
     profile, _ = Profile.objects.get_or_create(user=recipient.user)
-    profile.coins += task.xp_reward // 10
+    profile.coins += task.coins_reward
     profile.save(update_fields=["coins"])
 
 def main(request):
@@ -410,6 +410,7 @@ def task_create(request):
                 task.project = project
                 task.author = membership
                 task.assignee = membership
+                task.coins_reward = task.xp_reward // 10
                 task.save()
                 messages.success(request, f'Task "{task.title}" created successfully.')
                 if project:
