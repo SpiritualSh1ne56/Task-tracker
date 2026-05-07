@@ -57,15 +57,14 @@
         }
 
         .task-card {
-            
             position: relative;
-            transition-duration: 0.7s;
+            transition: all 0.3s ease;
+            cursor: grab;
         }
 
         .task-card:hover {
-            bottom: 5px;
-            right: 5px;
-            box-shadow: 5px 5px 1px rgb(160, 159, 159);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
         .drag-note {

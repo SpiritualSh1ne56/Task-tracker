@@ -61,7 +61,7 @@
                 {% if team.projects.all %}
                     <div class="projects-list">
                         {% for project in team.projects.all %}
-                        <div class="project-card">
+                        <div class="project-card" onclick="window.location.href='{% url 'app:project-detail' project.pk %}'">
                             <div class="project-left">
                                 <div class="project-avatar-wrapper">
                                     <div class="project-avatar purple">{{ project.name|slice:":1"|upper }}</div>
@@ -292,9 +292,11 @@
             background: white;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
             transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .project-card:hover {
+            background: rgba(255, 255, 255, 0.85);
             transform: translateY(-2px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
@@ -345,6 +347,7 @@
             background: white;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
             transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .member-card:hover {
