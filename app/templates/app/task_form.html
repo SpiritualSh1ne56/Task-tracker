@@ -24,39 +24,67 @@
 
             <form method="post" style="display: grid; gap: 1rem; margin-top: 1rem;">
                 {% csrf_token %}
-                {% for field in form %}
-                    {% if field.name == "xp_reward" %}
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: flex-start;">
-                            <div class="field">
-                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.help_text %}
-                                    <div class="helper">{{ field.help_text }}</div>
-                                {% endif %}
-                                {{ field.errors }}
-                            </div>
-                            <div class="field">
-                                <label for="id_coins_reward">Монеты Coins</label>
-                                {{ form.coins_reward }}
-                                {% if form.coins_reward.help_text %}
-                                    <div class="helper">{{ form.coins_reward.help_text }}</div>
-                                {% endif %}
-                                {{ form.coins_reward.errors }}
-                            </div>
-                        </div>
-                    {% elif field.name == "coins_reward" %}
-                        {# Skip coins_reward field, already rendered above #}
-                    {% else %}
-                        <div class="field">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                                <div class="helper">{{ field.help_text }}</div>
-                            {% endif %}
-                            {{ field.errors }}
-                        </div>
+                
+                <!-- Title -->
+                <div class="field">
+                    <label for="id_title">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% if form.title.help_text %}
+                        <div class="helper">{{ form.title.help_text }}</div>
                     {% endif %}
-                {% endfor %}
+                    {{ form.title.errors }}
+                </div>
+
+                <!-- Description -->
+                <div class="field">
+                    <label for="id_description">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.help_text %}
+                        <div class="helper">{{ form.description.help_text }}</div>
+                    {% endif %}
+                    {{ form.description.errors }}
+                </div>
+
+                <!-- XP and Coins row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="field">
+                        <label for="id_xp_reward">{{ form.xp_reward.label }}</label>
+                        {{ form.xp_reward }}
+                        {% if form.xp_reward.help_text %}
+                            <div class="helper">{{ form.xp_reward.help_text }}</div>
+                        {% endif %}
+                        {{ form.xp_reward.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="id_coins_reward">Монеты Coins</label>
+                        {{ form.coins_reward }}
+                        {% if form.coins_reward.help_text %}
+                            <div class="helper">{{ form.coins_reward.help_text }}</div>
+                        {% endif %}
+                        {{ form.coins_reward.errors }}
+                    </div>
+                </div>
+
+                <!-- Priority and Due Date row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="field">
+                        <label for="id_priority">{{ form.priority.label }}</label>
+                        {{ form.priority }}
+                        {% if form.priority.help_text %}
+                            <div class="helper">{{ form.priority.help_text }}</div>
+                        {% endif %}
+                        {{ form.priority.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="id_due_date">{{ form.due_date.label }}</label>
+                        {{ form.due_date }}
+                        {% if form.due_date.help_text %}
+                            <div class="helper">{{ form.due_date.help_text }}</div>
+                        {% endif %}
+                        {{ form.due_date.errors }}
+                    </div>
+                </div>
+
                 <div class="card-actions">
                     <button type="submit">{{ submit_label }}</button>
                     <a href="{% url 'app:project-detail' project.pk %}" class="text-link">Cancel</a>
@@ -64,6 +92,18 @@
             </form>
         </section>
     </div>
+
+    <style>
+        /* Позиционирование календаря справа */
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            margin-right: -8px;
+        }
+    </style>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
