@@ -17,12 +17,12 @@
 
         <!-- Tabs -->
         <div class="tabs-nav">
-            <button class="tab-btn active">👥 Users ({{ user_count }})</button>
-            <button class="tab-btn">🏢 Teams ({{ team_count }})</button>
+            <button type="button" class="tab-btn active" data-tab="users">👥 Users ({{ user_count }})</button>
+            <button type="button" class="tab-btn" data-tab="teams">🏢 Teams ({{ team_count }})</button>
         </div>
 
         <!-- Users Ranking -->
-        <section class="ranking-grid">
+        <section id="users-section" class="ranking-grid tab-section">
             {% for user in users %}
             <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}">
                 <div class="leader-rank {% if user.place == 1 %}gold{% elif user.place == 2 %}silver{% elif user.place == 3 %}bronze{% else %}default{% endif %}">
@@ -30,11 +30,12 @@
                 </div>
                 <div class="leader-header">
                     <div class="leader-avatar {% if user.place|add:0 == 1 %}purple{% elif user.place|add:0 == 2 %}blue{% else %}pink{% endif %}">
-                    {{ user.name|first|upper }}
-                </div>
-                <div class="leader-info">
-                    <h3 class="leader-name">{{ user.name }}</h3>
-                    <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
+                        {{ user.name|first|upper }}
+                    </div>
+                    <div class="leader-info">
+                        <h3 class="leader-name">{{ user.name }}</h3>
+                        <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
+                    </div>
                 </div>
                 <div class="leader-stats">
                     <div class="leader-stat">
@@ -64,6 +65,44 @@
                 <div class="leader-card" style="text-align: center; padding: 48px;">
                     <p style="color: #64748b;">No active leaders yet</p>
                 </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <!-- Teams Ranking -->
+        <section id="teams-section" class="ranking-grid tab-section hidden">
+            {% for team in teams_rating %}
+            <div class="leader-card {% if team.place == 1 %}top-1{% elif team.place == 2 %}top-2{% elif team.place == 3 %}top-3{% endif %}">
+                <div class="leader-rank {% if team.place == 1 %}gold{% elif team.place == 2 %}silver{% elif team.place == 3 %}bronze{% else %}default{% endif %}">
+                    #{{ team.place }}
+                </div>
+                <div class="leader-header">
+                    <div class="leader-avatar {% if team.place == 1 %}purple{% elif team.place == 2 %}blue{% else %}pink{% endif %}">
+                        {{ team.name|first|upper }}
+                    </div>
+                    <div class="leader-info">
+                        <h3 class="leader-name">{{ team.name }}</h3>
+                        <p class="leader-team">{{ team.members_count }} members</p>
+                    </div>
+                </div>
+                <div class="leader-stats">
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ team.total_xp }}</div>
+                        <div class="leader-stat-label">XP</div>
+                    </div>
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ team.total_tasks }}</div>
+                        <div class="leader-stat-label">Tasks</div>
+                    </div>
+                    <div class="leader-stat">
+                        <div class="leader-stat-value">{{ team.avg_xp }}</div>
+                        <div class="leader-stat-label">Avg XP</div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="leader-card" style="text-align: center; padding: 48px; grid-column: span 3;">
+                <p style="color: #64748b;">No teams yet</p>
             </div>
             {% endfor %}
         </section>
@@ -237,6 +276,10 @@
         .leader-rank.bronze { background: var(--gradient-bronze); }
         .leader-rank.default { background: #e2e8f0; color: #64748b; }
 
+        .tab-section.hidden {
+            display: none;
+        }
+
         .leader-header {
             display: flex;
             align-items: center;
@@ -391,4 +434,32 @@
             }
         }
     </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const usersSection = document.getElementById('users-section');
+            const teamsSection = document.getElementById('teams-section');
+
+            function showTab(tabName) {
+                if (tabName === 'teams') {
+                    usersSection.classList.add('hidden');
+                    teamsSection.classList.remove('hidden');
+                } else {
+                    usersSection.classList.remove('hidden');
+                    teamsSection.classList.add('hidden');
+                }
+                tabButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tab === tabName);
+                });
+            }
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showTab(this.dataset.tab);
+                });
+            });
+
+            showTab('users');
+        });
+    </script>
 {% endblock %}

@@ -20,24 +20,67 @@
                 </div>
             </div>
         </div>
+
+        <!-- Team Statistics - Moved to top -->
+        <div class="statistics-card">
+            <h3>📈 Team Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-bar">
+                    <div class="stat-bar-header">
+                        <span class="stat-bar-label">Total Completed</span>
+                        <span class="stat-bar-value green">{{ tasks_count.done }}</span>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill green" style="width: {{ tasks_count.done_percentage }}%;"></div>
+                    </div>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-bar-header">
+                        <span class="stat-bar-label">Total Tasks</span>
+                        <span class="stat-bar-value orange">{{ tasks_count.total }}</span>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill orange" style="width: 100%;"></div>
+                    </div>
+                </div>
+                <div class="stat-bar">
+                    <div class="stat-bar-header">
+                        <span class="stat-bar-label">In Progress</span>
+                        <span class="stat-bar-value blue">{{ tasks_count.in_progress }}</span>
+                    </div>
+                    <div class="stat-bar-track">
+                        <div class="stat-bar-fill blue" style="width: {{ tasks_count.in_progress_percentage }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="main-layout">
             <section class="projects-section">
                 <h2>Projects</h2>
-                <div class="projects-list">
-                    {% for project in team.projects.all %}
-                    <div class="project-card">
-                        <div class="project-left">
-                            <div class="project-avatar-wrapper">
-                                <div class="project-avatar purple">{{ project.name|slice:":1"|upper }}</div>
-                            </div>
-                            <div class="project-info">
-                                <h3>{{ project.name }}</h3>
-                                <p class="project-created">Created: {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</p>
+                {% if team.projects.all %}
+                    <div class="projects-list">
+                        {% for project in team.projects.all %}
+                        <div class="project-card">
+                            <div class="project-left">
+                                <div class="project-avatar-wrapper">
+                                    <div class="project-avatar purple">{{ project.name|slice:":1"|upper }}</div>
+                                </div>
+                                <div class="project-info">
+                                    <h3>{{ project.name }}</h3>
+                                    <p class="project-created">Created: {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</p>
+                                </div>
                             </div>
                         </div>
+                        {% endfor %}
                     </div>
-                    {% endfor %}
-                </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <p>No projects yet</p>
+                        <span>Create your first project to get started</span>
+                    </div>
+                {% endif %}
             </section>
             <section class="members-section">
                 <h2>Team Members</h2>
@@ -68,43 +111,6 @@
                     {% endfor %}
                 </div>
             </section>
-
-            <!-- Right Column - Sidebar -->
-            <aside class="sidebar">
-
-                <!-- Team Statistics -->
-                <div class="sidebar-card">
-                    <h3>📈 Team Statistics</h3>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Total Completed</span>
-                            <span class="stat-bar-value green"></span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill green" style="width: 92%;"></div>
-                        </div>
-                    </div>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Active Tasks</span>
-                            <span class="stat-bar-value orange">40</span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill orange" style="width: 65%;"></div>
-                        </div>
-                    </div>
-                    <div class="stat-bar">
-                        <div class="stat-bar-header">
-                            <span class="stat-bar-label">Avg Productivity</span>
-                            <span class="stat-bar-value blue">91%</span>
-                        </div>
-                        <div class="stat-bar-track">
-                            <div class="stat-bar-fill blue" style="width: 91%;"></div>
-                        </div>
-                    </div>
-                </div>
-
-            </aside>
         </div>
     </div>
     <style>
@@ -700,6 +706,57 @@
             font-weight: 600;
         }
 
+        /* Statistics Card - Top Section */
+        .statistics-card {
+            padding: 24px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+
+        .statistics-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            border-radius: 20px;
+            background: #f8fafc;
+            border: 2px dashed #e2e8f0;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .empty-state span {
+            font-size: 14px;
+            color: #64748b;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .main-layout {
@@ -709,6 +766,10 @@
             .sidebar {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
         }
 

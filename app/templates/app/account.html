@@ -193,10 +193,10 @@
                         <div class="progress-section">
                             <div class="progress-header">
                                 <span>Overall Progress</span>
-                                <span>77%</span>
+                                <span>{{ progress_percent|default:0 }}%</span>
                             </div>
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: 77%"></div>
+                                <div class="progress-fill" style="width: {{ progress_percent|default:0 }}%"></div>
                             </div>
                         </div>
                     </div>

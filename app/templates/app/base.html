@@ -635,7 +635,7 @@
                     {% if request.user.team_memberships.exists %}
                         <a href="{% url 'app:project-list' %}">Projects</a>
                         <a href="{% url 'app:team-page' %}">My team</a>
-                        <a href="{% url 'rating' %}">Rating</a>
+                        <a href="{% url 'app:rating' %}">Rating</a>
                     {% else %}
                         <a href="{% url 'app:team_create' %}">Create Team</a>
                         <a href="{% url 'app:team_join' %}">Join Team</a>

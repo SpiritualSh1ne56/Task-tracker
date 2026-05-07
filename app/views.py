@@ -547,12 +547,21 @@ def account(request):
         context["team_count"] = memberships.count()
 
         tasks = Task.objects.filter(author__user=user).distinct()
-        context["total_tasks"] = tasks.count()
-        context["completed_tasks"] = tasks.filter(status="done").count()
-        context["in_progress_tasks"] = tasks.filter(
+        total_tasks = tasks.count()
+        completed_tasks = tasks.filter(status="done").count()
+        in_progress_tasks = tasks.filter(
             Q(status="in_progress") | Q(status="review")
         ).count()
+
+        context["total_tasks"] = total_tasks
+        context["completed_tasks"] = completed_tasks
+        context["in_progress_tasks"] = in_progress_tasks
         context["recent_tasks"] = tasks.order_by("-updated_at")[:5]
+
+        if total_tasks > 0:
+            context["progress_percent"] = int((completed_tasks / total_tasks) * 100)
+        else:
+            context["progress_percent"] = 0
 
         if UserStats is not None:
             stats = UserStats.objects.filter(user__user=user).first()
@@ -580,10 +589,22 @@ def team(request: WSGIRequest):
     team_member = TeamMember.objects.get(team=team)
     tasks_done = Task.objects.filter(assignee=team_member, status=Task.Status.DONE)
     tasks_in_progress = Task.objects.filter(assignee=team_member, status=Task.Status.IN_PROGRESS)
+    tasks_total = Task.objects.filter(team=team)
+
+    total_tasks_count = len(tasks_total)
+    completed_count = len(tasks_done)
+    in_progress_count = len(tasks_in_progress)
+    
+    # Calculate percentages
+    done_percentage = int((completed_count / total_tasks_count * 100) if total_tasks_count > 0 else 0)
+    in_progress_percentage = int((in_progress_count / total_tasks_count * 100) if total_tasks_count > 0 else 0)
 
     stats = {
-        "done": len(tasks_done),
-        "in_progress": len(tasks_in_progress)
+        "done": completed_count,
+        "done_percentage": done_percentage,
+        "in_progress": in_progress_count,
+        "in_progress_percentage": in_progress_percentage,
+        "total": total_tasks_count
     }
 
     context = {
