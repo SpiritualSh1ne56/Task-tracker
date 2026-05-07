@@ -25,14 +25,37 @@
             <form method="post" style="display: grid; gap: 1rem; margin-top: 1rem;">
                 {% csrf_token %}
                 {% for field in form %}
-                    <div class="field">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}
-                            <div class="helper">{{ field.help_text }}</div>
-                        {% endif %}
-                        {{ field.errors }}
-                    </div>
+                    {% if field.name == "xp_reward" %}
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: flex-start;">
+                            <div class="field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="helper">{{ field.help_text }}</div>
+                                {% endif %}
+                                {{ field.errors }}
+                            </div>
+                            <div class="field">
+                                <label for="id_coins_reward">Монеты Coins</label>
+                                {{ form.coins_reward }}
+                                {% if form.coins_reward.help_text %}
+                                    <div class="helper">{{ form.coins_reward.help_text }}</div>
+                                {% endif %}
+                                {{ form.coins_reward.errors }}
+                            </div>
+                        </div>
+                    {% elif field.name == "coins_reward" %}
+                        {# Skip coins_reward field, already rendered above #}
+                    {% else %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="helper">{{ field.help_text }}</div>
+                            {% endif %}
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
                 {% endfor %}
                 <div class="card-actions">
                     <button type="submit">{{ submit_label }}</button>
@@ -41,4 +64,23 @@
             </form>
         </section>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const xpInput = document.getElementById('id_xp_reward');
+            const coinsInput = document.getElementById('id_coins_reward');
+
+            function updateCoins() {
+                const xp = parseInt(xpInput.value) || 0;
+                const coins = Math.floor(xp / 10);
+                coinsInput.value = coins;
+            }
+
+            // Update coins when XP changes
+            xpInput.addEventListener('input', updateCoins);
+
+            // Initialize coins on page load
+            updateCoins();
+        });
+    </script>
 {% endblock %}

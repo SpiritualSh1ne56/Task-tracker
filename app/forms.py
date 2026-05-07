@@ -35,9 +35,15 @@ class TaskForm(forms.ModelForm):
         widget=forms.DateInput(attrs={"type": "date"}),
     )
 
+    coins_reward = forms.IntegerField(
+        required=False,
+        disabled=True,
+        widget=forms.NumberInput(attrs={"readonly": True}),
+    )
+
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "priority", "due_date"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date"] # , "status"
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "Plan sprint demo"},
