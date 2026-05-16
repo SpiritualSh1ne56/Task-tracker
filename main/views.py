@@ -42,7 +42,3 @@ def settings_page(request: WSGIRequest):
 def shop_page(request: WSGIRequest):
     context = {}
     return render(request, "pages/shop_page.html", context)
-
-def error_page(request: WSGIRequest):
-    context = {}
-    return render(request, "pages/error_page.html", context)
