@@ -15,9 +15,20 @@
             <div class="team-hero-left">
                 <div class="team-avatar">DT</div>
                 <div class="team-hero-info">
-                    <h1>Design Team</h1>
-                    <p>{{members}} Members • {{tasks_completed}} Tasks Completed</p>
+                    <h1>{{ team.name }}</h1>
+                    <p>{{ team.members.count }} Members • {{ tasks_count.done }} Tasks Completed</p>
                 </div>
+            </div>
+            <div class="team-hero-right" style="display: flex; justify-content: space-between; gap: 3rem; align-items: flex-start;">
+                <div>
+                    <h2>Invite Code</h2>
+                    <div style="display: flex; align-items: center; gap: .5rem;">
+                        <p id="invite-code" style="margin: 0;">{{ invite_code }}</p>
+                    </div>
+                </div>
+                {% if can_edit_team %}
+                    <a href="{% url 'app:team-edit' %}" class="text-link" style="margin-left: auto;">Edit Team</a>
+                {% endif %}
             </div>
         </div>
 
@@ -85,8 +96,8 @@
             <section class="members-section">
                 <h2>Team Members</h2>
                 <div class="members-list">
-                    {% for member in team.members.all %}
-                    <div class="member-card">
+                    {% for member in members %}
+                    <div class="member-card{% if request.user == member.user %} current-user{% endif %}">
                         <div class="member-left">
                             <div class="member-avatar-wrapper">
                                 <div class="member-avatar purple">{{ member.user.get_full_name|default:member.user.username|slice:":1"|upper }}</div>
@@ -97,11 +108,11 @@
                                 <p class="member-joined">Joined: {{ member.joined_at|date:"SHORT_DATE_FORMAT" }}</p>
                                 <div class="member-stats">
                                     <div class="member-stat">
-                                        <div class="member-stat-value">{{ tasks_count.done }}</div>
+                                        <div class="member-stat-value">{{ member.completed_tasks }}</div>
                                         <div class="member-stat-label">Completed</div>
                                     </div>
                                     <div class="member-stat">
-                                        <div class="member-stat-value">{{ tasks_count.in_progress }}</div>
+                                        <div class="member-stat-value">{{ member.active_tasks }}</div>
                                         <div class="member-stat-label">Active</div>
                                     </div>
                                 </div>
@@ -353,6 +364,20 @@
         .member-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .member-card.current-user {
+            border: 1px solid rgba(34, 139, 230, 0.35);
+            background: rgba(230, 245, 255, 0.85);
+        }
+
+        .member-card.current-user .member-avatar {
+            background: #1e7ed0;
+            color: white;
+        }
+
+        .member-card.current-user .member-info h3 {
+            color: #0d3b71;
         }
 
         .member-left {

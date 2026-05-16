@@ -416,7 +416,7 @@
             gap: 0.7rem;
             align-items: center;
         }
-
+        
         .detail-layout {
             grid-template-columns: 320px minmax(0, 1fr);
             margin-top: 1rem;
@@ -483,8 +483,21 @@
         }
 
         .text-link {
-            color: var(--violet);
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 10px;
+            background: white;
+            color: #8b5cf6;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 20px;
         }
 
         .errorlist {
@@ -621,7 +634,19 @@
                                 Not logged in
                             {% endif %}
                         </strong>
-                        <span>{% if request.user.is_authenticated %}Workspace member{% else %}Not authorized{% endif %}</span>
+                        <span>
+                            {% if request.user.is_authenticated %}
+                                {% for m in request.user.team_memberships.all %}
+                                    {% if m.role == "owner" %}
+                                        Team owner
+                                    {% else %}
+                                        Team member
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                            Not authorized
+                            {% endif %}
+                        </span>
                     </div>
                     {% if request.user.is_authenticated and request.user.profile %}
                         <span class="coins-badge">🪙 {{ request.user.profile.coins|default:0 }}</span>
