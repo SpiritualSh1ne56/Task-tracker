@@ -356,7 +356,7 @@ def project_detail(request, pk):
             messages.error(request, "You don't have access to this project.")
             return redirect("app:project-list")
 
-        all_tasks = list(Task.objects.filter(project=project))
+        all_tasks = list(Task.objects.filter(project=project).order_by("created_at"))
     except DATABASE_ERRORS:
         return _database_unavailable_response(request, "app:project-list")
 
@@ -432,6 +432,11 @@ def task_create(request):
 def task_update(request, pk):
     """Update an existing task."""
 
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before creating tasks.")
+        return redirect("app:team_choice")
+
     try:
         task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
     except DATABASE_ERRORS:
@@ -441,7 +446,13 @@ def task_update(request, pk):
         try:
             form = TaskForm(request.POST, instance=task)
             if form.is_valid():
-                task = form.save()
+                task = form.save(commit=False)
+                task.team = membership.team
+                task.project = task.project
+                task.author = membership
+                task.assignee = membership
+                task.coins_reward = task.xp_reward // 10
+                task.save()
                 messages.success(request, "Task updated successfully.")
                 return redirect(task)
         except DATABASE_ERRORS:
@@ -452,7 +463,7 @@ def task_update(request, pk):
     return render(
         request,
         "app/task_form.html",
-        {"form": form, "task": task, "page_title": "Edit task", "submit_label": "Save"},
+        {"form": form, "task": task, "project": task.project, "page_title": "Edit task", "submit_label": "Save"},
     )
 
 
@@ -584,7 +595,7 @@ def team(request: WSGIRequest):
     user = request.user
     membership = get_object_or_404(TeamMember.objects.select_related('team'), user_id=user.id)
     team = membership.team
-    # Prefetch related objects for the template
+
     team = Team.objects.prefetch_related('members__user__profile', 'projects', 'tags', 'achievements').get(pk=team.pk)
     team_member = TeamMember.objects.get(team=team)
     tasks_done = Task.objects.filter(assignee=team_member, status=Task.Status.DONE)
@@ -595,7 +606,6 @@ def team(request: WSGIRequest):
     completed_count = len(tasks_done)
     in_progress_count = len(tasks_in_progress)
     
-    # Calculate percentages
     done_percentage = int((completed_count / total_tasks_count * 100) if total_tasks_count > 0 else 0)
     in_progress_percentage = int((in_progress_count / total_tasks_count * 100) if total_tasks_count > 0 else 0)
 
