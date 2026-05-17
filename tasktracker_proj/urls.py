@@ -15,18 +15,22 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-
-from main import views
+from django.urls import include, path
+from app import views as app_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.main_page, name='index'),
-    path('tasks_page/', views.task_page, name='tasks'),
-    path('profile_page/', views.profile_page, name='profile'),
-    path('teams_page/', views.teams_page, name='teams'),
-    path('minigame_page/', views.minigame_page, name='minigame'),
-    path('rating_page/', views.rating_page, name='rating'),
-    path('settings_page/', views.settings_page, name='settings'),
-    path('shop_page/', views.shop_page, name='shop'),
+    path('account/', app_views.account, name='account'),
+    path("accounts/register/", app_views.register, name="register"),
+    path("accounts/logout/", app_views.logout, name='logout'),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("", include("app.urls")),
+    path('', app_views.main_page, name='index'),
+    path('tasks_page/', app_views.task_page, name='tasks'),
+    path('profile_page/', app_views.profile_page, name='profile'),
+    path('teams_page/', app_views.teams_page, name='teams'),
+    path('minigame_page/', app_views.minigame_page, name='minigame'),
+    path('rating_page/', app_views.rating_page, name='rating'),
+    path('settings_page/', app_views.settings_page, name='settings'),
+    path('shop_page/', app_views.shop_page, name='shop'),
 ]

@@ -1,0 +1,403 @@
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+
+User = get_user_model()
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="profile",
+        verbose_name="Пользователь"
+    )
+    bio = models.TextField(blank=True, verbose_name="О себе")
+    avatar = models.ImageField(upload_to="avatars/", blank=True, verbose_name="Аватар")
+    timezone = models.CharField(
+        max_length=50,
+        default="Europe/Moscow",
+        verbose_name="Часовой пояс"
+    )
+    github = models.CharField(max_length=100, blank=True, verbose_name="GitHub")
+    display_name = models.CharField(max_length=100, blank=True, verbose_name="Отображаемое имя")
+    coins = models.PositiveIntegerField(default=0, verbose_name="Монеты")
+
+    class Meta:
+        verbose_name = "Профиль"
+        verbose_name_plural = "Профили"
+
+    def __str__(self):
+        return f"Профиль {self.user}"
+
+
+class Team(models.Model):
+    name = models.CharField(max_length=100, verbose_name="Название команды")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    invite_code = models.CharField(max_length=8, unique=True, verbose_name="Код приглашения")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="owned_teams",
+        verbose_name="Владелец"
+    )
+
+    class Meta:
+        verbose_name = "Команда"
+        verbose_name_plural = "Команды"
+
+    def __str__(self):
+        return self.name
+
+
+class TeamMember(models.Model):
+    class Role(models.TextChoices):
+        OWNER = "owner", "Владелец"
+        ADMIN = "admin", "Администратор"
+        MEMBER = "member", "Участник"
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="team_memberships",
+        verbose_name="Пользователь"
+    )
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="members",
+        verbose_name="Команда"
+    )
+    role = models.CharField(
+        max_length=10,
+        choices=Role.choices,
+        default=Role.MEMBER,
+        verbose_name="Роль"
+    )
+    joined_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата вступления")
+
+    class Meta:
+        verbose_name = "Участник команды"
+        verbose_name_plural = "Участники команды"
+        unique_together = ("user", "team")
+
+    def __str__(self):
+        return f"{self.user} - {self.team} ({self.role})"
+
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True, verbose_name="Название")
+    color = models.CharField(max_length=7, default="#3B82F6", verbose_name="Цвет")
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="tags",
+        verbose_name="Команда"
+    )
+
+    class Meta:
+        verbose_name = "Тег"
+        verbose_name_plural = "Теги"
+        unique_together = ("name", "team")
+
+    def __str__(self):
+        return self.name
+
+
+class Project(models.Model):
+    name = models.CharField(max_length=150, verbose_name="Название")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="projects",
+        verbose_name="Команда"
+    )
+    teamlead = models.ForeignKey(
+        TeamMember,
+        on_delete=models.PROTECT,
+        related_name="led_projects",
+        verbose_name="Тимлид"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+
+    class Meta:
+        verbose_name = "Проект"
+        verbose_name_plural = "Проекты"
+        ordering = ["-created_at"]
+        unique_together = ("team", "name")
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        super().clean()
+        if self.teamlead_id and self.team_id and self.teamlead.team_id != self.team_id:
+            raise ValidationError(
+                {"teamlead": "Тимлид проекта должен быть участником выбранной команды."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def create_for_member(cls, member, *, name, description=""):
+        return cls.objects.create(
+            name=name,
+            description=description,
+            team=member.team,
+            teamlead=member,
+        )
+
+    def user_has_access(self, user):
+        return self.team.members.filter(user=user).exists()
+
+
+class Task(models.Model):
+    class Priority(models.TextChoices):
+        LOW = "low", "Низкий"
+        MEDIUM = "medium", "Средний"
+        HIGH = "high", "Высокий"
+        URGENT = "urgent", "Срочный"
+        IMPORTANT = "very important", "Очень срочный"
+
+    class Status(models.TextChoices):
+        TODO = "todo", "К выполнению"
+        IN_PROGRESS = "in_progress", "В работе"
+        REVIEW = "review", "На проверке"
+        DONE = "done", "Выполнено"
+
+    title = models.CharField(max_length=200, verbose_name="Название")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.TODO,
+        verbose_name="Статус"
+    )
+    priority = models.CharField(
+        max_length=14,
+        choices=Priority.choices,
+        default=Priority.MEDIUM,
+        verbose_name="Приоритет"
+    )
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="tasks",
+        verbose_name="Команда"
+    )
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="tasks",
+        verbose_name="Проект"
+    )
+    assignee = models.ForeignKey(
+        TeamMember,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tasks",
+        verbose_name="Исполнитель"
+    )
+    author = models.ForeignKey(
+        TeamMember,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="created_tasks",
+        verbose_name="Автор"
+    )
+    tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name="Теги")
+    due_date = models.DateTimeField(default=timezone.now, verbose_name="Срок выполнения")
+    xp_reward = models.PositiveIntegerField(default=10, verbose_name="Награда XP")
+    coins_reward = models.PositiveIntegerField(default=0, verbose_name="Награда монет")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата завершения")
+
+    class Meta:
+        verbose_name = "Задача"
+        verbose_name_plural = "Задачи"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        super().clean()
+        if self.project_id and self.team_id and self.project.team_id != self.team_id:
+            raise ValidationError({"project": "Проект должен принадлежать той же команде, что и задача."})
+
+    def get_absolute_url(self):
+        return reverse("app:task-detail", args=[self.pk])
+
+    @property
+    def is_overdue(self):
+        return bool(
+            self.due_date
+            and self.status != self.Status.DONE
+            and self.due_date < timezone.now()
+        )
+
+    def complete(self):
+        self.status = self.Status.DONE
+        self.completed_at = timezone.now()
+        self.save()
+        if self.assignee and self.assignee.user.profile:
+            profile = self.assignee.user.profile
+            profile.coins += self.coins_reward
+            profile.save()
+
+
+class Comment(models.Model):
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="Задача"
+    )
+    author = models.ForeignKey(
+        TeamMember,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="comments",
+        verbose_name="Автор"
+    )
+    content = models.TextField(verbose_name="Содержание")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
+
+    class Meta:
+        verbose_name = "Комментарий"
+        verbose_name_plural = "Комментарии"
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Комментарий к {self.task} от {self.author}"
+
+
+class Achievement(models.Model):
+    class Category(models.TextChoices):
+        TASK = "task", "Задачи"
+        STREAK = "streak", "Серия"
+        TEAM = "team", "Команда"
+        SPECIAL = "special", "Особое"
+
+    name = models.CharField(max_length=100, unique=True, verbose_name="Название")
+    description = models.TextField(verbose_name="Описание")
+    category = models.CharField(
+        max_length=10,
+        choices=Category.choices,
+        verbose_name="Категория"
+    )
+    icon = models.CharField(max_length=50, blank=True, verbose_name="Иконка")
+    xp_reward = models.PositiveIntegerField(default=0, verbose_name="Награда XP")
+    requirement = models.PositiveIntegerField(default=1, verbose_name="Требование")
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="achievements",
+        verbose_name="Команда",
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        verbose_name = "Достижение"
+        verbose_name_plural = "Достижения"
+
+    def __str__(self):
+        return self.name
+
+
+class UserAchievement(models.Model):
+    user = models.ForeignKey(
+        TeamMember,
+        on_delete=models.CASCADE,
+        related_name="achievements",
+        verbose_name="Пользователь"
+    )
+    achievement = models.ForeignKey(
+        Achievement,
+        on_delete=models.CASCADE,
+        related_name="users",
+        verbose_name="Достижение"
+    )
+    earned_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата получения")
+
+    class Meta:
+        verbose_name = "Полученное достижение"
+        verbose_name_plural = "Полученные достижения"
+        unique_together = ("user", "achievement")
+
+    def __str__(self):
+        return f"{self.user} - {self.achievement}"
+
+
+class UserStats(models.Model):
+    user = models.ForeignKey(
+        TeamMember,
+        on_delete=models.CASCADE,
+        related_name="stats",
+        verbose_name="Пользователь"
+    )
+    xp = models.PositiveIntegerField(default=0, verbose_name="Опыт")
+    level = models.PositiveIntegerField(default=1, verbose_name="Уровень")
+    completed_tasks = models.PositiveIntegerField(default=0, verbose_name="Выполнено задач")
+    current_streak = models.PositiveIntegerField(default=0, verbose_name="Текущая серия")
+    longest_streak = models.PositiveIntegerField(default=0, verbose_name="Лучшая серия")
+    last_activity = models.DateTimeField(null=True, blank=True, verbose_name="Последняя активность")
+
+    class Meta:
+        verbose_name = "Статистика пользователя"
+        verbose_name_plural = "Статистика пользователей"
+        unique_together = ("user",)
+
+    def __str__(self):
+        return f"{self.user} - Level {self.level} ({self.xp} XP)"
+
+    def add_xp(self, amount):
+        self.xp += amount
+        self.level = self.xp // 100 + 1
+        self.save()
+
+
+class Notification(models.Model):
+    class Type(models.TextChoices):
+        TASK_ASSIGNED = "task_assigned", "Назначена задача"
+        TASK_COMPLETED = "task_completed", "Задача выполнена"
+        MENTION = "mention", "Упоминание"
+        ACHIEVEMENT = "achievement", "Достижение"
+        TEAM_INVITE = "team_invite", "Приглашение в команду"
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        verbose_name="Пользователь"
+    )
+    type = models.CharField(
+        max_length=20,
+        choices=Type.choices,
+        verbose_name="Тип"
+    )
+    title = models.CharField(max_length=200, verbose_name="Заголовок")
+    message = models.TextField(verbose_name="Сообщение")
+    link = models.CharField(max_length=200, blank=True, verbose_name="Ссылка")
+    is_read = models.BooleanField(default=False, verbose_name="Прочитано")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+
+    class Meta:
+        verbose_name = "Уведомление"
+        verbose_name_plural = "Уведомления"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.type} - {self.title}"

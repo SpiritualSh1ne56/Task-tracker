@@ -1,0 +1,129 @@
+{% extends "app/base.html" %}
+
+{% block title %}Projects | TaskTracker{% endblock %}
+
+{% block content %}
+    <style>
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .project-card {
+            padding: 1.5rem;
+            border-radius: 1.2rem;
+            background: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 4px 12px rgba(156, 108, 255, 0.08);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 24px rgba(156, 108, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .project-card h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            flex: 1;
+        }
+
+        .project-card h2 a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .project-card h2 a:hover {
+            color: var(--violet);
+        }
+
+        .project-meta {
+            display: grid;
+            gap: 0.6rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(111, 106, 136, 0.1);
+        }
+
+        .project-meta strong {
+            color: var(--text);
+        }
+
+        .project-description {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 720px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <section class="screen-pill">
+        <div>
+            <strong>Projects</strong>
+            <span>{{ project_count }} project{{ project_count|pluralize }} in your teams.</span>
+        </div>
+        <a class="button" href="{% url 'app:project-create' %}">New project</a>
+    </section>
+
+    {% if projects %}
+        <section class="projects-grid">
+            {% for project in projects %}
+                <article class="project-card" onclick="window.location.href='{% url 'app:project-detail' project.pk %}'">
+                    <div class="project-header">
+                        <h2>
+                            <a href="{% url 'app:project-detail' project.pk %}">{{ project.name }}</a>
+                        </h2>
+                    </div>
+
+                    {% if project.description %}
+                        <p class="project-description">{{ project.description|truncatechars:120 }}</p>
+                    {% endif %}
+
+                    <div class="project-meta">
+                        <div>
+                            📋 <strong>{{ project.task_count }} task{{ project.task_count|pluralize }}</strong>
+                        </div>
+                        <div>
+                            👤 <strong>{{ project.teamlead.user.username }}</strong> (teamlead)
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="window empty-state">
+            <strong>No projects yet.</strong>
+            <span>Create your first project to get started.</span>
+        </section>
+    {% endif %}
+{% endblock %}
