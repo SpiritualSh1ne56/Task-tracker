@@ -1,0 +1,183 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header class="page-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="" class="logo">
+                    <span class="logo-icon">✓</span>
+                    <span class="logo-text">TaskTracker</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="" class="nav-link">Tasks</a>
+                    <a href="" class="nav-link">Teams</a>
+                    <a href="" class="nav-link">Teammates</a>
+                    <a href="" class="nav-link active">Profile</a>
+                </nav>
+                <div class="user-menu">
+                    <div class="coins-display">
+                        <span class="coins-icon">🪙</span>
+                        <span class="coins-amount">{{ user.profile.coins|default:0 }}</span>
+                    </div>
+                    <div class="user-avatar">TU</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-main">
+        <div class="container">
+            <div class="profile-header-section">
+                <div class="glass-card profile-header-card">
+                    <div class="profile-avatar"><span>TU</span></div>
+                    <div class="profile-info">
+                        <h1>{{ user.username|default:"User" }}</h1>
+                        <p>{{ user.profile.bio|default:"No bio yet" }}</p>
+                        <div class="profile-stats">
+                            <div class="stat-item"><span class="stat-value">12</span><span class="stat-label">Tasks Done</span></div>
+                            <div class="stat-item"><span class="stat-value">5</span><span class="stat-label">Day Streak</span></div>
+                            <div class="stat-item"><span class="stat-value">150</span><span class="stat-label">XP</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-grid">
+                <div class="glass-card stats-card">
+                    <h2>Statistics</h2>
+                    <div class="stats-list">
+                        <div class="stat-row"><span class="stat-name">Total Tasks Completed</span><span class="stat-value">12</span></div>
+                        <div class="stat-row"><span class="stat-name">Current Streak</span><span class="stat-value">5 days</span></div>
+                        <div class="stat-row"><span class="stat-name">Longest Streak</span><span class="stat-value">14 days</span></div>
+                        <div class="stat-row"><span class="stat-name">Total XP Earned</span><span class="stat-value">150 XP</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card coins-card">
+                    <h2>Coins Balance</h2>
+                    <div class="coins-balance">
+                        <span class="coins-icon-large">🪙</span>
+                        <span class="coins-amount-large">{{ user.profile.coins|default:0 }}</span>
+                    </div>
+                    <p class="coins-hint">Earn coins by completing tasks!</p>
+                </div>
+
+                <div class="glass-card achievements-card">
+                    <h2>Recent Achievements</h2>
+                    <div class="achievements-list">
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🎯</div>
+                            <div class="achievement-info">
+                                <span class="achievement-name">First Task</span>
+                                <span class="achievement-desc">Complete your first task</span>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🔥</div>
+                            <div class="achievement-info">
+                                <span class="achievement-name">On Fire</span>
+                                <span class="achievement-desc">5 day streak</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card activity-card">
+                    <h2>Weekly Activity</h2>
+                    <div class="activity-chart">
+                        <div class="activity-bar" style="height: 60%"><span class="day-label">M</span></div>
+                        <div class="activity-bar" style="height: 80%"><span class="day-label">T</span></div>
+                        <div class="activity-bar" style="height: 40%"><span class="day-label">W</span></div>
+                        <div class="activity-bar" style="height: 100%"><span class="day-label">T</span></div>
+                        <div class="activity-bar" style="height: 50%"><span class="day-label">F</span></div>
+                        <div class="activity-bar" style="height: 30%"><span class="day-label">S</span></div>
+                        <div class="activity-bar" style="height: 20%"><span class="day-label">S</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .profile-page { min-height: 100vh; position: relative; }
+
+    .page-header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        padding: 16px 0;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+    }
+
+    .header-content { display: flex; justify-content: space-between; align-items: center; }
+
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; text-decoration: none; }
+    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+    .logo-text { color: var(--text-primary); }
+    .header-nav { display: flex; gap: 24px; }
+    .nav-link { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+    .nav-link:hover, .nav-link.active { color: var(--text-primary); }
+    .user-menu { display: flex; align-items: center; gap: 12px; }
+    .coins-display { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2)); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-full); }
+    .coins-icon { font-size: 16px; }
+    .coins-amount { font-size: 14px; font-weight: 700; color: #78350f; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+
+    .profile-main { padding: 120px 0 60px; }
+    .profile-header-section { margin-bottom: 40px; }
+    .profile-header-card { padding: 32px; display: flex; gap: 32px; align-items: center; }
+    .profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center; justify-content: center; color: white; font-size: 36px; font-weight: 700; }
+    .profile-info h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+    .profile-info p { color: var(--text-secondary); margin-bottom: 20px; }
+    .profile-stats { display: flex; gap: 40px; }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-item .stat-value { font-size: 24px; font-weight: 700; }
+    .stat-item .stat-label { font-size: 13px; color: var(--text-muted); }
+
+    .profile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .glass-card { padding: 24px; }
+    .glass-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+
+    .stats-list { display: flex; flex-direction: column; gap: 16px; }
+    .stat-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .stat-name { color: var(--text-secondary); }
+    .stat-row .stat-value { font-weight: 600; }
+
+    .coins-card { text-align: center; }
+    .coins-balance { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 24px 0; }
+    .coins-icon-large { font-size: 48px; }
+    .coins-amount-large { font-size: 48px; font-weight: 700; background: linear-gradient(135deg, #f59e0b, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .coins-hint { font-size: 14px; color: var(--text-muted); }
+
+    .achievements-list { display: flex; flex-direction: column; gap: 16px; }
+    .achievement-item { display: flex; align-items: center; gap: 16px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); }
+    .achievement-icon { width: 40px; height: 40px; border-radius: var(--radius-md); background: linear-gradient(135deg, #6366f1, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .achievement-info { display: flex; flex-direction: column; }
+    .achievement-name { font-weight: 600; font-size: 14px; }
+    .achievement-desc { font-size: 12px; color: var(--text-muted); }
+
+    .activity-card { grid-column: span 2; }
+    .activity-chart { display: flex; justify-content: space-between; align-items: flex-end; height: 150px; padding-top: 20px; }
+    .activity-bar { flex: 1; margin: 0 4px; background: linear-gradient(to top, var(--primary), var(--accent)); border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; position: relative; }
+    .day-label { font-size: 12px; font-weight: 500; color: var(--text-muted); position: absolute; bottom: -24px; }
+
+    @media (max-width: 768px) {
+        .profile-header-card { flex-direction: column; text-align: center; }
+        .profile-stats { justify-content: center; }
+        .profile-grid { grid-template-columns: 1fr; }
+        .activity-card { grid-column: span 1; }
+    }
+</style>
+{% endblock %}

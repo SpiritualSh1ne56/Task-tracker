@@ -4,7 +4,7 @@
 
 {% block content %}
     <section class="screen-pill">
-        <div>
+        <div style="flex-wrap: nowrap;">
             <strong>{{ page_title }}</strong>
             <span>
                 {% if task %}
@@ -14,7 +14,7 @@
                 {% endif %}
             </span>
         </div>
-        <a class="text-link" href="{% url 'app:project-detail' project.pk %}">Back to project</a>
+        <a class="text-link" href="{% url 'app:project-detail' project.pk %}" style="margin-bottom: 0;">Back to project</a>
     </section>
 
     <div class="editor-shell">
@@ -24,21 +24,114 @@
 
             <form method="post" style="display: grid; gap: 1rem; margin-top: 1rem;">
                 {% csrf_token %}
-                {% for field in form %}
+                
+                <!-- Title -->
+                <div class="field">
+                    <label for="id_title">{{ form.title.label }}</label>
+                    {{ form.title }}
+                    {% if form.title.help_text %}
+                        <div class="helper">{{ form.title.help_text }}</div>
+                    {% endif %}
+                    {{ form.title.errors }}
+                </div>
+
+                <!-- Description -->
+                <div class="field">
+                    <label for="id_description">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.help_text %}
+                        <div class="helper">{{ form.description.help_text }}</div>
+                    {% endif %}
+                    {{ form.description.errors }}
+                </div>
+
+                <!-- XP and Coins row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <div class="field">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}
-                            <div class="helper">{{ field.help_text }}</div>
+                        <label for="id_xp_reward">{{ form.xp_reward.label }}</label>
+                        {{ form.xp_reward }}
+                        {% if form.xp_reward.help_text %}
+                            <div class="helper">{{ form.xp_reward.help_text }}</div>
                         {% endif %}
-                        {{ field.errors }}
+                        {{ form.xp_reward.errors }}
                     </div>
-                {% endfor %}
-                <div class="card-actions">
+                    <div class="field">
+                        <label for="id_coins_reward">Монеты Coins</label>
+                        {{ form.coins_reward }}
+                        {% if form.coins_reward.help_text %}
+                            <div class="helper">{{ form.coins_reward.help_text }}</div>
+                        {% endif %}
+                        {{ form.coins_reward.errors }}
+                    </div>
+                </div>
+
+                <!-- Priority and Due Date row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="field">
+                        <label for="id_priority">{{ form.priority.label }}</label>
+                        {{ form.priority }}
+                        {% if form.priority.help_text %}
+                            <div class="helper">{{ form.priority.help_text }}</div>
+                        {% endif %}
+                        {{ form.priority.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="id_due_date">{{ form.due_date.label }}</label>
+                        {{ form.due_date }}
+                        {% if form.due_date.help_text %}
+                            <div class="helper">{{ form.due_date.help_text }}</div>
+                        {% endif %}
+                        {{ form.due_date.errors }}
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="field">
+                        <label for="id_assignee">{{ form.assignee.label }}</label>
+                        {{ form.assignee }}
+                        {% if form.assignee.help_text %}
+                            <div class="helper">{{ form.assignee.help_text }}</div>
+                        {% endif %}
+                        {{ form.assignee.errors }}
+                    </div>
+                </div>
+
+                <div class="card-actions" style="flex-wrap: nowrap;">
                     <button type="submit">{{ submit_label }}</button>
-                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link">Cancel</a>
+                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link" style="margin-bottom: 0;">Cancel</a>
                 </div>
             </form>
         </section>
     </div>
+
+    <style>
+        /* Позиционирование календаря справа */
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            margin-right: -8px;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const xpInput = document.getElementById('id_xp_reward');
+            const coinsInput = document.getElementById('id_coins_reward');
+
+            function updateCoins() {
+                const xp = parseInt(xpInput.value) || 0;
+                const coins = Math.floor(xp / 10);
+                coinsInput.value = coins;
+            }
+
+            // Update coins when XP changes
+            xpInput.addEventListener('input', updateCoins);
+
+            // Initialize coins on page load
+            updateCoins();
+        });
+    </script>
 {% endblock %}

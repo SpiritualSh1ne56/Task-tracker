@@ -210,3 +210,82 @@ class ProjectModelTests(TestCase):
         project.delete()
 
         self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+
+
+class TaskAssigneeFlowTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="owner", password="OwnerPass123")
+        self.worker = User.objects.create_user(username="worker", password="WorkerPass123")
+        self.team = Team.objects.create(
+            name="Build team",
+            description="Workspace",
+            invite_code="BLDT1234",
+            owner=self.owner,
+        )
+        self.owner_member = TeamMember.objects.create(
+            user=self.owner,
+            team=self.team,
+            role=TeamMember.Role.OWNER,
+        )
+        self.worker_member = TeamMember.objects.create(
+            user=self.worker,
+            team=self.team,
+            role=TeamMember.Role.MEMBER,
+        )
+        self.project = Project.create_for_member(
+            self.owner_member,
+            name="Roadmap",
+            description="Planning work",
+        )
+
+    def test_task_create_uses_selected_assignee(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("app:task-create") + f"?project_id={self.project.pk}",
+            {
+                "title": "Assign teammate",
+                "description": "Created for another member",
+                "xp_reward": 50,
+                "coins_reward": 5,
+                "priority": Task.Priority.MEDIUM,
+                "due_date": "2026-05-20",
+                "assignee": self.worker_member.pk,
+            },
+        )
+
+        task = Task.objects.get(title="Assign teammate")
+        self.assertEqual(task.assignee, self.worker_member)
+        self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
+
+    def test_task_update_uses_selected_assignee(self):
+        task = Task.objects.create(
+            title="Reassign task",
+            description="Switch owner",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.owner_member,
+            priority=Task.Priority.MEDIUM,
+            due_date="2026-05-20T00:00:00Z",
+            xp_reward=20,
+            coins_reward=2,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("app:task-update", args=[task.pk]),
+            {
+                "title": task.title,
+                "description": task.description,
+                "xp_reward": 20,
+                "coins_reward": 2,
+                "priority": Task.Priority.MEDIUM,
+                "due_date": "2026-05-21",
+                "assignee": self.worker_member.pk,
+            },
+        )
+
+        task.refresh_from_db()
+        self.assertEqual(task.assignee, self.worker_member)
+        self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))

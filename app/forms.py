@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Task, Project
+from .models import Task, Project, TeamMember
 
 User = get_user_model()
 
@@ -35,9 +35,26 @@ class TaskForm(forms.ModelForm):
         widget=forms.DateInput(attrs={"type": "date"}),
     )
 
+    coins_reward = forms.IntegerField(
+        required=False,
+        disabled=True,
+        widget=forms.NumberInput(attrs={"readonly": True}),
+    )
+
+    assignee = forms.ModelChoiceField(
+        queryset=TeamMember.objects.none(),
+        empty_label="Select assignee",
+        required=True,
+    )
+
+    def __init__(self, *args, team=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if team is not None:
+            self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
+
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "priority", "due_date"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"] # , "status"
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "Plan sprint demo"},
@@ -45,6 +62,7 @@ class TaskForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Task details"},
             ),
+            "assignee": forms.Select(),
         }
 
 
