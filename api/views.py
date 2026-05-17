@@ -9,8 +9,9 @@ from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework import generics
 
-from app.models import Profile, UserStats
-from app.serializers import ProfileSerializer, UserStatsSerializer
+from app.models import Profile, UserStats, Task, Team, TeamMember
+from app.serializers import ProfileSerializer, UserStatsSerializer, TaskSerializer
+import secrets
 
 
 class APIAuthentication:
@@ -140,3 +141,41 @@ def api_add_coins_profile(request):
     
     serializer = ProfileSerializer(profile)
     return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_user_tasks(request):
+    membership = request.user.team_memberships.first()
+    if not membership:
+        return Response({'error': 'User not in team'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    tasks = Task.objects.filter(
+        assignee=membership
+    ).select_related('project', 'team', 'assignee', 'author').prefetch_related('tags')
+    
+    serializer = TaskSerializer(tasks, many=True)
+    return Response({'tasks': serializer.data})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_reset_team_invite_code(request, team_id):
+    try:
+        team = Team.objects.get(pk=team_id)
+    except Team.DoesNotExist:
+        return Response({'error': 'Team not found'}, status=http_status.HTTP_404_NOT_FOUND)
+    
+    membership = request.user.team_memberships.filter(team=team).first()
+    if not membership or membership.role not in [TeamMember.Role.OWNER, TeamMember.Role.ADMIN]:
+        return Response({'error': 'Insufficient permissions'}, status=http_status.HTTP_403_FORBIDDEN)
+    
+    old_code = team.invite_code
+    team.invite_code = secrets.token_hex(4).upper()
+    team.save(update_fields=['invite_code'])
+    
+    return Response({
+        'team_id': team.id,
+        'old_code': old_code,
+        'new_code': team.invite_code
+    })

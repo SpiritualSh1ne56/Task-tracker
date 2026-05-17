@@ -64,6 +64,12 @@ class APIClient:
     def post(self, endpoint: str, data=None, json=None) -> requests.Response:
         return self.session.post(f"{self.base_url}/{endpoint.lstrip('/')}", data=data, json=json)
 
+    def get_user_tasks(self) -> requests.Response:
+        return self.get("users/tasks/")
+
+    def reset_team_invite_code(self, team_id: int) -> requests.Response:
+        return self.post(f"teams/{team_id}/reset-invite-code/")
+
     def logout(self):
         if self.credentials_file.exists():
             self.credentials_file.unlink()
