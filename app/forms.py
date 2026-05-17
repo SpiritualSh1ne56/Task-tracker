@@ -17,7 +17,7 @@ class RegisterForm(UserCreationForm):
         fields = ("username", "email", "password1", "password2")
         widgets = {
             "username": forms.TextInput(attrs={"placeholder": "alex"}),
-            "email": forms.EmailInput(attrs={"placeholder": "alex@example.com"}),
+            "email": forms.EmailInput(attrs={"placeholder": "alex@http_client.com"}),
         }
 
     def clean_email(self):

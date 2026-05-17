@@ -14,7 +14,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "alice",
-                "email": "alice@example.com",
+                "email": "alice@http_client.com",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
             },
@@ -22,7 +22,7 @@ class RegistrationFlowTests(TestCase):
 
         self.assertRedirects(response, reverse("login"))
         user = User.objects.get(username="alice")
-        self.assertEqual(user.email, "alice@example.com")
+        self.assertEqual(user.email, "alice@http_client.com")
         self.assertTrue(Profile.objects.filter(user=user).exists())
 
         membership = TeamMember.objects.select_related("team").get(user=user)
@@ -35,7 +35,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "bob",
-                "email": "bob@example.com",
+                "email": "bob@http_client.com",
                 "password1": "AnotherPass123",
                 "password2": "AnotherPass123",
             },
