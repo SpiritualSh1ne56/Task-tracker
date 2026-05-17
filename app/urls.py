@@ -23,4 +23,5 @@ urlpatterns = [
     #path("teams/", views.teams, name="teams"),
     path("profile/", views.profile, name="profile-page"),
     path('rating_page/', views.rating_page, name='rating'),
+    path('shop_page/', views.shop_page, name='shop'),
 ]
