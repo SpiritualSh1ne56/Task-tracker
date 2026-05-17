@@ -60,7 +60,7 @@
             </aside>
 
             <section class="detail-block">
-                <div class="eyebrow">Description</div>
+                <div class="eyebrow">Description <button id="askAiBtn" style="margin-left: 0.5rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; cursor: pointer;">Ask AI</button></div>
                 {% if task.description %}
                     <p class="detail-copy">{{ task.description }}</p>
                 {% else %}
@@ -68,5 +68,16 @@
                 {% endif %}
             </section>
         </section>
+        </section>
+        <section id="aiResponse" class="detail-block" style="margin-top:1rem; display: none;">
+            <div class="eyebrow">AI Response</div>
+            <p class="detail-copy">hello world</p>
+        </section>
     </article>
+    <script>
+document.getElementById('askAiBtn').addEventListener('click', function() {
+    var response = document.getElementById('aiResponse');
+    response.style.display = 'block';
+});
+</script>
 {% endblock %}
