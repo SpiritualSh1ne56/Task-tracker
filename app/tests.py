@@ -14,7 +14,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "alice",
-                "email": "alice@example.com",
+                "email": "alice@http_client.com",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
             },
@@ -22,7 +22,7 @@ class RegistrationFlowTests(TestCase):
 
         self.assertRedirects(response, reverse("login"))
         user = User.objects.get(username="alice")
-        self.assertEqual(user.email, "alice@example.com")
+        self.assertEqual(user.email, "alice@http_client.com")
         self.assertTrue(Profile.objects.filter(user=user).exists())
 
         membership = TeamMember.objects.select_related("team").get(user=user)
@@ -35,7 +35,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "bob",
-                "email": "bob@example.com",
+                "email": "bob@http_client.com",
                 "password1": "AnotherPass123",
                 "password2": "AnotherPass123",
             },
@@ -289,3 +289,62 @@ class TaskAssigneeFlowTests(TestCase):
         task.refresh_from_db()
         self.assertEqual(task.assignee, self.worker_member)
         self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))
+
+
+class AccountViewTests(TestCase):
+    def test_account_page_loads_for_user_with_multiple_team_memberships(self):
+        user = User.objects.create_user(username="account_user", password="StrongPass123")
+        teammate = User.objects.create_user(username="teammate", password="StrongPass123")
+
+        first_team = Team.objects.create(
+            name="First team",
+            description="Primary",
+            invite_code="ACCT1234",
+            owner=user,
+        )
+        second_team = Team.objects.create(
+            name="Second team",
+            description="Secondary",
+            invite_code="ACCT5678",
+            owner=teammate,
+        )
+
+        first_member = TeamMember.objects.create(
+            user=user,
+            team=first_team,
+            role=TeamMember.Role.OWNER,
+        )
+        second_member = TeamMember.objects.create(
+            user=user,
+            team=second_team,
+            role=TeamMember.Role.MEMBER,
+        )
+        team_owner_member = TeamMember.objects.create(
+            user=teammate,
+            team=second_team,
+            role=TeamMember.Role.OWNER,
+        )
+
+        Task.objects.create(
+            title="Owned task",
+            team=first_team,
+            author=first_member,
+            assignee=first_member,
+            status=Task.Status.DONE,
+        )
+        Task.objects.create(
+            title="Assigned task",
+            team=second_team,
+            author=team_owner_member,
+            assignee=second_member,
+            status=Task.Status.IN_PROGRESS,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("app:account"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["team_count"], 2)
+        self.assertEqual(response.context["total_tasks"], 2)
+        self.assertEqual(response.context["completed_tasks"], 1)
+        self.assertEqual(response.context["in_progress_tasks"], 1)

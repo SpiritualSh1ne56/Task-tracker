@@ -401,3 +401,81 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.type} - {self.title}"
+
+
+class ShopItem(models.Model):
+    class ItemType(models.TextChoices):
+        AVATAR_BORDER = "avatar_border", "Рамка аватара"
+        THEME = "theme", "Тема сайта"
+        BANNER = "banner", "Баннер"
+        FONT = "font", "Шрифт"
+
+    title = models.CharField(max_length=200, verbose_name="Заголовок")
+    description = models.CharField(max_length=2000, verbose_name="Описание")
+    type = models.CharField(choices=ItemType, max_length=200, verbose_name="Тип предмета")
+    price = models.PositiveIntegerField(verbose_name="Цена")
+    is_active = models.BooleanField(default=True, verbose_name="Активен")
+    image = models.ImageField(upload_to="shop/", blank=True, verbose_name="Изображение")
+
+    class Meta:
+        verbose_name = "Предмет магазина"
+        verbose_name_plural = "Предметы магазина"
+        ordering = ["type", "price"]
+
+    def __str__(self):
+        return f"{self.title} ({self.price} XP)"
+
+    def formatted_price(self):
+        return f"{self.price} XP"
+
+    def is_free(self):
+        return self.price == 0
+
+
+class UserStyle(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="styles",
+        verbose_name="Пользователь"
+    )
+    style = models.ForeignKey(
+        ShopItem,
+        on_delete=models.CASCADE,
+        related_name="owners",
+        verbose_name="Стиль"
+    )
+    purchased_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата покупки")
+    is_active = models.BooleanField(default=False, verbose_name="Активен")
+
+    class Meta:
+        verbose_name = "Стиль пользователя"
+        verbose_name_plural = "Стили пользователей"
+        unique_together = ("user", "style")
+
+    def __str__(self):
+        return f"{self.user} - {self.style.title}"
+
+    def activate(self):
+        UserStyle.objects.filter(user=self.user, style__type=self.style.type).update(is_active=False)
+        self.is_active = True
+        self.save()
+
+    @classmethod
+    def purchase(cls, user, style):
+        from django.db import transaction
+        with transaction.atomic():
+            user_stats = UserStats.objects.select_for_update().get(user__user=user)
+            if user_stats.xp < style.price:
+                return False
+            user_stats.xp -= style.price
+            user_stats.save()
+            return cls.objects.create(user=user, style=style, is_active=True)
+
+    @classmethod
+    def get_active_style(cls, user, item_type):
+        return cls.objects.filter(user=user, style__type=item_type, is_active=True).first()
+
+    @classmethod
+    def user_has_style(cls, user, style):
+        return cls.objects.filter(user=user, style=style).exists()

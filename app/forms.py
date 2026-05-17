@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Task, Project, TeamMember
+from .models import Profile, Task, Project, TeamMember
 
 User = get_user_model()
 
@@ -17,7 +17,7 @@ class RegisterForm(UserCreationForm):
         fields = ("username", "email", "password1", "password2")
         widgets = {
             "username": forms.TextInput(attrs={"placeholder": "alex"}),
-            "email": forms.EmailInput(attrs={"placeholder": "alex@example.com"}),
+            "email": forms.EmailInput(attrs={"placeholder": "alex@http_client.com"}),
         }
 
     def clean_email(self):
@@ -25,6 +25,20 @@ class RegisterForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("A user with this email already exists.")
         return email
+
+
+class ProfileForm(forms.ModelForm):
+    """Form for editing user profile details."""
+
+    class Meta:
+        model = Profile
+        fields = ["display_name", "bio", "github", "timezone", "avatar"]
+        widgets = {
+            "display_name": forms.TextInput(attrs={"placeholder": "Display name"}),
+            "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself"}),
+            "github": forms.TextInput(attrs={"placeholder": "GitHub username"}),
+            "timezone": forms.TextInput(attrs={"placeholder": "Europe/Moscow"}),
+        }
 
 
 class TaskForm(forms.ModelForm):
@@ -49,8 +63,12 @@ class TaskForm(forms.ModelForm):
 
     def __init__(self, *args, team=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["assignee"].label_from_instance = self.get_assignee_label
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
+
+    def get_assignee_label(self, obj):
+        return f"{obj.user} ({obj.get_role_display()})"
 
     class Meta:
         model = Task

@@ -3,16 +3,16 @@
 {% block title %}{{ task.title }} | TaskTracker{% endblock %}
 
 {% block content %}
-    
-
     <article class="window">
         <div class="task-actions" style="display: flex; justify-content: space-between; gap: 1rem;">
             <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">Back to project</a>
             <div style="display: flex; gap: 1rem;">
-                {% if task.status != 'done' %}
-                    <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                {% if request.user != task.assignee.user %}
+                    {% if task.status != 'done' %}
+                        <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                    {% endif %}
+                    <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
                 {% endif %}
-                <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
             </div>
         </div>
         <br>
