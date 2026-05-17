@@ -21,6 +21,7 @@ from app import views as app_views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('account/', app_views.account, name='account'),
+    path('account/edit/', app_views.edit_profile, name='edit_account'),
     path("accounts/register/", app_views.register, name="register"),
     path("accounts/logout/", app_views.logout, name='logout'),
     path("accounts/", include("django.contrib.auth.urls")),

@@ -19,7 +19,7 @@ from django.shortcuts import render, get_object_or_404
 from django.core.handlers.wsgi import WSGIRequest
 from .models import Team, TeamMember
 
-from .forms import RegisterForm, TaskForm, ProjectForm
+from .forms import RegisterForm, ProfileForm, TaskForm, ProjectForm
 from .models import Profile, Task, Team, TeamMember, UserStats, Project
 from django.contrib.auth import logout as auth_logout
 
@@ -629,11 +629,11 @@ def account(request):
         memberships = TeamMember.objects.filter(user=user)
         context["team_count"] = memberships.count()
 
-        tasks = Task.objects.filter(author__user=user).distinct()
+        tasks = _user_tasks_queryset(user)
         total_tasks = tasks.count()
-        completed_tasks = tasks.filter(status="done").count()
+        completed_tasks = tasks.filter(status=Task.Status.DONE).count()
         in_progress_tasks = tasks.filter(
-            Q(status="in_progress") | Q(status="review")
+            Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)
         ).count()
 
         context["total_tasks"] = total_tasks
@@ -646,18 +646,42 @@ def account(request):
         else:
             context["progress_percent"] = 0
 
+        total_xp = sum(task.xp_reward for task in tasks)
+        print(total_xp)
+        context["productivity"] = 0
+
         if UserStats is not None:
-            stats = UserStats.objects.filter(user__user=user).first()
+            stats = UserStats.objects.filter(user__in=memberships).order_by("-xp").first()
             if stats is not None:
                 context["user_level"] = stats.level
                 context["user_xp"] = stats.xp
                 context["current_streak"] = stats.current_streak
                 context["longest_streak"] = stats.longest_streak
                 context["completed_tasks"] = stats.completed_tasks
+                if total_xp > 0:
+                    context["productivity"] = context["user_xp"] / total_xp * 100
     except DATABASE_ERRORS:
         pass
 
     return render(request, "app/account.html", context)
+
+
+@login_required
+def edit_profile(request):
+    """Render and handle profile editing."""
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"display_name": request.user.username})
+
+    if request.method == "POST":
+        form = ProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your profile has been updated.")
+            return redirect("account")
+    else:
+        form = ProfileForm(instance=profile)
+
+    return render(request, "app/edit_profile.html", {"form": form, "profile": profile})
+
 
 def logout(request):
     auth_logout(request)
