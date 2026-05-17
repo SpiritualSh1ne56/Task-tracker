@@ -345,3 +345,4 @@ poetry.toml
 pyrightconfig.json
 
 main/migrations/
+app/migrations/
