@@ -2,110 +2,659 @@
 
 {% block title %}My Account | TaskTracker{% endblock %}
 
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
-    <section class="metrics-row">
-        <article class="mini-stat">
-            <strong>{{ total_tasks|default:"0" }}</strong>
-            <span>Total tasks</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ completed_tasks|default:"0" }}</strong>
-            <span>Completed</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ in_progress_tasks|default:"0" }}</strong>
-            <span>In progress</span>
-        </article>
-        <article class="mini-stat">
-            <strong>{{ user_level|default:"1" }}</strong>
-            <span>Current level</span>
-        </article>
-    </section>
+<div class="account-dashboard">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
 
-    <section class="account-layout">
-        <aside class="window profile-hero">
-            <div class="profile-avatar">
-                {{ profile.display_name|default:request.user.username|slice:":2"|upper }}
-            </div>
-            <div class="eyebrow">Profile</div>
-            <h1>{{ profile.display_name|default:request.user.username }}</h1>
-            <p>{{ profile.bio|default:"Add a short bio in the profile settings to make this page feel more personal." }}</p>
-
-            <div class="meta-grid">
-                <div class="meta-card">
-                    <span>Username</span>
-                    <strong>{{ request.user.username }}</strong>
-                </div>
-                <div class="meta-card">
-                    <span>Email</span>
-                    <strong>{{ request.user.email|default:"No email added yet" }}</strong>
-                </div>
-                <div class="meta-card">
-                    <span>Timezone</span>
-                    <strong>{{ profile.timezone|default:"Europe/Moscow" }}</strong>
-                </div>
-                <div class="meta-card">
-                    <span>Joined</span>
-                    <strong>{{ request.user.date_joined|date:"M j, Y" }}</strong>
-                </div>
-            </div>
-        </aside>
-
-        <section class="meta-grid">
-            <article class="window">
-                <div class="eyebrow">Performance</div>
-                <h2>Progress snapshot</h2>
-                <div class="meta-grid">
-                    <div class="meta-card">
-                        <span>XP earned</span>
-                        <strong>{{ user_xp|default:"0" }}</strong>
-                    </div>
-                    <div class="meta-card">
-                        <span>Longest streak</span>
-                        <strong>{{ longest_streak|default:"0" }} day{{ longest_streak|default:"0"|pluralize }}</strong>
-                    </div>
-                    <div class="meta-card">
-                        <span>Current streak</span>
-                        <strong>{{ current_streak|default:"0" }} day{{ current_streak|default:"0"|pluralize }}</strong>
-                    </div>
-                    <div class="meta-card">
-                        <span>Teams</span>
-                        <strong>{{ team_count|default:"0" }}</strong>
-                    </div>
-                </div>
-            </article>
-
-            <article class="window">
-                <div class="eyebrow">Recent activity</div>
-                <h2>Latest tasks</h2>
-                <div class="timeline">
-                    {% for task in recent_tasks %}
-                        <article class="timeline-item">
-                            <div>
-                                <h3>{{ task.title }}</h3>
-                                <p class="muted">
-                                    {% if task.description %}
-                                        {{ task.description|truncatechars:90 }}
-                                    {% else %}
-                                        Task updated recently.
-                                    {% endif %}
-                                </p>
-                            </div>
-                            <span class="chip">
-                                {% if task.get_status_display %}
-                                    {{ task.get_status_display }}
-                                {% else %}
-                                    Updated
-                                {% endif %}
-                            </span>
-                        </article>
-                    {% empty %}
-                        <div class="empty-state">
-                            No recent activity yet. Your latest tasks can appear here.
+    <main class="dashboard-main">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- LEFT COLUMN: Profile Sidebar -->
+                <aside class="profile-sidebar">
+                    <!-- Profile Card -->
+                    <div class="glass-card profile-card">
+                        <div class="profile-avatar">
+                            {{ profile.display_name|default:request.user.username|slice:":2"|upper|default:"AR" }}
                         </div>
-                    {% endfor %}
+                        <div class="profile-details">
+                            <h1>{{ profile.display_name|default:"Alex Rivera" }}</h1>
+                            <p class="profile-description">-no description</p>
+                            <p class="profile-email">{{ request.user.email|default:"alex.rivera@example.com" }}</p>
+                            <p class="profile-joined">{{ request.user.date_joined|date:"M j, Y" }}</p>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-value">{{ total_tasks|default:"0" }}</span>
+                                <span class="stat-label">Total Tasks</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">{{ completed_tasks|default:"0" }}</span>
+                                <span class="stat-label">Completed tasks</span>
+                            </div>
+                        </div>
+                        <button class="btn-edit-profile">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
+                            Edit Profile
+                        </button>
+                    </div>
+
+                    <!-- Small Stats Cards -->
+                    <div class="small-stats-grid">
+                        <div class="glass-card small-stat-card">
+                            <div class="small-stat-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                </svg>
+                            </div>
+                            <div class="small-stat-info">
+                                <span class="small-stat-value">94%</span>
+                                <span class="small-stat-label">Productivity</span>
+                            </div>
+                        </div>
+                        <div class="glass-card small-stat-card">
+                            <div class="small-stat-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div class="small-stat-info">
+                                <span class="small-stat-value">24</span>
+                                <span class="small-stat-label">Team Members</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Achievements -->
+                    <div class="glass-card achievements-card">
+                        <h2>Recent Achievements</h2>
+                        <div class="achievements-list">
+                            <div class="achievement-item">
+                                <div class="achievement-icon">⚡</div>
+                                <div class="achievement-info">
+                                    <span class="achievement-name">Speed Demon</span>
+                                    <span class="achievement-desc">Completed 10 tasks in one day</span>
+                                    <span class="achievement-time">2 days ago</span>
+                                </div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">🤝</div>
+                                <div class="achievement-info">
+                                    <span class="achievement-name">Team Player</span>
+                                    <span class="achievement-desc">Collaborated on 5 team projects</span>
+                                    <span class="achievement-time">1 week ago</span>
+                                </div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">🔥</div>
+                                <div class="achievement-info">
+                                    <span class="achievement-name">Consistency King</span>
+                                    <span class="achievement-desc">30-day streak maintained</span>
+                                    <span class="achievement-time">3 weeks ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CENTER COLUMN: Main Content -->
+                <div class="main-content">
+                    <!-- Header -->
+                    <div class="content-header">
+                        <h1>Task Completion Patterns</h1>
+                        <p>Analytics and insights about your task completion habits over time.</p>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="charts-grid">
+                        <!-- Weekly Pattern -->
+                        <div class="glass-card chart-card">
+                            <h2>Weekly Pattern</h2>
+                            <div class="radar-chart">
+                                <svg viewBox="0 0 200 200" class="radar-svg">
+                                    <polygon points="100,20 180,60 180,140 100,180 20,140 20,60" class="radar-bg"/>
+                                    <polygon points="100,35 165,65 165,135 100,165 35,135 35,65" class="radar-level-1"/>
+                                    <polygon points="100,50 150,75 150,125 100,150 50,125 50,75" class="radar-level-2"/>
+                                    <polygon points="100,65 135,85 135,115 100,135 65,115 65,85" class="radar-level-3"/>
+                                    <line x1="100" y1="20" x2="100" y2="180" class="radar-axis"/>
+                                    <line x1="20" y1="100" x2="180" y2="100" class="radar-axis"/>
+                                    <line x1="38" y1="38" x2="162" y2="162" class="radar-axis"/>
+                                    <line x1="162" y1="38" x2="38" y2="162" class="radar-axis"/>
+                                    <circle cx="180" cy="60" r="4" class="radar-point"/>
+                                    <circle cx="130" cy="40" r="4" class="radar-point"/>
+                                    <circle cx="70" cy="40" r="4" class="radar-point"/>
+                                    <circle cx="20" cy="100" r="4" class="radar-point"/>
+                                    <circle cx="50" cy="160" r="4" class="radar-point"/>
+                                    <circle cx="150" cy="160" r="4" class="radar-point"/>
+                                </svg>
+                            </div>
+                            <p class="chart-description">Tasks completed by day of week</p>
+                            <p class="chart-insight">Most productive day: <strong>Thursday</strong></p>
+                        </div>
+
+                        <!-- Time of Day -->
+                        <div class="glass-card chart-card">
+                            <h2>Time of Day</h2>
+                            <div class="radar-chart">
+                                <svg viewBox="0 0 200 200" class="radar-svg">
+                                    <polygon points="100,20 180,60 180,140 100,180 20,140 20,60" class="radar-bg"/>
+                                    <polygon points="100,35 165,65 165,135 100,165 35,135 35,65" class="radar-level-1"/>
+                                    <polygon points="100,50 150,75 150,125 100,150 50,125 50,75" class="radar-level-2"/>
+                                    <polygon points="100,65 135,85 135,115 100,135 65,115 65,85" class="radar-level-3"/>
+                                    <line x1="100" y1="20" x2="100" y2="180" class="radar-axis"/>
+                                    <line x1="20" y1="100" x2="180" y2="100" class="radar-axis"/>
+                                    <line x1="38" y1="38" x2="162" y2="162" class="radar-axis"/>
+                                    <line x1="162" y1="38" x2="38" y2="162" class="radar-axis"/>
+                                    <circle cx="100" cy="35" r="4" class="radar-point"/>
+                                    <circle cx="180" cy="100" r="4" class="radar-point"/>
+                                    <circle cx="100" cy="165" r="4" class="radar-point"/>
+                                    <circle cx="20" cy="100" r="4" class="radar-point"/>
+                                </svg>
+                            </div>
+                            <p class="chart-description">Tasks completed by time of day</p>
+                            <p class="chart-insight">Peak productivity: <strong>Afternoon</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Activity Summary -->
+                    <div class="glass-card activity-summary-card">
+                        <h2>Activity Summary</h2>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-value total">{{ total_tasks|default:"0" }}</span>
+                                <span class="metric-label">Total Tasks</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value completed">{{ completed_tasks|default:"0" }}</span>
+                                <span class="metric-label">Completed</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value in-progress">{{ in_progress_tasks|default:"0" }}</span>
+                                <span class="metric-label">In Progress</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value overdue">{{ user_level|default:"1" }}</span>
+                                <span class="metric-label">User Level</span>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-header">
+                                <span>Overall Progress</span>
+                                <span>{{ progress_percent|default:0 }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ progress_percent|default:0 }}%"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </article>
-        </section>
-    </section>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    :root {
+        --gradient-primary: linear-gradient(135deg, var(--violet), var(--pink));
+        --gradient-accent: linear-gradient(135deg, var(--violet), var(--pink));
+        --color-success: #10b981;
+        --color-warning: #f59e0b;
+        --color-danger: #ef4444;
+        --color-completed: #10b981;
+        --color-in-progress: #f59e0b;
+        --color-overdue: #ef4444;
+    }
+
+    .account-dashboard {
+        min-height: 100vh;
+        position: relative;
+    }
+
+    .dashboard-main {
+        padding: 100px 0 60px;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 28px;
+    }
+
+    .profile-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Profile Card */
+    .profile-card {
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(156, 108, 255, 0.3);
+    }
+
+    .profile-details h1 {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .profile-description {
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0 0 8px;
+    }
+
+    .profile-email {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin: 0 0 4px;
+    }
+
+    .profile-joined {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .profile-stats {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        margin: 24px 0;
+        padding: 16px 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .profile-stats .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .profile-stats .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .profile-stats .stat-label {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .btn-edit-profile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 12px;
+        background: var(--gradient-primary);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(156, 108, 255, 0.3);
+    }
+
+    .btn-edit-profile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(156, 108, 255, 0.4);
+    }
+
+    /* Small Stats Grid */
+    .small-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .small-stat-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .small-stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(139, 92, 246, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #8b5cf6;
+        margin-bottom: 8px;
+    }
+
+    .small-stat-value {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .small-stat-label {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    /* Achievements Card */
+    .achievements-card {
+        padding: 20px;
+    }
+
+    .achievements-card h2 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 16px;
+    }
+
+    .achievements-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .achievement-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 12px;
+    }
+
+    .achievement-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--violet), var(--pink));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .achievement-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .achievement-name {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .achievement-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .achievement-time {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    /* Main Content */
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .content-header {
+        margin-bottom: 8px;
+    }
+
+    .content-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+    .content-header p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .chart-card {
+        padding: 24px;
+    }
+
+    .chart-card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 20px;
+    }
+
+    .radar-chart {
+        width: 100%;
+        max-width: 200px;
+        margin: 0 auto 20px;
+    }
+
+    .radar-svg {
+        width: 100%;
+        height: auto;
+    }
+
+    .radar-bg {
+        fill: rgba(139, 92, 246, 0.08);
+        stroke: rgba(139, 92, 246, 0.2);
+        stroke-width: 1;
+    }
+
+    .radar-level-1 {
+        fill: rgba(139, 92, 246, 0.1);
+        stroke: rgba(139, 92, 246, 0.2);
+        stroke-width: 1;
+    }
+
+    .radar-level-2 {
+        fill: rgba(139, 92, 246, 0.15);
+        stroke: rgba(139, 92, 246, 0.3);
+        stroke-width: 1;
+    }
+
+    .radar-level-3 {
+        fill: rgba(139, 92, 246, 0.2);
+        stroke: rgba(139, 92, 246, 0.4);
+        stroke-width: 1;
+    }
+
+    .radar-axis {
+        stroke: rgba(139, 92, 246, 0.15);
+        stroke-width: 1;
+    }
+
+    .radar-point {
+        fill: #8b5cf6;
+    }
+
+    .chart-description {
+        font-size: 13px;
+        color: var(--text-secondary);
+        text-align: center;
+        margin: 0 0 8px;
+    }
+
+    .chart-insight {
+        font-size: 13px;
+        color: var(--text-muted);
+        text-align: center;
+        margin: 0;
+    }
+
+    .chart-insight strong {
+        color: #8b5cf6;
+    }
+
+    /* Activity Summary */
+    .activity-summary-card {
+        padding: 24px;
+    }
+
+    .activity-summary-card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 20px;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .metric-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .metric-value {
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .metric-value.total { color: var(--text-primary); }
+    .metric-value.completed { color: var(--color-completed); }
+    .metric-value.in-progress { color: var(--color-in-progress); }
+    .metric-value.overdue { color: var(--color-overdue); }
+
+    .metric-label {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .progress-section {
+        padding-top: 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .progress-bar {
+        height: 10px;
+        background: rgba(139, 92, 246, 0.15);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+
+    /* Labels for radar chart */
+    .radar-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-sidebar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .profile-card {
+            grid-column: span 2;
+        }
+
+        .small-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            grid-column: span 1;
+        }
+
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
 {% endblock %}

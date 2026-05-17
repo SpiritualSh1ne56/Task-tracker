@@ -57,15 +57,19 @@
         }
 
         .task-card {
-            
             position: relative;
-            transition-duration: 0.7s;
+            transition: all 0.3s ease;
+            cursor: grab;
+            background: white;
+        }
+
+        .task-card.members {
+            background: #e9e8e8;
         }
 
         .task-card:hover {
-            bottom: 5px;
-            right: 5px;
-            box-shadow: 5px 5px 1px rgb(160, 159, 159);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
         .drag-note {
@@ -160,9 +164,9 @@
     </style>
 
     <section class="project-info">
-        <div class="project-header-row">
+        <div class="project-header-row" style="flex-wrap: nowrap;">
             <h1>{{ project.name }}</h1>
-            <a class="button" href="{% url 'app:project-list' %}">Projects</a>
+            <a class="text-link" href="{% url 'app:project-list' %}" style="margin-bottom: 0;">Back to projects</a>
         </div>
         <div>
             {% if project.description %}
@@ -190,7 +194,13 @@
             <strong>Project Tasks</strong>
             <span>{{ task_count }} task{{ task_count|pluralize }} in this project.</span>
         </div>
-        <a class="button" href="{% url 'app:task-create' %}?project_id={{ project.pk }}">New task</a>
+        {% for m in request.user.team_memberships.all %}
+            {% if m.team == project.team %}
+                {% if m.role == "owner" %}
+                    <a class="button" href="{% url 'app:task-create' %}?project_id={{ project.pk }}">New task</a>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
     </section>
 
     <section class="window">
@@ -213,7 +223,7 @@
                     <div class="column-stack">
                         {% for task in column.tasks %}
                             <article
-                                class="task-card"
+                                class="task-card{% if task.assignee and request.user != task.assignee.user %} members{% endif %}"
                                 draggable="{% if task.status != 'done' %}true{% else %}false{% endif %}"
                                 data-task-card
                                 data-task-id="{{ task.pk }}"
@@ -226,12 +236,18 @@
                                     <div>
                                         <div class="task-label">Task {{ forloop.counter }}</div>
                                         <h2><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></h2>
+                                        {% if task.assignee and request.user != task.assignee.user %}
+                                            <p class="helper">Assigned to {{ task.assignee.user.username }}</p>
+                                        {% endif %}
                                     </div>
                                     <span class="chip status-{{ task.status }}">{{ task.get_status_display }}</span>
                                 </div>
 
                                 <div class="task-meta">
                                     <span class="chip">{{ task.get_priority_display }}</span>
+                                    {% if task.coins_reward > 0 %}
+                                        <span class="chip" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2)); color: #78350f;">🪙 {{ task.coins_reward }}</span>
+                                    {% endif %}
                                     {% if task.due_date %}
                                         <span class="chip">Due {{ task.due_date|date:"M j" }}</span>
                                     {% endif %}
