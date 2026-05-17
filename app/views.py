@@ -1,3 +1,6 @@
+import math
+from collections import defaultdict
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -597,6 +600,55 @@ def task_delete(request, pk):
     return render(request, "app/task_confirm_delete.html", {"task": task})
 
 
+def _compute_radar(axes, values, cx=130, cy=120, max_r=78, min_r=18, label_offset=22):
+    n = len(axes)
+    max_val = max(values) or 1
+
+    grid_levels = [0.25, 0.5, 0.75]
+    grid_polygons = []
+    for level in grid_levels:
+        r = min_r + level * (max_r - min_r)
+        pts = [f"{cx + r * math.cos(2 * math.pi * i / n - math.pi / 2):.1f},{cy + r * math.sin(2 * math.pi * i / n - math.pi / 2):.1f}" for i in range(n)]
+        grid_polygons.append(" ".join(pts))
+
+    axis_ends = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        axis_ends.append((cx + max_r * math.cos(a), cy + max_r * math.sin(a)))
+
+    data_coords = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        r = min_r + (values[i] / max_val) * (max_r - min_r)
+        data_coords.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+
+    data_polygon = " ".join(f"{x:.1f},{y:.1f}" for x, y in data_coords)
+
+    label_positions = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        lr = max_r + label_offset
+        lx = cx + lr * math.cos(a)
+        ly = cy + lr * math.sin(a)
+        if lx > cx + 5:
+            anchor = "start"
+        elif lx < cx - 5:
+            anchor = "end"
+        else:
+            anchor = "middle"
+        label_positions.append((lx, ly, anchor, axes[i]))
+
+    return {
+        "grid_polygons": grid_polygons,
+        "axis_ends": axis_ends,
+        "data_polygon": data_polygon,
+        "data_coords": data_coords,
+        "label_positions": label_positions,
+        "max_val": max_val,
+        "best": axes[values.index(max(values))],
+    }
+
+
 @login_required
 def account(request):
     """Render the account page with optional profile and progress data."""
@@ -657,6 +709,48 @@ def account(request):
     except DATABASE_ERRORS:
         pass
 
+    # Compute chart data for Task Completion Patterns
+    completed_times = list(
+        Task.objects.filter(completed_at__isnull=False, author__user=user)
+        .values_list("completed_at", flat=True)
+    )
+
+    weekly_pattern = {"Mon": 0, "Tue": 0, "Wed": 0, "Thu": 0, "Fri": 0, "Sat": 0, "Sun": 0}
+    time_pattern = {"Early": 0, "Morning": 0, "Midday": 0, "Afternoon": 0, "Evening": 0, "Night": 0}
+
+    for dt in completed_times:
+        if dt:
+            day_name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][dt.weekday()]
+            weekly_pattern[day_name] += 1
+            hour = dt.hour
+            if 2 <= hour < 6:
+                time_pattern["Early"] += 1
+            elif 6 <= hour < 10:
+                time_pattern["Morning"] += 1
+            elif 10 <= hour < 14:
+                time_pattern["Midday"] += 1
+            elif 14 <= hour < 18:
+                time_pattern["Afternoon"] += 1
+            elif 18 <= hour < 22:
+                time_pattern["Evening"] += 1
+            else:
+                time_pattern["Night"] += 1
+
+    weekly_axes = list(weekly_pattern.keys())
+    weekly_values = list(weekly_pattern.values())
+    weekly_chart = _compute_radar(weekly_axes, weekly_values)
+
+    time_axes = list(time_pattern.keys())
+    time_values = list(time_pattern.values())
+    time_chart = _compute_radar(time_axes, time_values)
+
+    context.update(
+        {
+            "weekly_chart": weekly_chart,
+            "time_chart": time_chart,
+        }
+    )
+
     return render(request, "app/account.html", context)
 
 def logout(request):
@@ -703,6 +797,48 @@ def team(request: WSGIRequest):
         "in_progress_percentage": in_progress_percentage,
         "total": total_tasks_count
     }
+
+    # Compute chart data for each member
+    member_completed = list(
+        Task.objects.filter(assignee__in=members, completed_at__isnull=False)
+        .values_list("assignee_id", "completed_at")
+    )
+    tasks_by_member = defaultdict(list)
+    for assignee_id, dt in member_completed:
+        if dt:
+            tasks_by_member[assignee_id].append(dt)
+
+    for member in members:
+        completed_times = tasks_by_member.get(member.id, [])
+        weekly_pattern = {"Mon": 0, "Tue": 0, "Wed": 0, "Thu": 0, "Fri": 0, "Sat": 0, "Sun": 0}
+        time_pattern = {"Early": 0, "Morning": 0, "Midday": 0, "Afternoon": 0, "Evening": 0, "Night": 0}
+
+        for dt in completed_times:
+            day_name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][dt.weekday()]
+            weekly_pattern[day_name] += 1
+            hour = dt.hour
+            if 2 <= hour < 6:
+                time_pattern["Early"] += 1
+            elif 6 <= hour < 10:
+                time_pattern["Morning"] += 1
+            elif 10 <= hour < 14:
+                time_pattern["Midday"] += 1
+            elif 14 <= hour < 18:
+                time_pattern["Afternoon"] += 1
+            elif 18 <= hour < 22:
+                time_pattern["Evening"] += 1
+            else:
+                time_pattern["Night"] += 1
+
+        weekly_axes = list(weekly_pattern.keys())
+        weekly_values = list(weekly_pattern.values())
+        time_axes = list(time_pattern.keys())
+        time_values = list(time_pattern.values())
+
+        member.charts_data = {
+            "weekly": _compute_radar(weekly_axes, weekly_values),
+            "time": _compute_radar(time_axes, time_values),
+        }
 
     context = {
         "team": team,

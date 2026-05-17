@@ -380,6 +380,75 @@
             color: #0d3b71;
         }
 
+        .member-hover-popup {
+            display: none;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .member-card:hover .member-hover-popup {
+            display: block;
+        }
+
+        .popup-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .popup-chart h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .popup-radar {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .popup-radar .p-grid {
+            fill: none;
+            stroke: rgba(139, 92, 246, 0.2);
+            stroke-width: 1;
+        }
+
+        .popup-radar .p-axis {
+            stroke: rgba(139, 92, 246, 0.12);
+            stroke-width: 1;
+        }
+
+        .popup-radar .p-data-polygon {
+            stroke: #8b5cf6;
+            stroke-width: 1.5;
+        }
+
+        .popup-radar .p-point {
+            fill: #8b5cf6;
+            stroke: #fff;
+            stroke-width: 1;
+        }
+
+        .popup-radar .p-label {
+            font-size: 9px;
+            fill: #64748b;
+            font-weight: 500;
+        }
+
+        .popup-insight {
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .popup-insight strong {
+            color: #8b5cf6;
+        }
+
         .member-left {
             display: flex;
             gap: 16px;
