@@ -248,6 +248,44 @@ Authorization: Token 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b
 
 ---
 
+### 7. LLM Invoke
+
+**Метод:** `POST /api/llm/invoke/`
+**Авторизация:** Не требуется
+
+**Request:**
+```json
+{
+  "prompt": "string",
+  "system_prompt": "string (опционально)"
+}
+```
+
+**Response (200):**
+```json
+{
+  "answer": "Ответ от LLM модели"
+}
+```
+
+**Response (400):**
+```json
+{
+  "error": "Prompt is required"
+}
+```
+
+**Response (500):**
+```json
+{
+  "error": "API key is required..."
+}
+```
+
+**Тестовая страница:** `/llm-test/`
+
+---
+
 ## HTTP Client Usage
 
 ```python
@@ -273,6 +311,18 @@ response = client.get_user_tasks()
 
 # Сбросить код приглашения команды
 response = client.reset_team_invite_code(team_id=1)
+```
+
+**Python:**
+```python
+import requests
+
+# LLM Invoke через HTTP (без токена)
+response = requests.post("http://localhost:8000/api/llm/invoke/", json={
+    "prompt": "Hello, how are you?",
+    "system_prompt": "You are a helpful assistant."
+})
+print(response.json())
 ```
 
 ---

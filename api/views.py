@@ -11,6 +11,7 @@ from rest_framework import generics
 
 from app.models import Profile, UserStats, Task, Team, TeamMember
 from app.serializers import ProfileSerializer, UserStatsSerializer, TaskSerializer
+from ai.llm import LLM
 import secrets
 
 
@@ -179,3 +180,20 @@ def api_reset_team_invite_code(request, team_id):
         'old_code': old_code,
         'new_code': team.invite_code
     })
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_llm_invoke(request):
+    prompt = request.data.get('prompt')
+    if not prompt:
+        return Response({'error': 'Prompt is required'}, status=http_status.HTTP_400_BAD_REQUEST)
+    
+    system_prompt = request.data.get('system_prompt')
+    
+    try:
+        llm = LLM()
+        answer = llm.invoke(prompt, system_prompt=system_prompt)
+        return Response({'answer': answer})
+    except Exception as e:
+        return Response({'error': str(e)}, status=http_status.HTTP_500_INTERNAL_SERVER_ERROR)

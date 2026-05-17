@@ -12,4 +12,5 @@ urlpatterns = [
     path("users/stats/", views.api_user_stats, name="api-user-stats"),
     path("users/tasks/", views.api_user_tasks, name="api-user-tasks"),
     path("teams/<int:team_id>/reset-invite-code/", views.api_reset_team_invite_code, name="api-reset-invite-code"),
+    path("llm/invoke/", views.api_llm_invoke, name="api-llm-invoke"),
 ]
