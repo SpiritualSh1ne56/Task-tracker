@@ -1,0 +1,75 @@
+{% extends "app/base.html" %}
+
+{% block title %}Edit Team | TaskTracker{% endblock %}
+
+{% block content %}
+	<div class="container">
+		<a href="{% url 'app:team-page' %}" class="text-link">← Back to My team</a>
+
+		<div class="window form-card editor-shell" style="margin-top: 16px;">
+			<div class="window-header">
+				<div>
+					<h2>Edit Team</h2>
+					<p class="helper">Update your team name and description.</p>
+				</div>
+				<div class="detail-actions">
+					<a href="{% url 'app:team-page' %}" class="text-link">Cancel</a>
+				</div>
+			</div>
+
+			<form method="post" style="margin-top: 12px;">
+				{% csrf_token %}
+				<input type="hidden" name="action" value="update" />
+				<div class="field">
+					<label for="id_name">Team name</label>
+					<input id="id_name" name="name" type="text" value="{{ team.name }}" required />
+				</div>
+
+				<div class="field spac">
+					<label for="id_description">Description</label>
+					<textarea id="id_description" name="description" rows="5">{{ team.description }}</textarea>
+				</div>
+
+				<div style="display:flex; gap:12px; margin-top: 14px;">
+					<button type="submit" class="button">Save changes</button>
+					<a href="{% url 'app:team-page' %}" class="button secondary">Cancel</a>
+				</div>
+			</form>
+
+			<hr style="margin:18px 0;" />
+
+			<h3>Members</h3>
+			<div class="list-stack">
+				{% for member in members %}
+					<div class="mini-task" style="align-items:center;">
+						<div style="display:flex; gap:12px; align-items:center;">
+							<div class="member-avatar">{{ member.user.username|slice:":2"|upper }}</div>
+							<div>
+								<strong>{{ member.user.username }}</strong>
+								<div class="muted">{{ member.get_role_display }}</div>
+							</div>
+						</div>
+						<div style="display:flex; gap:8px;">
+							{% if member.role != "owner" %}
+								<form method="post" style="display:inline;">
+									{% csrf_token %}
+									<input type="hidden" name="action" value="make_teamlead" />
+									<input type="hidden" name="member_id" value="{{ member.pk }}" />
+									<button type="submit" class="button secondary">Make teamlead</button>
+								</form>
+								<form method="post" style="display:inline;">
+									{% csrf_token %}
+									<input type="hidden" name="action" value="remove_member" />
+									<input type="hidden" name="member_id" value="{{ member.pk }}" />
+									<button type="submit" class="button danger">Remove</button>
+								</form>
+							{% else %}
+								<div class="chip">Owner</div>
+							{% endif %}
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

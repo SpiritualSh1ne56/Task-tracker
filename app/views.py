@@ -99,7 +99,11 @@ def _task_belongs_to_column(task, column_status):
 
 
 def _user_tasks_queryset(user):
-    return Task.objects.filter(author__user=user).distinct()
+    return Task.objects.filter(
+        Q(author__user=user)
+        | Q(assignee__user=user)
+        | Q(team__owner=user)
+    ).distinct()
 
 
 def _award_task_completion(task, user):
@@ -258,6 +262,72 @@ def team_join(request):
         else:
             messages.error(request, "Invite code is required.")
     return render(request, "app/team_join.html")
+
+def team_edit(request):
+    """Edit team details (only for team owners)."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team to edit its details.")
+        return redirect("app:team_choice")
+
+    team = membership.team
+    if membership.role != TeamMember.Role.OWNER:
+        messages.error(request, "Only team owners can edit team details.")
+        return redirect("app:team-page")
+
+    if request.method == "POST":
+        # support multiple actions: update team, remove member, make teamlead
+        action = request.POST.get("action")
+        try:
+            if action == "update":
+                name = request.POST.get("name")
+                description = request.POST.get("description")
+                if not name:
+                    messages.error(request, "Team name is required.")
+                else:
+                    team.name = name
+                    team.description = description or ""
+                    team.save()
+                    messages.success(request, f'Team "{team.name}" updated successfully.')
+                    return redirect("app:team-page")
+
+            elif action == "remove_member":
+                member_id = request.POST.get("member_id")
+                if not member_id:
+                    messages.error(request, "Member id required.")
+                else:
+                    member = TeamMember.objects.filter(pk=member_id, team=team).first()
+                    if member is None:
+                        messages.error(request, "Member not found.")
+                    elif member.role == TeamMember.Role.OWNER:
+                        messages.error(request, "Cannot remove the team owner.")
+                    else:
+                        member.delete()
+                        messages.success(request, f'Member "{member.user.username}" removed from the team.')
+                        return redirect("app:team-edit")
+
+            elif action == "make_teamlead":
+                member_id = request.POST.get("member_id")
+                if not member_id:
+                    messages.error(request, "Member id required.")
+                else:
+                    member = TeamMember.objects.filter(pk=member_id, team=team).first()
+                    if member is None:
+                        messages.error(request, "Member not found.")
+                    else:
+                        TeamMember.objects.filter(team=team, role=TeamMember.Role.OWNER).exclude(pk=member.pk).update(role=TeamMember.Role.MEMBER)
+                        member.role = TeamMember.Role.OWNER
+                        member.save(update_fields=["role"])
+                        messages.success(request, f'{member.user.username} promoted to team admin.')
+                        return redirect("app:team-edit")
+        except DATABASE_ERRORS:
+            messages.error(request, "Could not update the team right now. Please try again.")
+
+    # include current members for rendering
+    members = list(team.members.select_related("user").all())
+    return render(request, "app/team_edit.html", {"team": team, "members": members})
+
 @login_required
 def task_list(request):
     """Render tasks as a three-column board."""
@@ -363,7 +433,7 @@ def project_detail(request, pk):
     columns = [
         {
             **column,
-            "tasks": [task for task in all_tasks if _task_belongs_to_column(task, column["status"])],
+            "tasks": [task for task in all_tasks if _task_belongs_to_column(task, column["status"]) and (task.assignee == request.user.team_memberships.filter(team=project.team).first() or request.user.team_memberships.filter(team=project.team).first().get_role_display() == "Владелец")],
         }
         for column in BOARD_COLUMNS
     ]
@@ -403,13 +473,13 @@ def task_create(request):
 
     if request.method == "POST":
         try:
-            form = TaskForm(request.POST)
+            form = TaskForm(request.POST, team=membership.team)
             if form.is_valid():
                 task = form.save(commit=False)
                 task.team = membership.team
                 task.project = project
                 task.author = membership
-                task.assignee = membership
+                task.assignee = form.cleaned_data["assignee"]
                 task.coins_reward = task.xp_reward // 10
                 task.save()
                 messages.success(request, f'Task "{task.title}" created successfully.')
@@ -419,7 +489,7 @@ def task_create(request):
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
     else:
-        form = TaskForm()
+        form = TaskForm(team=membership.team)
 
     return render(
         request,
@@ -444,21 +514,23 @@ def task_update(request, pk):
 
     if request.method == "POST":
         try:
-            form = TaskForm(request.POST, instance=task)
-            if form.is_valid():
+            form = TaskForm(request.POST, instance=task, team=membership.team)
+            if form.is_valid() and task.status != Task.Status.DONE:
                 task = form.save(commit=False)
                 task.team = membership.team
                 task.project = task.project
                 task.author = membership
-                task.assignee = membership
+                task.assignee = form.cleaned_data["assignee"]
                 task.coins_reward = task.xp_reward // 10
                 task.save()
                 messages.success(request, "Task updated successfully.")
                 return redirect(task)
+            else:
+                messages.error(request, "Cannot edit a completed task.")
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
     else:
-        form = TaskForm(instance=task)
+        form = TaskForm(instance=task, team=membership.team)
 
     return render(
         request,
@@ -596,10 +668,25 @@ def team(request: WSGIRequest):
     membership = get_object_or_404(TeamMember.objects.select_related('team'), user_id=user.id)
     team = membership.team
 
-    team = Team.objects.prefetch_related('members__user__profile', 'projects', 'tags', 'achievements').get(pk=team.pk)
-    team_member = TeamMember.objects.get(team=team)
-    tasks_done = Task.objects.filter(assignee=team_member, status=Task.Status.DONE)
-    tasks_in_progress = Task.objects.filter(assignee=team_member, status=Task.Status.IN_PROGRESS)
+    team = Team.objects.prefetch_related('projects', 'tags', 'achievements').get(pk=team.pk)
+    members = (
+        TeamMember.objects.filter(team=team)
+        .select_related('user', 'user__profile')
+        .annotate(
+            completed_tasks=Count(
+                'assigned_tasks',
+                filter=Q(assigned_tasks__status=Task.Status.DONE),
+            ),
+            active_tasks=Count(
+                'assigned_tasks',
+                filter=Q(assigned_tasks__status=Task.Status.IN_PROGRESS) | Q(assigned_tasks__status=Task.Status.REVIEW),
+            ),
+            total_tasks=Count('assigned_tasks'),
+        )
+    )
+
+    tasks_done = Task.objects.filter(team=team, status=Task.Status.DONE)
+    tasks_in_progress = Task.objects.filter(team=team, status__in=[Task.Status.IN_PROGRESS, Task.Status.REVIEW])
     tasks_total = Task.objects.filter(team=team)
 
     total_tasks_count = len(tasks_total)
@@ -619,7 +706,10 @@ def team(request: WSGIRequest):
 
     context = {
         "team": team,
+        "invite_code": team.invite_code,
         "tasks_count": stats,
+        "members": members,
+        "can_edit_team": membership.role == TeamMember.Role.OWNER,
     }
     return render(request, "app/team.html", context)
 

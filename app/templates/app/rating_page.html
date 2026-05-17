@@ -24,7 +24,7 @@
         <!-- Users Ranking -->
         <section id="users-section" class="ranking-grid tab-section">
             {% for user in users %}
-            <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}">
+            <div class="leader-card {% if user.place == 1 %}top-1{% elif user.place == 2 %}top-2{% elif user.place == 3 %}top-3{% endif %}{% if request.user.username == user.name or request.user.get_full_name == user.name %} current-user{% endif %}">
                 <div class="leader-rank {% if user.place == 1 %}gold{% elif user.place == 2 %}silver{% elif user.place == 3 %}bronze{% else %}default{% endif %}">
                     #{{ user.place }}
                 </div>
@@ -33,7 +33,11 @@
                         {{ user.name|first|upper }}
                     </div>
                     <div class="leader-info">
-                        <h3 class="leader-name">{{ user.name }}</h3>
+                        <h3 class="leader-name">{{ user.name }}
+                            {% if request.user.username == user.name or request.user.get_full_name == user.name %}
+                            <span class="badge-you">You</span>
+                            {% endif %}
+                        </h3>
                         <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
                     </div>
                 </div>
@@ -239,6 +243,33 @@
         .leader-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Current user subtle highlight (no background change) */
+        .leader-card.current-user {
+            border: 2px solid rgba(30, 126, 208, 0.22);
+        }
+
+        .leader-card.current-user .leader-avatar {
+            box-shadow: 0 0 0 4px rgba(30, 126, 208, 0.10), 0 8px 22px rgba(30, 126, 208, 0.08);
+        }
+
+        .leader-card.current-user .leader-name {
+            color: #0d3b71;
+            font-weight: 700;
+        }
+
+        .badge-you {
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(13,59,113,0.12);
+            color: #0d3b71;
+            background: transparent;
+            vertical-align: middle;
+            font-weight: 600;
         }
 
         .leader-card.top-1 {

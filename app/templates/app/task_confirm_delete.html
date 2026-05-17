@@ -13,17 +13,19 @@
 
     <div class="editor-shell">
         <section class="form-card">
-            <div class="eyebrow">Delete task</div>
-            <h1>Delete "{{ task.title }}"?</h1>
-            <p class="helper">This action still removes the task permanently.</p>
+            <div>
+                <div class="eyebrow">Delete task</div>
+                <h1>Delete "{{ task.title }}"?</h1>
+                <p class="helper">This action still removes the task permanently.</p>
 
-            <form method="post" style="margin-top: 1rem;">
-                {% csrf_token %}
-                <div class="card-actions">
-                    <button type="submit" class="danger">Delete task</button>
-                    <a href="{{ task.get_absolute_url }}" class="text-link">Cancel</a>
-                </div>
-            </form>
+                <form method="post" style="margin-top: 1rem;">
+                    {% csrf_token %}
+                    <div class="card-actions" style="flex-wrap: nowrap;">
+                        <button type="submit" class="danger">Delete task</button>
+                        <a href="{{ task.get_absolute_url }}" class="text-link" style="margin-bottom: 0;">Cancel</a>
+                    </div>
+                </form>
+            </div>
         </section>
     </div>
 {% endblock %}

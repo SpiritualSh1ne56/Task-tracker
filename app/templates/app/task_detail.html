@@ -9,7 +9,9 @@
         <div class="task-actions" style="display: flex; justify-content: space-between; gap: 1rem;">
             <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">Back to project</a>
             <div style="display: flex; gap: 1rem;">
-                <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                {% if task.status != 'done' %}
+                    <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                {% endif %}
                 <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
             </div>
         </div>
@@ -50,6 +52,14 @@
                             <strong>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</strong>
                         </div>
                     </div>
+                    {% if task.assignee and request.user != task.assignee.user %}
+                        <div class="meta-row">
+                            <div class="meta-item">
+                                <span>Assignee</span>
+                                <strong>{{ task.assignee.user.username }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
                     {% if task.is_overdue %}
                         <div class="meta-item">
                             <span>State</span>
