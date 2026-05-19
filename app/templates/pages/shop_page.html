@@ -1,262 +1,386 @@
+{% extends "app/base.html" %}
+
+{% block title %}Shop | TaskTracker{% endblock %}
+
 {% load static %}
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
 
-  <title>{% block title %}Task Tracker · S103{% endblock %}</title>
+{% block content %}
+<div class="dashboard-page">
+    <div class="floating-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-          crossorigin="anonymous"></script>
+    <main class="dashboard-main">
+        <div class="container">
+            <!-- Hero / Greeting Card -->
+            <div class="hero-card">
+                <div class="hero-left">
+                    <div class="hero-avatar">
+                        🛒
+                    </div>
+                    <div class="hero-text">
+                        <h1>Магазин</h1>
+                        <p class="hero-subtitle">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            Покупай крутые вещи за монеты
+                        </p>
+                    </div>
+                </div>
+                <div class="hero-badge">
+                    <span>🪙 {{ request.user.profile.coins|default:0 }} монет</span>
+                </div>
+            </div>
 
-  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+            <!-- Main Content -->
+            <div class="content-grid">
+                <!-- Left Column - Shop Items -->
+                <div class="glass-card content-card">
+                    <div class="card-header">
+                        <div class="card-label">
+                            <span>SHOP</span>
+                        </div>
+                        <div class="card-title-row">
+                            <h2>Товары</h2>
+                        </div>
+                    </div>
+                    <div class="task-list">
+                        {% for item in shop_items %}
+                        <div class="task-item">
+                            <div class="task-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                                    <line x1="3" y1="6" x2="21" y2="6"/>
+                                    <path d="M16 10a4 4 0 0 1-8 0"/>
+                                </svg>
+                            </div>
+                            <div class="task-info">
+                                <h3>{{ item.name }}</h3>
+                                <p>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    {{ item.description }}
+                                </p>
+                            </div>
+                            <span class="task-badge todo">{{ item.price }} 🪙</span>
+                        </div>
+                        {% empty %}
+                        <div class="empty-task">
+                            <p>Товаров пока нет</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
 
-  {% block extra_css %}
-  <style>
-    /* Дополнительные стили для Task Tracker */
-    .task-tracker-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      border-radius: 16px 16px 0 0;
-      padding: 20px 30px;
-      margin-bottom: 0;
+                <!-- Right Column - Purchases -->
+                <div class="glass-card content-card">
+                    <div class="card-header">
+                        <div class="card-label urgent">
+                            <span>PURCHASES</span>
+                        </div>
+                        <div class="card-title-row">
+                            <h2>Мои покупки</h2>
+                        </div>
+                    </div>
+                    <div class="task-list">
+                        {% for purchase in user_purchases %}
+                        <div class="task-item">
+                            <div class="task-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <div class="task-info">
+                                <h3>{{ purchase.item.name }}</h3>
+                                <p>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                    Куплено {{ purchase.purchased_at|date:"M j, Y" }}
+                                </p>
+                            </div>
+                            <span class="task-badge priority-medium">{{ purchase.item.price }} 🪙</span>
+                        </div>
+                        {% empty %}
+                        <div class="empty-task">
+                            <p>У вас пока нет покупок</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    :root {
+        --gradient-hero: linear-gradient(135deg, var(--violet), var(--pink));
+        --color-violet: #8b5cf6;
+        --color-pink: #ec4899;
+        --color-blue: #8b5cf6;
+        --color-orange: #f59e0b;
+        --color-green: #10b981;
+        --color-red: #ef4444;
     }
 
-    .task-tracker-header .logo {
-      font-size: 1.8rem;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+    .dashboard-page {
+        min-height: 100vh;
+        position: relative;
     }
 
-    .user-card {
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-      padding: 8px 20px;
-      backdrop-filter: blur(10px);
+    .dashboard-main {
+        padding: 100px 0 60px;
     }
 
-    .alert-badge {
-      font-size: 0.75rem;
-      opacity: 0.9;
-      border-top: 1px solid rgba(255, 255, 255, 0.3);
-      margin-top: 5px;
-      padding-top: 5px;
+    /* Hero Card */
+    .hero-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 32px 36px;
+        margin-bottom: 28px;
+        border-radius: 24px;
+        background: var(--gradient-hero);
+        box-shadow: 0 12px 40px rgba(139, 92, 246, 0.25);
     }
 
-    .main-content {
-      padding: 40px 20px;
-      text-align: center;
-      background: #f8f9fa;
+    .hero-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
     }
 
-    .greeting-title {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
-      margin-bottom: 15px;
+    .hero-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 32px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
     }
 
-    .task-stats {
-      color: #6c757d;
-      font-size: 1.2rem;
-      font-weight: 500;
+    .hero-text h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: white;
+        margin: 0 0 8px;
     }
 
-    .task-window {
-      border: 2px solid #e9ecef;
-      border-radius: 20px;
-      background: white;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      transition: all 0.3s ease;
-      margin: 20px auto;
-      max-width: 900px;
+    .hero-subtitle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.85);
+        margin: 0;
     }
 
-    .task-window:hover {
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
-      transform: translateY(-2px);
+    .hero-badge {
+        padding: 10px 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
     }
 
-    .nav-buttons-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 15px;
-      padding: 30px;
+    .hero-badge span {
+        font-size: 14px;
+        font-weight: 600;
+        color: white;
     }
 
-    .nav-link-btn {
-      min-width: 130px;
-      padding: 12px 24px;
-      font-weight: 600;
-      font-size: 1rem;
-      border-radius: 50px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      border: 2px solid transparent;
+    /* Content Grid */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
     }
 
-    .nav-link-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      text-decoration: none;
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     }
 
-    .nav-link-btn:active {
-      transform: translateY(0);
+    .content-card {
+        padding: 24px;
     }
 
-    .feedback-area {
-      border-top: 1px solid #e9ecef;
-      padding: 20px;
-      background: #f8f9fa;
-      border-radius: 0 0 20px 20px;
+    .card-header {
+        margin-bottom: 20px;
     }
 
-    .feedback-badge {
-      background: #e9ecef;
-      padding: 5px 15px;
-      border-radius: 50px;
-      font-size: 0.85rem;
-      color: #495057;
-      display: inline-block;
+    .card-label {
+        margin-bottom: 6px;
+    }
+
+    .card-label span {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--color-violet);
+        text-transform: uppercase;
+    }
+
+    .card-label.urgent span {
+        color: var(--color-red);
+    }
+
+    .card-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-title-row h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .btn-view-all {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view-all:hover {
+        background: rgba(139, 92, 246, 0.1);
+        color: var(--color-blue);
+    }
+
+    /* Task List */
+    .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+    }
+
+    .task-item:hover {
+        background: rgba(255, 255, 255, 0.8);
+        transform: translateX(4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .task-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(139, 92, 246, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-blue);
+        flex-shrink: 0;
+    }
+
+    .task-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-info h3 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-info p {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .task-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .task-badge.todo {
+        background: rgba(139, 92, 246, 0.15);
+        color: var(--color-blue);
+    }
+
+    .task-badge.priority-medium {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--color-orange);
+    }
+
+    .empty-task {
+        padding: 32px;
+        text-align: center;
+    }
+
+    .empty-task p {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .stats-row {
+            grid-template-columns: repeat(3, 1fr);
+        }
     }
 
     @media (max-width: 768px) {
-      .greeting-title {
-        font-size: 1.8rem;
-      }
+        .hero-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 20px;
+        }
 
-      .nav-link-btn {
-        min-width: 110px;
-        padding: 10px 18px;
-        font-size: 0.9rem;
-      }
+        .hero-left {
+            flex-direction: column;
+        }
 
-      .nav-buttons-grid {
-        gap: 12px;
-        padding: 20px;
-      }
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
     }
-  </style>
-  {% endblock %}
-</head>
-
-<body>
-<div class="animated-bg"></div>
-<div class="app">
-  <header>
-    {% include 'base/menu.html' %}
-  </header>
-
-  <main>
-    <div class="container py-4">
-      {% block content %}
-      <!-- Блок Task Tracker -->
-      <div class="task-tracker-container">
-        <!-- Шапка Task Tracker -->
-        <div class="task-tracker-header shadow-sm">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div class="logo">
-              <i class="bi bi-check2-square"></i> TaskTracker
-            </div>
-            <div class="user-card text-end">
-              <div class="fw-semibold">Тестовый пользователь</div>
-              <div class="alert-badge small">⚡ Пока регистрации нет</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Основной контент -->
-        <div class="main-content">
-          <h1 class="greeting-title">Привет, Тестовый пользователь!</h1>
-          <div class="task-stats">
-            <span class="badge bg-secondary bg-opacity-10 text-dark p-3">
-              📊 Сегодня у тебя неизвестно сколько активных задач
-            </span>
-          </div>
-        </div>
-
-        <!-- Центральная рамка со ссылками на другие страницы -->
-        <div class="task-window">
-          <div class="nav-buttons-grid">
-            <a href="{% url 'tasks' %}" class="btn btn-outline-primary nav-link-btn">
-              <span>📋</span> Задачи
-            </a>
-            <a href="{% url 'profile' %}" class="btn btn-outline-success nav-link-btn">
-              <span>👤</span> Профиль
-            </a>
-            <a href="{% url 'teams' %}" class="btn btn-outline-info nav-link-btn">
-              <span>👥</span> Команды
-            </a>
-            <a href="{% url 'minigame' %}" class="btn btn-outline-warning nav-link-btn">
-              <span>🎮</span> Мини-Игра
-            </a>
-            <a href="{% url 'rating' %}" class="btn btn-outline-danger nav-link-btn">
-              <span>🏆</span> Рейтинг
-            </a>
-            <a href="{% url 'settings' %}" class="btn btn-outline-secondary nav-link-btn">
-              <span>⚙️</span> Настройки
-            </a>
-            <a href="{% url 'shop' %}" class="btn btn-outline-primary nav-link-btn">
-              <span>🛍️</span> Магазин
-            </a>
-          </div>
-
-          <div class="feedback-area text-center">
-            <div class="feedback-badge">
-              🔗 Перейдите по ссылкам для навигации по разделам
-            </div>
-            <div class="mt-2 small text-muted">
-              Доступные разделы: Задачи, Профиль, Команды, Мини-Игра, Рейтинг, Настройки
-            </div>
-          </div>
-        </div>
-      </div>
-      {% endblock %}
-    </div>
-  </main>
-
-  <footer class="border-top mt-5">
-    <div class="container small py-3">
-      S103 · TaskTracker · {% now "Y" %}
-    </div>
-  </footer>
-
-  {% block extra_js %}
-  <script>
-    // Добавляем Bootstrap Icons
-    if (!document.querySelector('link[href*="bootstrap-icons"]')) {
-      const bootstrapIcons = document.createElement('link');
-      bootstrapIcons.rel = 'stylesheet';
-      bootstrapIcons.href = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';
-      document.head.appendChild(bootstrapIcons);
-    }
-
-    // Анимация появления при загрузке страницы
-    const taskWindow = document.querySelector('.task-window');
-    if (taskWindow) {
-      taskWindow.style.opacity = '0';
-      taskWindow.style.transform = 'translateY(20px)';
-      setTimeout(() => {
-        taskWindow.style.transition = 'all 0.5s ease';
-        taskWindow.style.opacity = '1';
-        taskWindow.style.transform = 'translateY(0)';
-      }, 100);
-    }
-  </script>
-  {% endblock %}
-</div>
-</body>
-</html>
+</style>
+{% endblock %}
