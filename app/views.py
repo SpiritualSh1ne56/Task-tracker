@@ -611,7 +611,7 @@ def account(request):
         "completed_tasks": 0,
         "in_progress_tasks": 0,
         "user_level": 1,
-        "user_xp": 0,
+        "user_xp": coins * 10,
         "current_streak": 0,
         "longest_streak": 0,
         "team_count": 0,
@@ -646,20 +646,16 @@ def account(request):
         else:
             context["progress_percent"] = 0
 
-        total_xp = sum(task.xp_reward for task in tasks)
-        print(total_xp)
-        context["productivity"] = 0
+        other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or 0
+        context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
 
         if UserStats is not None:
             stats = UserStats.objects.filter(user__in=memberships).order_by("-xp").first()
             if stats is not None:
                 context["user_level"] = stats.level
-                context["user_xp"] = stats.xp
                 context["current_streak"] = stats.current_streak
                 context["longest_streak"] = stats.longest_streak
                 context["completed_tasks"] = stats.completed_tasks
-                if total_xp > 0:
-                    context["productivity"] = context["user_xp"] / total_xp * 100
     except DATABASE_ERRORS:
         pass
 
