@@ -137,12 +137,14 @@ def main(request):
     if not request.user.team_memberships.exists():
         return redirect("app:team_choice")
 
-    user_tasks = _user_tasks_queryset(request.user)
+    all_tasks = Task.objects.filter(
+        assignee__user=request.user
+    )
+
     status_counts = {
         item["status"]: item["total"]
-        for item in user_tasks.values("status").annotate(total=Count("id"))
+        for item in all_tasks.values("status").annotate(total=Count("id"))
     }
-    all_tasks = user_tasks
     recent_tasks = all_tasks.order_by("-updated_at")[:5]
     urgent_tasks = all_tasks.exclude(status=Task.Status.DONE).filter(
         Q(due_date__isnull=False)
@@ -556,6 +558,11 @@ def task_move(request, pk):
             return JsonResponse(
                 {"error": "Tasks can only be moved forward to the next column."},
                 status=400,
+            )
+        if request.user.team_memberships.filter(team=task.team).first().get_role_display() == "Владелец" and task.assignee != request.user.team_memberships.filter(team=task.team).first():
+            return JsonResponse(
+                {"error": "Only task assignees can move tasks."},
+                status=403
             )
 
         was_done = task.status == Task.Status.DONE
