@@ -682,10 +682,12 @@ def account(request):
         context["team_count"] = memberships.count()
 
         tasks = _user_tasks_queryset(user)
-        total_tasks = tasks.count()
-        completed_tasks = tasks.filter(status=Task.Status.DONE).count()
+        total_tasks = tasks.filter(Q(assignee__user=user)).count()
+        print(f"Total tasks for user {user.username}: {total_tasks}")
+        completed_tasks = tasks.filter(Q(status=Task.Status.DONE) & Q(assignee__user=user)).count()
+        print(f"Completed tasks for user {user.username}: {completed_tasks}")
         in_progress_tasks = tasks.filter(
-            Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)
+            Q(Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)) & Q(assignee__user=user)
         ).count()
 
         context["total_tasks"] = total_tasks
@@ -707,7 +709,6 @@ def account(request):
                 context["user_level"] = stats.level
                 context["current_streak"] = stats.current_streak
                 context["longest_streak"] = stats.longest_streak
-                context["completed_tasks"] = stats.completed_tasks
     except DATABASE_ERRORS:
         pass
 
