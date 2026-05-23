@@ -22,12 +22,29 @@
                     <!-- Profile Card -->
                     <div class="glass-card profile-card">
                         <div class="profile-avatar">
-                            {{ profile.display_name|default:request.user.username|slice:":2"|upper|default:"AR" }}
+                            {% if profile.avatar %}
+                                <img src="{{ profile.avatar.url }}" alt="{{ profile.display_name|default:request.user.username }}">
+                            {% else %}
+                                {{ profile.display_name|default:request.user.username|slice:":2"|upper|default:"AR" }}
+                            {% endif %}
                         </div>
                         <div class="profile-details">
-                            <h1>{{ profile.display_name|default:"Alex Rivera" }}</h1>
-                            <p class="profile-description">-no description</p>
+                            <h1>{{ profile.display_name|default:request.user.username }}</h1>
+                            <p class="profile-description">
+                                {% if profile.bio %}
+                                    {{ profile.bio }}
+                                {% else %}
+                                    - no bio
+                                {% endif %}
+                            </p>
                             <p class="profile-email">{{ request.user.email|default:"alex.rivera@example.com" }}</p>
+                            {% if profile.github %}
+                                <p class="profile-github">
+                                    <a href="https://github.com/{{ profile.github }}" target="_blank" rel="noopener noreferrer">
+                                        github.com/{{ profile.github }}
+                                    </a>
+                                </p>
+                            {% endif %}
                             <p class="profile-joined">{{ request.user.date_joined|date:"M j, Y" }}</p>
                         </div>
                         <div class="profile-stats">
@@ -281,6 +298,12 @@
         font-weight: 700;
         margin-bottom: 16px;
         box-shadow: 0 8px 24px rgba(156, 108, 255, 0.3);
+    }
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
     }
 
     .profile-details h1 {

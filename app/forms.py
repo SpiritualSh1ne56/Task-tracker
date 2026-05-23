@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+from django.forms.widgets import ClearableFileInput
 
 from .models import Profile, Task, Project, TeamMember
 
@@ -27,8 +28,34 @@ class RegisterForm(UserCreationForm):
         return email
 
 
+class AvatarClearableFileInput(ClearableFileInput):
+    template_name = "app/widgets/avatar_clearable_file_input.html"
+
+
 class ProfileForm(forms.ModelForm):
     """Form for editing user profile details."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and not self.initial.get("display_name"):
+            self.initial["display_name"] = self.instance.display_name or self.instance.user.username
+
+    def clean_display_name(self):
+        display_name = (self.cleaned_data.get("display_name") or "").strip()
+        current_user = self.instance.user
+
+        if not display_name:
+            return current_user.username
+
+        username_taken = (
+            User.objects.filter(username__iexact=display_name)
+            .exclude(pk=current_user.pk)
+            .exists()
+        )
+        if username_taken:
+            raise forms.ValidationError("This display name is already taken.")
+
+        return display_name
 
     class Meta:
         model = Profile
@@ -38,6 +65,7 @@ class ProfileForm(forms.ModelForm):
             "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself"}),
             "github": forms.TextInput(attrs={"placeholder": "GitHub username"}),
             "timezone": forms.TextInput(attrs={"placeholder": "Europe/Moscow"}),
+            "avatar": AvatarClearableFileInput(attrs={"class": "avatar-input", "accept": "image/*"}),
         }
 
 

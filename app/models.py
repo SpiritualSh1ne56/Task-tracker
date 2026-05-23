@@ -1,3 +1,5 @@
+import os
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -5,6 +7,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 User = get_user_model()
+
+
+def avatar_upload_path(instance, filename):
+    base_name = os.path.basename(filename)
+    return f"avatars/{instance.user.id}_{base_name}"
 
 
 class Profile(models.Model):
@@ -15,7 +22,7 @@ class Profile(models.Model):
         verbose_name="Пользователь"
     )
     bio = models.TextField(blank=True, verbose_name="О себе")
-    avatar = models.ImageField(upload_to="avatars/", blank=True, verbose_name="Аватар")
+    avatar = models.ImageField(upload_to=avatar_upload_path, blank=True, verbose_name="Аватар")
     timezone = models.CharField(
         max_length=50,
         default="Europe/Moscow",
@@ -28,6 +35,20 @@ class Profile(models.Model):
     class Meta:
         verbose_name = "Профиль"
         verbose_name_plural = "Профили"
+
+    def save(self, *args, **kwargs):
+        display_name = (self.display_name or "").strip()
+
+        if not display_name and self.user_id:
+            display_name = self.user.username
+
+        if display_name:
+            self.display_name = display_name
+            if self.user_id and self.user.username != display_name:
+                User.objects.filter(pk=self.user_id).update(username=display_name)
+                self.user.username = display_name
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Профиль {self.user}"

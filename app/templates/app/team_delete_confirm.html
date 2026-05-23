@@ -1,0 +1,32 @@
+{% extends "app/base.html" %}
+
+{% block title %}Delete Team | TaskTracker{% endblock %}
+
+{% block content %}
+    <section class="screen-pill">
+        <div>
+            <strong>Delete team</strong>
+            <span>{{ team.name }}</span>
+        </div>
+        <a class="text-link" href="{% url 'app:team-page' %}">Back</a>
+    </section>
+
+    <div class="editor-shell">
+        <section class="form-card">
+            <div class="eyebrow">Delete team</div>
+            <h1>Delete "{{ team.name }}"?</h1>
+            <p class="helper">This action will permanently remove the team. It is only allowed when the team has no members.</p>
+
+            <form method="post" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <div class="card-actions" style="flex-wrap: nowrap;">
+                    <button type="submit" class="danger" {% if members_count > 1 %}disabled{% endif %}>Delete team</button>
+                    <a href="{% url 'app:team-page' %}" class="text-link" style="margin-bottom: 0;">Cancel</a>
+                </div>
+                {% if members_count > 1 %}
+                    <p class="helper" style="margin-top: .75rem; color: #c84768;">Team still has {{ members_count }} member(s). Remove all other members before deleting.</p>
+                {% endif %}
+            </form>
+        </section>
+    </div>
+{% endblock %}

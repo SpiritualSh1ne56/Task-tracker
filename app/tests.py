@@ -348,3 +348,51 @@ class AccountViewTests(TestCase):
         self.assertEqual(response.context["total_tasks"], 2)
         self.assertEqual(response.context["completed_tasks"], 1)
         self.assertEqual(response.context["in_progress_tasks"], 1)
+
+
+class TeamDeleteFlowTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="team_owner", password="OwnerPass123")
+        self.member_user = User.objects.create_user(username="team_member", password="MemberPass123")
+        self.team = Team.objects.create(
+            name="Delete me",
+            description="Temporary team",
+            invite_code="DLTM1234",
+            owner=self.owner,
+        )
+        self.owner_member = TeamMember.objects.create(
+            user=self.owner,
+            team=self.team,
+            role=TeamMember.Role.OWNER,
+        )
+        self.member = TeamMember.objects.create(
+            user=self.member_user,
+            team=self.team,
+            role=TeamMember.Role.MEMBER,
+        )
+
+    def test_team_page_disables_delete_while_other_members_exist(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-page"))
+
+        self.assertContains(response, "Delete Team")
+        self.assertContains(response, "disabled")
+        self.assertNotContains(response, f'href="{reverse("app:team-delete")}"')
+
+    def test_team_delete_redirects_when_other_members_exist(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-delete"))
+
+        self.assertRedirects(response, reverse("app:team-page"))
+
+    def test_team_delete_confirmation_allows_owner_only_team(self):
+        self.member.delete()
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-delete"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Delete team")
+        self.assertNotContains(response, "disabled")

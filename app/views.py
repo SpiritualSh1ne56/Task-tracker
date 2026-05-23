@@ -308,9 +308,8 @@ def team_edit(request):
                     elif member.role == TeamMember.Role.OWNER:
                         messages.error(request, "Cannot remove the team owner.")
                     else:
-                        member.delete()
-                        messages.success(request, f'Member "{member.user.username}" removed from the team.')
-                        return redirect("app:team-edit")
+                        # Redirect to confirmation page
+                        return redirect("app:team-member-remove-confirm", member_id=member_id)
 
             elif action == "make_teamlead":
                 member_id = request.POST.get("member_id")
@@ -363,10 +362,14 @@ def task_detail(request, pk):
     """Render a single task page."""
 
     try:
-        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+        task_qs = _user_tasks_queryset(request.user).select_related(
+            "project", "project__team", "project__teamlead__user", "assignee__user"
+        )
+        task = get_object_or_404(task_qs, pk=pk)
+        project = task.project
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
-    return render(request, "app/task_detail.html", {"task": task})
+    return render(request, "app/task_detail.html", {"task": task, "project": project})
 
 @login_required
 def project_list(request):
@@ -690,9 +693,7 @@ def account(request):
 
         tasks = _user_tasks_queryset(user)
         total_tasks = tasks.filter(Q(assignee__user=user)).count()
-        print(f"Total tasks for user {user.username}: {total_tasks}")
         completed_tasks = tasks.filter(Q(status=Task.Status.DONE) & Q(assignee__user=user)).count()
-        print(f"Completed tasks for user {user.username}: {completed_tasks}")
         in_progress_tasks = tasks.filter(
             Q(Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)) & Q(assignee__user=user)
         ).count()
@@ -772,7 +773,16 @@ def edit_profile(request):
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            form.save()
+            profile = form.save(commit=False)
+            new_username = form.cleaned_data["display_name"]
+
+            if request.user.username != new_username:
+                request.user.username = new_username
+                request.user.save(update_fields=["username"])
+
+            profile.display_name = request.user.username
+            profile.save()
+
             messages.success(request, "Your profile has been updated.")
             return redirect("account")
     else:
@@ -880,6 +890,79 @@ def team(request: WSGIRequest):
 def teams(request: WSGIRequest):
     context = {}
     return render(request, "pages/teams.html", context)
+
+
+@login_required
+def team_member_remove_confirm(request, member_id):
+    """Confirmation page for removing a team member."""
+    
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team to manage it.")
+        return redirect("app:team_choice")
+    
+    team = membership.team
+    if membership.role != TeamMember.Role.OWNER:
+        messages.error(request, "Only team owners can remove members.")
+        return redirect("app:team-page")
+    
+    member = TeamMember.objects.select_related("user").filter(pk=member_id, team=team).first()
+    if member is None:
+        messages.error(request, "Member not found.")
+        return redirect("app:team-edit")
+    
+    if member.role == TeamMember.Role.OWNER:
+        messages.error(request, "Cannot remove the team owner.")
+        return redirect("app:team-edit")
+    
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "confirm":
+            try:
+                username = member.user.username
+                member.delete()
+                messages.success(request, f'Member "{username}" removed from the team.')
+                return redirect("app:team-edit")
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not remove the member right now. Please try again.")
+                return redirect("app:team-edit")
+        else:
+            # Cancel
+            return redirect("app:team-edit")
+    
+    return render(request, "app/team_member_remove_confirm.html", {"team": team, "member": member})
+
+
+@login_required
+def team_delete(request):
+    """Delete the current team when only the owner remains."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team to manage it.")
+        return redirect("app:team_choice")
+
+    team = membership.team
+    if membership.role != TeamMember.Role.OWNER:
+        messages.error(request, "Only team owners can delete the team.")
+        return redirect("app:team-page")
+
+    # Prevent deletion while any non-owner members still belong to the team.
+    members_count = team.members.count()
+    if members_count > 1:
+        messages.error(request, "Remove all other members before deleting the team.")
+        return redirect("app:team-page")
+
+    if request.method == "POST":
+        try:
+            team.delete()
+            messages.success(request, f'Team "{team.name}" deleted.')
+            return redirect("app:team_choice")
+        except DATABASE_ERRORS:
+            messages.error(request, "Could not delete the team right now. Please try again.")
+            return redirect("app:team-page")
+
+    return render(request, "app/team_delete_confirm.html", {"team": team, "members_count": members_count})
 
 
 def index(request: WSGIRequest):
