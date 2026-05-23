@@ -9,18 +9,20 @@
 
 {% block content %}
 <div class="dashboard-page">
-    <div class="floating-orbs">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-    </div>
 
     <main class="dashboard-main">
         <div class="container">
             <!-- Hero / Greeting Card -->
             <div class="hero-card">
                 <div class="hero-left">
-                    <div class="hero-avatar">
-                        {{ request.user.profile.display_name|default:request.user.username|slice:":2"|upper }}
+                    <div class="hero-avatar avatar">
+                        {% if request.user.is_authenticated and request.user.profile.avatar %}
+                            <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.profile.display_name|default:request.user.username }}">
+                        {% elif request.user.is_authenticated %}
+                            {{ request.user.profile.display_name|default:request.user.username|slice:":2"|upper }}
+                        {% else %}
+                            --
+                        {% endif %}
                     </div>
                     <div class="hero-text">
                         <h1>Hello, {{ request.user.profile.display_name|default:request.user.username }} 👋</h1>
@@ -199,13 +201,34 @@
         --color-red: #ef4444;
     }
 
+    .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        background: radial-gradient(circle at 35% 30%, #ffbf8e, #8a112b 60%, #291228 100%);
+        overflow: hidden;
+    }
+
+    .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+    }
+
     .dashboard-page {
         min-height: 100vh;
         position: relative;
     }
 
     .dashboard-main {
-        padding: 100px 0 60px;
+        padding: 24px 0 60px;
     }
 
     /* Hero Card */
