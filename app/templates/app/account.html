@@ -97,32 +97,22 @@
 
                     <!-- Recent Achievements -->
                     <div class="glass-card achievements-card">
-                        <h2>Recent Achievements</h2>
+                        <h2>Recent Achievements{% if achievement_total %} <span class="achievement-counter">{{ achievement_count }}/{{ achievement_total }}</span>{% endif %}</h2>
                         <div class="achievements-list">
-                            <div class="achievement-item">
-                                <div class="achievement-icon">⚡</div>
-                                <div class="achievement-info">
-                                    <span class="achievement-name">Speed Demon</span>
-                                    <span class="achievement-desc">Completed 10 tasks in one day</span>
-                                    <span class="achievement-time">2 days ago</span>
+                            {% for earned in recent_achievements %}
+                                <div class="achievement-item">
+                                    <div class="achievement-icon">{{ earned.achievement.icon|default:"*" }}</div>
+                                    <div class="achievement-info">
+                                        <span class="achievement-name">{{ earned.achievement.name }}</span>
+                                        <span class="achievement-desc">{{ earned.achievement.description }}</span>
+                                        <span class="achievement-time">{{ earned.earned_at|timesince }} ago{% if earned.achievement.xp_reward %} · +{{ earned.achievement.xp_reward }} XP{% endif %}</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="achievement-item">
-                                <div class="achievement-icon">🤝</div>
-                                <div class="achievement-info">
-                                    <span class="achievement-name">Team Player</span>
-                                    <span class="achievement-desc">Collaborated on 5 team projects</span>
-                                    <span class="achievement-time">1 week ago</span>
+                            {% empty %}
+                                <div class="achievement-empty">
+                                    Achievements will appear here as you work through tasks and projects.
                                 </div>
-                            </div>
-                            <div class="achievement-item">
-                                <div class="achievement-icon">🔥</div>
-                                <div class="achievement-info">
-                                    <span class="achievement-name">Consistency King</span>
-                                    <span class="achievement-desc">30-day streak maintained</span>
-                                    <span class="achievement-time">3 weeks ago</span>
-                                </div>
-                            </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </aside>
@@ -426,6 +416,15 @@
         font-size: 16px;
         font-weight: 600;
         margin: 0 0 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .achievement-counter {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
     }
 
     .achievements-list {
@@ -474,6 +473,15 @@
     .achievement-time {
         font-size: 11px;
         color: var(--text-muted);
+    }
+
+    .achievement-empty {
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.5);
+        color: var(--text-secondary);
+        font-size: 13px;
+        line-height: 1.4;
     }
 
     /* Main Content */

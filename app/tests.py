@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Profile, Project, Task, Team, TeamMember
+from .models import Profile, Project, Task, Team, TeamMember, UserAchievement, UserStats
 
 User = get_user_model()
 
@@ -290,6 +290,38 @@ class TaskAssigneeFlowTests(TestCase):
         task.refresh_from_db()
         self.assertEqual(task.assignee, self.worker_member)
         self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))
+
+    def test_completing_task_awards_real_achievements(self):
+        task = Task.objects.create(
+            title="Handle incident",
+            description="Important work",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.worker_member,
+            priority=Task.Priority.HIGH,
+            status=Task.Status.IN_PROGRESS,
+            xp_reward=20,
+            coins_reward=2,
+        )
+        self.client.force_login(self.worker)
+
+        response = self.client.post(reverse("app:task-move", args=[task.pk]), {"status": Task.Status.DONE})
+
+        self.assertEqual(response.status_code, 200)
+        task.refresh_from_db()
+        self.assertEqual(task.status, Task.Status.DONE)
+        self.assertIsNotNone(task.completed_at)
+
+        stats = UserStats.objects.get(user=self.worker_member)
+        self.assertEqual(stats.completed_tasks, 1)
+        self.assertEqual(stats.current_streak, 1)
+
+        earned_codes = set(
+            UserAchievement.objects.filter(user=self.worker_member).values_list("achievement__code", flat=True)
+        )
+        self.assertIn("first_task", earned_codes)
+        self.assertIn("urgent_done", earned_codes)
 
 
 class ProjectEditFlowTests(TestCase):
