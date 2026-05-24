@@ -95,12 +95,18 @@ class TaskForm(forms.ModelForm):
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
 
+    def clean_xp_reward(self):
+        value = self.cleaned_data.get("xp_reward")
+        if value and value > 1000:
+            raise forms.ValidationError("XP награда не может превышать 1000.")
+        return value
+
     def get_assignee_label(self, obj):
         return f"{obj.user} ({obj.get_role_display()})"
 
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"]
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "Plan sprint demo"},
@@ -108,6 +114,7 @@ class TaskForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Task details"},
             ),
+            "xp_reward": forms.NumberInput(attrs={"max": 1000}),
             "assignee": forms.Select(),
         }
 
