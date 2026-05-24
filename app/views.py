@@ -420,7 +420,14 @@ def project_create(request):
     return render(
         request,
         "app/project_form.html",
-        {"form": form, "page_title": "Create project", "submit_label": "Create"},
+        {
+            "form": form,
+            "page_title": "Create project",
+            "submit_label": "Create",
+            "form_description": "Create a new workspace for your team to collaborate.",
+            "back_url": "app:project-list",
+            "back_label": "Back to projects",
+        },
     )
 
 
@@ -430,7 +437,8 @@ def project_detail(request, pk):
 
     try:
         project = get_object_or_404(Project.objects.select_related("team", "teamlead__user"), pk=pk)
-        if not request.user.team_memberships.filter(team=project.team).exists():
+        membership = request.user.team_memberships.filter(team=project.team).first()
+        if membership is None:
             messages.error(request, "You don't have access to this project.")
             return redirect("app:project-list")
 
@@ -450,8 +458,66 @@ def project_detail(request, pk):
         "project": project,
         "columns": columns,
         "task_count": len(all_tasks),
+        "can_edit_project": (
+            membership.role == TeamMember.Role.OWNER
+            or membership.pk == project.teamlead_id
+        ),
     }
     return render(request, "app/project_detail.html", context)
+
+
+@login_required
+def project_update(request, pk):
+    """Update an existing project."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before editing projects.")
+        return redirect("app:team_choice")
+
+    try:
+        project = get_object_or_404(Project.objects.select_related("team", "teamlead"), pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request, "app:project-list")
+
+    if membership.team_id != project.team_id:
+        messages.error(request, "You don't have access to this project.")
+        return redirect("app:project-list")
+
+    can_edit_project = (
+        membership.role == TeamMember.Role.OWNER
+        or membership.pk == project.teamlead_id
+    )
+    if not can_edit_project:
+        messages.error(request, "Only the team owner or project lead can edit this project.")
+        return redirect("app:project-detail", pk=project.pk)
+
+    if request.method == "POST":
+        try:
+            form = ProjectForm(request.POST, instance=project)
+            if form.is_valid():
+                form.save()
+                messages.success(request, f'Project "{project.name}" updated successfully.')
+                return redirect("app:project-detail", pk=project.pk)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request, "app:project-list")
+    else:
+        form = ProjectForm(instance=project)
+
+    return render(
+        request,
+        "app/project_form.html",
+        {
+            "form": form,
+            "project": project,
+            "page_title": "Edit project",
+            "submit_label": "Save",
+            "form_description": "Update this project's name and description.",
+            "back_url": "app:project-detail",
+            "back_url_kwargs": {"pk": project.pk},
+            "back_label": "Back to project",
+        },
+    )
 
 
 def leaders_page(request: WSGIRequest):

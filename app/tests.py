@@ -291,6 +291,79 @@ class TaskAssigneeFlowTests(TestCase):
         self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))
 
 
+class ProjectEditFlowTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="project_owner", password="OwnerPass123")
+        self.lead = User.objects.create_user(username="project_lead", password="LeadPass123")
+        self.member_user = User.objects.create_user(username="project_member", password="MemberPass123")
+        self.team = Team.objects.create(
+            name="Delivery",
+            description="Delivery team",
+            invite_code="DLVY1234",
+            owner=self.owner,
+        )
+        self.owner_member = TeamMember.objects.create(
+            user=self.owner,
+            team=self.team,
+            role=TeamMember.Role.OWNER,
+        )
+        self.lead_member = TeamMember.objects.create(
+            user=self.lead,
+            team=self.team,
+            role=TeamMember.Role.ADMIN,
+        )
+        self.member = TeamMember.objects.create(
+            user=self.member_user,
+            team=self.team,
+            role=TeamMember.Role.MEMBER,
+        )
+        self.project = Project.objects.create(
+            name="Website refresh",
+            description="Initial scope",
+            team=self.team,
+            teamlead=self.lead_member,
+        )
+
+    def test_project_detail_shows_edit_link_for_project_lead(self):
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, reverse("app:project-update", args=[self.project.pk]))
+        self.assertContains(response, "Edit project")
+
+    def test_project_lead_can_update_project(self):
+        self.client.force_login(self.lead)
+
+        response = self.client.post(
+            reverse("app:project-update", args=[self.project.pk]),
+            {
+                "name": "Website refresh v2",
+                "description": "Updated scope",
+            },
+        )
+
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.name, "Website refresh v2")
+        self.assertEqual(self.project.description, "Updated scope")
+        self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
+
+    def test_regular_member_cannot_update_project(self):
+        self.client.force_login(self.member_user)
+
+        response = self.client.post(
+            reverse("app:project-update", args=[self.project.pk]),
+            {
+                "name": "Unauthorized change",
+                "description": "Should not persist",
+            },
+        )
+
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.name, "Website refresh")
+        self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
+
+
 class AccountViewTests(TestCase):
     def test_account_page_loads_for_user_with_multiple_team_memberships(self):
         user = User.objects.create_user(username="account_user", password="StrongPass123")
