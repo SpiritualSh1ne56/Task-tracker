@@ -792,7 +792,7 @@ def account(request):
 
     # Compute chart data for Task Completion Patterns
     completed_times = list(
-        Task.objects.filter(completed_at__isnull=False, author__user=user)
+        Task.objects.filter(completed_at__isnull=False, assignee__user=user)
         .values_list("completed_at", flat=True)
     )
 
