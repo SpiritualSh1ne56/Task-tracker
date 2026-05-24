@@ -315,6 +315,7 @@ class Achievement(models.Model):
         TEAM = "team", "Команда"
         SPECIAL = "special", "Особое"
 
+    code = models.SlugField(max_length=50, unique=True, blank=True, null=True, verbose_name="Код")
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     category = models.CharField(

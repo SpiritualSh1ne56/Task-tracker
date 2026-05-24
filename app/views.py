@@ -23,7 +23,8 @@ from django.core.handlers.wsgi import WSGIRequest
 from .models import Team, TeamMember
 
 from .forms import RegisterForm, ProfileForm, TaskForm, ProjectForm
-from .models import Profile, Task, Team, TeamMember, UserStats, Project
+from .achievements import check_member_achievements, update_completion_streak
+from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievement, UserStats, Project
 from django.contrib.auth import logout as auth_logout
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
@@ -118,15 +119,17 @@ def _award_task_completion(task, user):
         return
 
     stats, _ = UserStats.objects.get_or_create(user=recipient)
+    update_completion_streak(stats, task.completed_at)
     stats.xp += task.xp_reward
     stats.level = stats.xp // 100 + 1
     stats.completed_tasks += 1
     stats.last_activity = timezone.now()
-    stats.save(update_fields=["xp", "level", "completed_tasks", "last_activity"])
+    stats.save(update_fields=["xp", "level", "completed_tasks", "current_streak", "longest_streak", "last_activity"])
 
     profile, _ = Profile.objects.get_or_create(user=recipient.user)
     profile.coins += task.coins_reward
     profile.save(update_fields=["coins"])
+    return check_member_achievements(recipient)
 
 def main(request):
     """Render the main dashboard page."""
@@ -222,11 +225,12 @@ def team_create(request):
                         invite_code=_generate_invite_code(),
                         owner=request.user,
                     )
-                    TeamMember.objects.create(
+                    membership = TeamMember.objects.create(
                         user=request.user,
                         team=team,
                         role=TeamMember.Role.OWNER,
                     )
+                    check_member_achievements(membership)
                 messages.success(request, f'Team "{team.name}" created successfully.')
                 return redirect("app:home")
             except DATABASE_ERRORS:
@@ -253,11 +257,12 @@ def team_join(request):
                 if TeamMember.objects.filter(user=request.user, team=team).exists():
                     messages.error(request, "You are already a member of this team.")
                 else:
-                    TeamMember.objects.create(
+                    membership = TeamMember.objects.create(
                         user=request.user,
                         team=team,
                         role=TeamMember.Role.MEMBER,
                     )
+                    check_member_achievements(membership)
                     messages.success(request, f'Successfully joined team "{team.name}".')
                     return redirect("app:home")
             except Team.DoesNotExist:
@@ -410,6 +415,7 @@ def project_create(request):
                 project.team = membership.team
                 project.teamlead = membership
                 project.save()
+                check_member_achievements(membership)
                 messages.success(request, f'Project "{project.name}" created successfully.')
                 return redirect("app:project-detail", pk=project.pk)
         except DATABASE_ERRORS:
@@ -556,6 +562,7 @@ def task_create(request):
                 task.assignee = form.cleaned_data["assignee"]
                 task.coins_reward = task.xp_reward // 10
                 task.save()
+                check_member_achievements(membership)
                 messages.success(request, f'Task "{task.title}" created successfully.')
                 if project:
                     return redirect("app:project-detail", pk=project.pk)
@@ -739,23 +746,39 @@ def account(request):
         "completed_tasks": 0,
         "in_progress_tasks": 0,
         "user_level": 1,
-        "user_xp": coins * 10,
+        "user_xp": 0,
         "current_streak": 0,
         "longest_streak": 0,
         "team_count": 0,
         "recent_tasks": [],
+        "recent_achievements": [],
+        "achievement_count": 0,
+        "achievement_total": 0,
     }
-
     TeamMember = _get_model("TeamMember")
     Task = _get_model("Task")
     UserStats = _get_model("UserStats")
+
+    try:
+        memberships = list(TeamMember.objects.filter(user=user).select_related("team"))
+        if not memberships:
+            return render(request, "app/account.html", context)
+        user_stats = UserStats.objects.filter(user__in=memberships).first()
+        if user_stats:
+            context["user_level"] = user_stats.level
+            context["user_xp"] = user_stats.xp
+            context["current_streak"] = user_stats.current_streak
+            context["longest_streak"] = user_stats.longest_streak
+    except DATABASE_ERRORS:
+        pass
 
     if TeamMember is None or Task is None:
         return render(request, "app/account.html", context)
 
     try:
-        memberships = TeamMember.objects.filter(user=user)
-        context["team_count"] = memberships.count()
+        context["team_count"] = len(memberships)
+        for membership in memberships:
+            check_member_achievements(membership)
 
         tasks = _user_tasks_queryset(user)
         total_tasks = tasks.filter(Q(assignee__user=user)).count()
@@ -768,25 +791,26 @@ def account(request):
         context["completed_tasks"] = completed_tasks
         context["in_progress_tasks"] = in_progress_tasks
         context["recent_tasks"] = tasks.order_by("-updated_at")[:5]
+        earned_achievements = UserAchievement.objects.filter(user__in=memberships).select_related(
+            "achievement", "user__team"
+        ).order_by("-earned_at")
+        context["recent_achievements"] = earned_achievements[:5]
+        context["achievement_count"] = earned_achievements.count()
+        context["achievement_total"] = Achievement.objects.filter(
+            Q(team__isnull=True) | Q(team__in=[membership.team for membership in memberships])
+        ).distinct().count()
 
         if total_tasks > 0:
             context["progress_percent"] = int((completed_tasks / total_tasks) * 100)
         else:
             context["progress_percent"] = 0
 
-        other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or 0
+        other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or (0 if context["user_xp"] != 0 else 1)
 
         if context["user_xp"] + other_xp > 0:
             context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
         else:
             context["productivity"] = 0
-
-        if UserStats is not None:
-            stats = UserStats.objects.filter(user__in=memberships).order_by("-xp").first()
-            if stats is not None:
-                context["user_level"] = stats.level
-                context["current_streak"] = stats.current_streak
-                context["longest_streak"] = stats.longest_streak
     except DATABASE_ERRORS:
         pass
 
