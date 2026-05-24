@@ -106,7 +106,7 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"]
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "Plan sprint demo"},
@@ -114,6 +114,7 @@ class TaskForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Task details"},
             ),
+            "xp_reward": forms.NumberInput(attrs={"max": 1000}),
             "assignee": forms.Select(),
         }
 
