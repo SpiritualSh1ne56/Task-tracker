@@ -1,4 +1,4 @@
-import os
+import os, math
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -7,6 +7,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 User = get_user_model()
+
+
+def calculate_level(xp, current_level=1):
+    return math.floor((-85 + math.sqrt(85**2 + 20*(90+xp)))/10)
 
 
 def avatar_upload_path(instance, filename):
@@ -391,7 +395,7 @@ class UserStats(models.Model):
 
     def add_xp(self, amount):
         self.xp += amount
-        self.level = self.xp // 100 + 1
+        self.level = calculate_level(self.xp, self.level)
         self.save()
 
 

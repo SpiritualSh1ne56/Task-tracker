@@ -4,7 +4,7 @@ from django.db import IntegrityError
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Achievement, Notification, Project, Task, TeamMember, UserAchievement, UserStats
+from .models import Achievement, Notification, Project, Task, TeamMember, UserAchievement, UserStats, calculate_level
 
 
 DEFAULT_ACHIEVEMENTS = (
@@ -201,7 +201,7 @@ def check_member_achievements(member):
         newly_earned.append(user_achievement)
         if achievement.xp_reward:
             stats.xp += achievement.xp_reward
-            stats.level = stats.xp // 100 + 1
+            stats.level = calculate_level(stats.xp, stats.level)
         Notification.objects.create(
             user=member.user,
             type=Notification.Type.ACHIEVEMENT,

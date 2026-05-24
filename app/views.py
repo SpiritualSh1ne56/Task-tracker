@@ -6,7 +6,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db import OperationalError, ProgrammingError
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -24,7 +24,7 @@ from .models import Team, TeamMember
 
 from .forms import RegisterForm, ProfileForm, TaskForm, ProjectForm
 from .achievements import check_member_achievements, update_completion_streak
-from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievement, UserStats, Project
+from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievement, UserStats, Project, calculate_level
 from django.contrib.auth import logout as auth_logout
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
@@ -121,7 +121,7 @@ def _award_task_completion(task, user):
     stats, _ = UserStats.objects.get_or_create(user=recipient)
     update_completion_streak(stats, task.completed_at)
     stats.xp += task.xp_reward
-    stats.level = stats.xp // 100 + 1
+    stats.level = calculate_level(stats.xp, stats.level)
     stats.completed_tasks += 1
     stats.last_activity = timezone.now()
     stats.save(update_fields=["xp", "level", "completed_tasks", "current_streak", "longest_streak", "last_activity"])
@@ -755,36 +755,35 @@ def account(request):
         "achievement_count": 0,
         "achievement_total": 0,
     }
-    TeamMember = _get_model("TeamMember")
-    Task = _get_model("Task")
-    UserStats = _get_model("UserStats")
+    TeamMemberModel = _get_model("TeamMember")
+    TaskModel = _get_model("Task")
+    UserStatsModel = _get_model("UserStats")
 
-    try:
-        memberships = list(TeamMember.objects.filter(user=user).select_related("team"))
-        if not memberships:
-            return render(request, "app/account.html", context)
-        user_stats = UserStats.objects.filter(user__in=memberships).first()
-        if user_stats:
-            context["user_level"] = user_stats.level
-            context["user_xp"] = user_stats.xp
-            context["current_streak"] = user_stats.current_streak
-            context["longest_streak"] = user_stats.longest_streak
-    except DATABASE_ERRORS:
-        pass
-
-    if TeamMember is None or Task is None:
+    if TeamMemberModel is None or TaskModel is None or UserStatsModel is None:
         return render(request, "app/account.html", context)
 
     try:
+        memberships = list(TeamMemberModel.objects.filter(user=user).select_related("team"))
+        if not memberships:
+            return render(request, "app/account.html", context)
+
         context["team_count"] = len(memberships)
         for membership in memberships:
             check_member_achievements(membership)
 
+        user_stats = list(UserStatsModel.objects.filter(user__in=memberships))
+        total_xp = sum(stats.xp for stats in user_stats)
+        best_level = max((stats.level for stats in user_stats), default=1)
+        context["user_xp"] = total_xp
+        context["user_level"] = calculate_level(total_xp, best_level) if total_xp else 1
+        context["current_streak"] = max((stats.current_streak for stats in user_stats), default=0)
+        context["longest_streak"] = max((stats.longest_streak for stats in user_stats), default=0)
+
         tasks = _user_tasks_queryset(user)
         total_tasks = tasks.filter(Q(assignee__user=user)).count()
-        completed_tasks = tasks.filter(Q(status=Task.Status.DONE) & Q(assignee__user=user)).count()
+        completed_tasks = tasks.filter(Q(status=TaskModel.Status.DONE) & Q(assignee__user=user)).count()
         in_progress_tasks = tasks.filter(
-            Q(Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)) & Q(assignee__user=user)
+            Q(Q(status=TaskModel.Status.IN_PROGRESS) | Q(status=TaskModel.Status.REVIEW)) & Q(assignee__user=user)
         ).count()
 
         context["total_tasks"] = total_tasks
@@ -805,7 +804,8 @@ def account(request):
         else:
             context["progress_percent"] = 0
 
-        other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or (0 if context["user_xp"] != 0 else 1)
+        possible_xp = TaskModel.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Sum("xp_reward"))["total_xp"] or 0
+        other_xp = max(possible_xp - context["user_xp"], 0)
 
         if context["user_xp"] + other_xp > 0:
             context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
@@ -816,7 +816,7 @@ def account(request):
 
     # Compute chart data for Task Completion Patterns
     completed_times = list(
-        Task.objects.filter(completed_at__isnull=False, assignee__user=user)
+        TaskModel.objects.filter(completed_at__isnull=False, assignee__user=user)
         .values_list("completed_at", flat=True)
     )
 
