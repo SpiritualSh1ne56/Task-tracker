@@ -131,6 +131,10 @@ class Tag(models.Model):
 class Project(models.Model):
     name = models.CharField(max_length=150, verbose_name="Название")
     description = models.TextField(blank=True, verbose_name="Описание")
+    visible_tasks_per_column = models.PositiveSmallIntegerField(
+        default=4,
+        verbose_name="Видимых задач в колонке",
+    )
     team = models.ForeignKey(
         Team,
         on_delete=models.CASCADE,

@@ -153,6 +153,7 @@ class ProjectModelTests(TestCase):
 
         self.assertEqual(project.team, team)
         self.assertEqual(project.teamlead, member)
+        self.assertEqual(project.visible_tasks_per_column, 4)
 
     def test_project_teamlead_must_belong_to_same_team(self):
         first_user = User.objects.create_user(username="alpha", password="AlphaPass123")
@@ -332,6 +333,22 @@ class ProjectEditFlowTests(TestCase):
         self.assertContains(response, reverse("app:project-update", args=[self.project.pk]))
         self.assertContains(response, "Edit project")
 
+    def test_project_create_uses_default_visible_task_limit(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("app:project-create"),
+            {
+                "name": "Operations",
+                "description": "Ops board",
+                "visible_tasks_per_column": "",
+            },
+        )
+
+        project = Project.objects.get(name="Operations")
+        self.assertEqual(project.visible_tasks_per_column, 4)
+        self.assertRedirects(response, reverse("app:project-detail", args=[project.pk]))
+
     def test_project_lead_can_update_project(self):
         self.client.force_login(self.lead)
 
@@ -340,12 +357,14 @@ class ProjectEditFlowTests(TestCase):
             {
                 "name": "Website refresh v2",
                 "description": "Updated scope",
+                "visible_tasks_per_column": 6,
             },
         )
 
         self.project.refresh_from_db()
         self.assertEqual(self.project.name, "Website refresh v2")
         self.assertEqual(self.project.description, "Updated scope")
+        self.assertEqual(self.project.visible_tasks_per_column, 6)
         self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
 
     def test_regular_member_cannot_update_project(self):
@@ -356,11 +375,13 @@ class ProjectEditFlowTests(TestCase):
             {
                 "name": "Unauthorized change",
                 "description": "Should not persist",
+                "visible_tasks_per_column": 8,
             },
         )
 
         self.project.refresh_from_db()
         self.assertEqual(self.project.name, "Website refresh")
+        self.assertEqual(self.project.visible_tasks_per_column, 4)
         self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
 
 

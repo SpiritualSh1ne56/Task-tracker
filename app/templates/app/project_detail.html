@@ -13,6 +13,7 @@
 
         .kanban-column {
             display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
             gap: 0.9rem;
             padding: 1rem;
             border-radius: 1.4rem;
@@ -45,6 +46,35 @@
             gap: 0.9rem;
             align-content: start;
             min-height: auto;
+            background: #ffffff;
+            max-height: none;
+            overflow-y: auto;
+            padding: 0.35rem 0.35rem 0 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(139, 92, 246, 0.55) rgba(255, 255, 255, 0.22);
+        }
+
+        .column-stack::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .column-stack::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.24);
+            border-radius: 999px;
+        }
+
+        .column-stack::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.78), rgba(99, 102, 241, 0.7));
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .column-stack::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.88), rgba(79, 70, 229, 0.8));
+        }
+
+        .column-stack.has-scroll {
+            padding-right: 0.5rem;
         }
 
         .task-card[draggable="true"] {
@@ -52,8 +82,9 @@
         }
 
         .task-card.dragging {
-            opacity: 0.45;
-            transform: scale(0.98);
+            opacity: 0.7;
+            transform: scale(0.985);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
         .task-card {
@@ -61,14 +92,22 @@
             transition: all 0.3s ease;
             cursor: grab;
             background: white;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(91, 79, 135, 0.04);
         }
 
         .task-card.members {
             background: #e9e8e8;
+            border-color: #c7c7cc;
         }
 
         .task-card:hover {
             transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-card:focus,
+        .task-card:focus-within {
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
@@ -198,6 +237,10 @@
                 <span>Created</span>
                 <strong>{{ project.created_at|date:"M j, Y" }}</strong>
             </div>
+            <div class="meta-item">
+                <span>Visible per column</span>
+                <strong>{{ project.visible_tasks_per_column }} task{{ project.visible_tasks_per_column|pluralize }}</strong>
+            </div>
         </div>
     </section>
 
@@ -232,7 +275,7 @@
                         <span class="helper">{{ column.hint }}</span>
                     </div>
 
-                    <div class="column-stack">
+                    <div class="column-stack" data-column-stack data-visible-limit="{{ project.visible_tasks_per_column }}">
                         {% for task in column.tasks %}
                             <article
                                 class="task-card{% if task.assignee and request.user != task.assignee.user %} members{% endif %}"
@@ -284,6 +327,7 @@
         (() => {
             const columns = [...document.querySelectorAll("[data-column]")];
             const cards = [...document.querySelectorAll("[data-task-card]")];
+            const stacks = [...document.querySelectorAll("[data-column-stack]")];
             let draggedCard = null;
 
             const allowedMoves = {
@@ -303,6 +347,30 @@
             function clearColumnHighlights() {
                 columns.forEach((column) => column.classList.remove("is-active"));
             }
+
+            function applyColumnScrollLimits() {
+                stacks.forEach((stack) => {
+                    stack.style.maxHeight = "none";
+                    stack.classList.remove("has-scroll");
+
+                    const limit = Number.parseInt(stack.dataset.visibleLimit || "0", 10);
+                    const stackCards = [...stack.querySelectorAll(".task-card, .empty-column")];
+                    if (!limit || stackCards.length <= limit) {
+                        return;
+                    }
+
+                    const gap = Number.parseFloat(window.getComputedStyle(stack).rowGap || window.getComputedStyle(stack).gap || "0");
+                    const visibleCards = stackCards.slice(0, limit);
+                    const visibleHeight = visibleCards.reduce((total, card) => total + card.getBoundingClientRect().height, 0);
+                    const maxHeight = visibleHeight + gap * Math.max(limit - 1, 0);
+
+                    stack.style.maxHeight = `${Math.ceil(maxHeight)}px`;
+                    stack.classList.add("has-scroll");
+                });
+            }
+
+            applyColumnScrollLimits();
+            window.addEventListener("resize", applyColumnScrollLimits);
 
             cards.forEach((card) => {
                 if (!card.draggable) {
