@@ -829,5 +829,78 @@ def settings_page(request: WSGIRequest):
 
 
 def shop_page(request: WSGIRequest):
-    context = {}
+    from .models import Style, Profile
+    styles = list(Style.objects.all())
+    user_profile = None
+    owned_style_ids = []
+    if request.user.is_authenticated:
+        user_profile = getattr(request.user, 'profile', None)
+        if user_profile and user_profile.available_styles:
+            owned_style_ids = [int(sid) for sid in user_profile.available_styles.split(",") if sid.strip()]
+    
+    context = {
+        "styles": styles,
+        "user_profile": user_profile,
+        "owned_style_ids": owned_style_ids,
+    }
     return render(request, "pages/shop_page.html", context)
+
+
+@require_POST
+def buy_style(request: WSGIRequest):
+    from django.http import JsonResponse
+    from .models import Style, Profile
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Войдите в аккаунт"}, status=403)
+    
+    style_id = request.POST.get("style_id")
+    try:
+        style = Style.objects.get(pk=style_id)
+    except Style.DoesNotExist:
+        return JsonResponse({"error": "Стиль не найден"}, status=404)
+    
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    
+    if style.price == 0 or str(style_id) in (profile.available_styles or "").split(","):
+        profile.current_style = style
+        profile.save()
+        return JsonResponse({"success": True, "message": f"Стиль '{style.name}' активирован"})
+    
+    if profile.coins < style.price:
+        return JsonResponse({"error": "Недостаточно монет"}, status=400)
+    
+    profile.coins -= style.price
+    available = profile.available_styles or ""
+    if str(style_id) not in available.split(","):
+        available = f"{available},{style_id}" if available else str(style_id)
+    profile.available_styles = available
+    profile.current_style = style
+    profile.save()
+    
+    return JsonResponse({"success": True, "message": f"Стиль '{style.name}' куплен и активирован"})
+
+
+@require_POST
+def switch_style(request: WSGIRequest):
+    from django.http import JsonResponse
+    from .models import Style, Profile
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Войдите в аккаунт"}, status=403)
+    
+    style_id = request.POST.get("style_id")
+    try:
+        style = Style.objects.get(pk=style_id)
+    except Style.DoesNotExist:
+        return JsonResponse({"error": "Стиль не найден"}, status=404)
+    
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    
+    if str(style_id) not in (profile.available_styles or "").split(",") and style.price > 0:
+        return JsonResponse({"error": "Стиль не куплен"}, status=403)
+    
+    profile.current_style = style
+    profile.save()
+    
+    return JsonResponse({"success": True, "message": f"Стиль '{style.name}' активирован"})

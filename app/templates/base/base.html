@@ -14,6 +14,9 @@
           crossorigin="anonymous"></script>
 
   <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  {% if request.user.is_authenticated and request.user.profile.current_style %}
+  <link href="{% static request.user.profile.current_style.path_to_css %}" rel="stylesheet">
+  {% endif %}
   {% block extra_css %}{% endblock %}
 </head>
 

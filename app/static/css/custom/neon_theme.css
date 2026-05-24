@@ -1,0 +1,76 @@
+/* Неоновая тема */
+:root {
+    --primary: #00ff88;
+    --primary-light: #34d399;
+    --primary-dark: #059669;
+    --accent: #00d4ff;
+    --accent-pink: #ff00ff;
+    --success: #00ff88;
+    --error: #ff0055;
+    --warning: #ffff00;
+    --text-primary: #000000;
+    --text-secondary: #333333;
+    --text-muted: #666666;
+    --bg-main: #000000;
+    --bg-card: #111111;
+}
+
+body {
+    background: linear-gradient(135deg, #000000 0%, #001a00 50%, #000000 100%);
+    color: var(--text-primary);
+}
+
+.task-tracker-header {
+    background: linear-gradient(135deg, #003300 0%, #00ff88 50%, #003300 100%);
+    text-shadow: 0 0 10px var(--primary);
+}
+
+.task-tracker-header .logo {
+    text-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+}
+
+.task-window {
+    background: rgba(0, 255, 136, 0.05);
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.3), inset 0 0 20px rgba(0, 255, 136, 0.1);
+}
+
+.nav-link-btn {
+    background: rgba(0, 255, 136, 0.1);
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    text-shadow: 0 0 5px var(--primary);
+}
+
+.nav-link-btn:hover {
+    background: var(--primary);
+    color: black;
+    box-shadow: 0 0 30px var(--primary);
+}
+
+.main-content {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.greeting-title {
+    background: linear-gradient(135deg, #00ff88 0%, #00d4ff 50%, #ff00ff 100%);
+    -webkit-background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 10px var(--primary));
+}
+
+.feedback-area {
+    background: rgba(0, 0, 0, 0.5);
+    border-top: 1px solid var(--primary);
+}
+
+.navbar {
+    background: rgba(0, 0, 0, 0.9) !important;
+    border-bottom: 1px solid var(--primary) !important;
+}
+
+footer {
+    background: rgba(0, 0, 0, 0.9);
+    border-top: 1px solid var(--primary);
+    color: var(--primary);
+}

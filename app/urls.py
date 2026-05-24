@@ -24,4 +24,6 @@ urlpatterns = [
     path("profile/", views.profile, name="profile-page"),
     path('rating_page/', views.rating_page, name='rating'),
     path('shop_page/', views.shop_page, name='shop'),
+    path('buy_style/', views.buy_style, name='buy_style'),
+    path('switch_style/', views.switch_style, name='switch_style'),
 ]

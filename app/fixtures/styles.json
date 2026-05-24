@@ -1,0 +1,32 @@
+[
+  {
+    "model": "app.style",
+    "pk": 1,
+    "fields": {
+      "name": "Тёмная тема",
+      "description": "Элегантная тёмная тема для глаз. Снижает нагрузку на глаза при работе в ночное время.",
+      "price": 0,
+      "path_to_css": "css/custom/dark_theme.css"
+    }
+  },
+  {
+    "model": "app.style",
+    "pk": 2,
+    "fields": {
+      "name": "Неоновая тема",
+      "description": "Яркая неоновая тема с эффектом свечения. Для тех, кто любит выделяться!",
+      "price": 100,
+      "path_to_css": "css/custom/neon_theme.css"
+    }
+  },
+  {
+    "model": "app.style",
+    "pk": 3,
+    "fields": {
+      "name": "Лесная тема",
+      "description": "Спокойная лесная тема с зелёными оттенками. Идеально для расслабления.",
+      "price": 150,
+      "path_to_css": "css/custom/forest_theme.css"
+    }
+  }
+]

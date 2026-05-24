@@ -7,6 +7,20 @@ from django.utils import timezone
 User = get_user_model()
 
 
+class Style(models.Model):
+    name = models.CharField(max_length=100, verbose_name="Название")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    price = models.IntegerField(default=0, verbose_name="Цена")
+    path_to_css = models.CharField(max_length=2000, blank=True, verbose_name="Путь к CSS")
+
+    class Meta:
+        verbose_name = "Стиль"
+        verbose_name_plural = "Стили"
+
+    def __str__(self):
+        return self.name
+
+
 class Profile(models.Model):
     user = models.OneToOneField(
         User,
@@ -24,6 +38,15 @@ class Profile(models.Model):
     github = models.CharField(max_length=100, blank=True, verbose_name="GitHub")
     display_name = models.CharField(max_length=100, blank=True, verbose_name="Отображаемое имя")
     coins = models.PositiveIntegerField(default=0, verbose_name="Монеты")
+    current_style = models.ForeignKey(
+        Style,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        default=1,
+        verbose_name="Текущий стиль"
+    )
+    available_styles = models.TextField(default="", verbose_name="Доступные стили")
 
     class Meta:
         verbose_name = "Профиль"
