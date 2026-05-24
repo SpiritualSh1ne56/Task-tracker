@@ -775,7 +775,11 @@ def account(request):
             context["progress_percent"] = 0
 
         other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or 0
-        context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
+
+        if context["user_xp"] + other_xp > 0:
+            context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
+        else:
+            context["productivity"] = 0
 
         if UserStats is not None:
             stats = UserStats.objects.filter(user__in=memberships).order_by("-xp").first()
