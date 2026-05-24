@@ -3,16 +3,20 @@
 {% block title %}{{ task.title }} | TaskTracker{% endblock %}
 
 {% block content %}
-    
-
     <article class="window">
         <div class="task-actions" style="display: flex; justify-content: space-between; gap: 1rem;">
             <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">Back to project</a>
             <div style="display: flex; gap: 1rem;">
-                {% if task.status != 'done' %}
-                    <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
-                {% endif %}
-                <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
+                {% for m in request.user.team_memberships.all %}
+                    {% if m.team == project.team %}
+                        {% if m.role == "owner" %}
+                            {% if task.status != 'done' %}
+                                <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                            {% endif %}
+                            <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
             </div>
         </div>
         <br>
@@ -72,16 +76,15 @@
             <section class="detail-block">
                 <div class="eyebrow">Description <button id="askAiBtn" style="margin-left: 0.5rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; cursor: pointer;">Ask AI</button></div>
                 {% if task.description %}
-                    <p class="detail-copy">{{ task.description }}</p>
+                    <p class="detail-copy" id="description">{{ task.description }}</p>
                 {% else %}
                     <p class="detail-copy">This task does not have a description yet.</p>
                 {% endif %}
             </section>
         </section>
-        </section>
         <section id="aiResponse" class="detail-block" style="margin-top:1rem; display: none;">
             <div class="eyebrow">AI Response</div>
-            <p class="detail-copy">hello world</p>
+            <p class="detail-copy" id="response">hello world</p>
         </section>
         <section id="aiLoading" class="detail-block" style="margin-top:1rem; display: none;">
             <div class="eyebrow">AI is thinking</div>
@@ -115,7 +118,11 @@
         40% { transform: scale(1); opacity: 1; }
     }
     </style>
+{% endblock %}
+
+{% block extra_js %}
     <script>
+const API_BASE = window.location.origin + '/api';
 document.getElementById('askAiBtn').addEventListener('click', function() {
     var loading = document.getElementById('aiLoading');
     var response = document.getElementById('aiResponse');
@@ -124,7 +131,55 @@ document.getElementById('askAiBtn').addEventListener('click', function() {
     setTimeout(() => {
         loading.style.display = 'none';
         response.style.display = 'block';
-    }, 3000);
-});
+    }, 5000);
+})
+askAiBtn.addEventListener(
+    "click",
+    processLoadLLM(),
+);
+
+async function processLoadLLM() {
+
+    await sendRequest();
+
+}
+
+async function sendRequest() {
+    const description = document.getElementById('description').innerHTML;
+    const systemPrompt = `You are a helpful assistant. Be concise and informative. You have to suggest user a way to solve a problem. Here's the problem: ` + description;
+    const responseDiv = document.getElementById('response');
+
+    if (!description) {
+        showResponse('Ошибка: Поле description пустое', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/llm/invoke/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: description
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showResponse(data.answer);
+        } else {
+            showResponse('Ошибка:\n' + JSON.stringify(data, null, 2));
+        }
+    } catch (error) {
+        showResponse('Ошибка сети:\n' + error.message);
+    }
+}
+
+function showResponse(message) {
+    const responseDiv = document.getElementById('response');
+    responseDiv.textContent = message;
+}
 </script>
 {% endblock %}

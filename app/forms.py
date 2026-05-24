@@ -1,8 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+from django.forms.widgets import ClearableFileInput
 
-from .models import Task, Project, TeamMember
+from .models import Profile, Task, Project, TeamMember
 
 User = get_user_model()
 
@@ -17,7 +18,7 @@ class RegisterForm(UserCreationForm):
         fields = ("username", "email", "password1", "password2")
         widgets = {
             "username": forms.TextInput(attrs={"placeholder": "alex"}),
-            "email": forms.EmailInput(attrs={"placeholder": "alex@example.com"}),
+            "email": forms.EmailInput(attrs={"placeholder": "alex@http_client.com"}),
         }
 
     def clean_email(self):
@@ -25,6 +26,47 @@ class RegisterForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("A user with this email already exists.")
         return email
+
+
+class AvatarClearableFileInput(ClearableFileInput):
+    template_name = "app/widgets/avatar_clearable_file_input.html"
+
+
+class ProfileForm(forms.ModelForm):
+    """Form for editing user profile details."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and not self.initial.get("display_name"):
+            self.initial["display_name"] = self.instance.display_name or self.instance.user.username
+
+    def clean_display_name(self):
+        display_name = (self.cleaned_data.get("display_name") or "").strip()
+        current_user = self.instance.user
+
+        if not display_name:
+            return current_user.username
+
+        username_taken = (
+            User.objects.filter(username__iexact=display_name)
+            .exclude(pk=current_user.pk)
+            .exists()
+        )
+        if username_taken:
+            raise forms.ValidationError("This display name is already taken.")
+
+        return display_name
+
+    class Meta:
+        model = Profile
+        fields = ["display_name", "bio", "github", "timezone", "avatar"]
+        widgets = {
+            "display_name": forms.TextInput(attrs={"placeholder": "Display name"}),
+            "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself"}),
+            "github": forms.TextInput(attrs={"placeholder": "GitHub username"}),
+            "timezone": forms.TextInput(attrs={"placeholder": "Europe/Moscow"}),
+            "avatar": AvatarClearableFileInput(attrs={"class": "avatar-input", "accept": "image/*"}),
+        }
 
 
 class TaskForm(forms.ModelForm):
@@ -49,8 +91,12 @@ class TaskForm(forms.ModelForm):
 
     def __init__(self, *args, team=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["assignee"].label_from_instance = self.get_assignee_label
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
+
+    def get_assignee_label(self, obj):
+        return f"{obj.user} ({obj.get_role_display()})"
 
     class Meta:
         model = Task

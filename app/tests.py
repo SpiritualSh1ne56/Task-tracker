@@ -14,7 +14,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "alice",
-                "email": "alice@example.com",
+                "email": "alice@http_client.com",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
             },
@@ -22,7 +22,7 @@ class RegistrationFlowTests(TestCase):
 
         self.assertRedirects(response, reverse("login"))
         user = User.objects.get(username="alice")
-        self.assertEqual(user.email, "alice@example.com")
+        self.assertEqual(user.email, "alice@http_client.com")
         self.assertTrue(Profile.objects.filter(user=user).exists())
 
         membership = TeamMember.objects.select_related("team").get(user=user)
@@ -35,7 +35,7 @@ class RegistrationFlowTests(TestCase):
             reverse("register"),
             {
                 "username": "bob",
-                "email": "bob@example.com",
+                "email": "bob@http_client.com",
                 "password1": "AnotherPass123",
                 "password2": "AnotherPass123",
             },
@@ -289,3 +289,183 @@ class TaskAssigneeFlowTests(TestCase):
         task.refresh_from_db()
         self.assertEqual(task.assignee, self.worker_member)
         self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))
+
+
+class ProjectEditFlowTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="project_owner", password="OwnerPass123")
+        self.lead = User.objects.create_user(username="project_lead", password="LeadPass123")
+        self.member_user = User.objects.create_user(username="project_member", password="MemberPass123")
+        self.team = Team.objects.create(
+            name="Delivery",
+            description="Delivery team",
+            invite_code="DLVY1234",
+            owner=self.owner,
+        )
+        self.owner_member = TeamMember.objects.create(
+            user=self.owner,
+            team=self.team,
+            role=TeamMember.Role.OWNER,
+        )
+        self.lead_member = TeamMember.objects.create(
+            user=self.lead,
+            team=self.team,
+            role=TeamMember.Role.ADMIN,
+        )
+        self.member = TeamMember.objects.create(
+            user=self.member_user,
+            team=self.team,
+            role=TeamMember.Role.MEMBER,
+        )
+        self.project = Project.objects.create(
+            name="Website refresh",
+            description="Initial scope",
+            team=self.team,
+            teamlead=self.lead_member,
+        )
+
+    def test_project_detail_shows_edit_link_for_project_lead(self):
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, reverse("app:project-update", args=[self.project.pk]))
+        self.assertContains(response, "Edit project")
+
+    def test_project_lead_can_update_project(self):
+        self.client.force_login(self.lead)
+
+        response = self.client.post(
+            reverse("app:project-update", args=[self.project.pk]),
+            {
+                "name": "Website refresh v2",
+                "description": "Updated scope",
+            },
+        )
+
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.name, "Website refresh v2")
+        self.assertEqual(self.project.description, "Updated scope")
+        self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
+
+    def test_regular_member_cannot_update_project(self):
+        self.client.force_login(self.member_user)
+
+        response = self.client.post(
+            reverse("app:project-update", args=[self.project.pk]),
+            {
+                "name": "Unauthorized change",
+                "description": "Should not persist",
+            },
+        )
+
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.name, "Website refresh")
+        self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
+
+
+class AccountViewTests(TestCase):
+    def test_account_page_loads_for_user_with_multiple_team_memberships(self):
+        user = User.objects.create_user(username="account_user", password="StrongPass123")
+        teammate = User.objects.create_user(username="teammate", password="StrongPass123")
+
+        first_team = Team.objects.create(
+            name="First team",
+            description="Primary",
+            invite_code="ACCT1234",
+            owner=user,
+        )
+        second_team = Team.objects.create(
+            name="Second team",
+            description="Secondary",
+            invite_code="ACCT5678",
+            owner=teammate,
+        )
+
+        first_member = TeamMember.objects.create(
+            user=user,
+            team=first_team,
+            role=TeamMember.Role.OWNER,
+        )
+        second_member = TeamMember.objects.create(
+            user=user,
+            team=second_team,
+            role=TeamMember.Role.MEMBER,
+        )
+        team_owner_member = TeamMember.objects.create(
+            user=teammate,
+            team=second_team,
+            role=TeamMember.Role.OWNER,
+        )
+
+        Task.objects.create(
+            title="Owned task",
+            team=first_team,
+            author=first_member,
+            assignee=first_member,
+            status=Task.Status.DONE,
+        )
+        Task.objects.create(
+            title="Assigned task",
+            team=second_team,
+            author=team_owner_member,
+            assignee=second_member,
+            status=Task.Status.IN_PROGRESS,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse("app:account"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["team_count"], 2)
+        self.assertEqual(response.context["total_tasks"], 2)
+        self.assertEqual(response.context["completed_tasks"], 1)
+        self.assertEqual(response.context["in_progress_tasks"], 1)
+
+
+class TeamDeleteFlowTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="team_owner", password="OwnerPass123")
+        self.member_user = User.objects.create_user(username="team_member", password="MemberPass123")
+        self.team = Team.objects.create(
+            name="Delete me",
+            description="Temporary team",
+            invite_code="DLTM1234",
+            owner=self.owner,
+        )
+        self.owner_member = TeamMember.objects.create(
+            user=self.owner,
+            team=self.team,
+            role=TeamMember.Role.OWNER,
+        )
+        self.member = TeamMember.objects.create(
+            user=self.member_user,
+            team=self.team,
+            role=TeamMember.Role.MEMBER,
+        )
+
+    def test_team_page_disables_delete_while_other_members_exist(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-page"))
+
+        self.assertContains(response, "Delete Team")
+        self.assertContains(response, "disabled")
+        self.assertNotContains(response, f'href="{reverse("app:team-delete")}"')
+
+    def test_team_delete_redirects_when_other_members_exist(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-delete"))
+
+        self.assertRedirects(response, reverse("app:team-page"))
+
+    def test_team_delete_confirmation_allows_owner_only_team(self):
+        self.member.delete()
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:team-delete"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Delete team")
+        self.assertNotContains(response, "disabled")

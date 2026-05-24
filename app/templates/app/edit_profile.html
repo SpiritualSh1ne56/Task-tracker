@@ -1,0 +1,181 @@
+{% extends "app/base.html" %}
+
+{% block title %}Edit Profile | TaskTracker{% endblock %}
+
+{% load static %}
+{% block extra_css %}
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="edit-profile-page">
+    <main class="edit-profile-main">
+        <div class="container">
+            <div class="edit-profile-card glass-card">
+                <h1>Edit your profile</h1>
+                <p>Update your display name, bio, and GitHub link.</p>
+
+                <form method="post" enctype="multipart/form-data" class="profile-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <div class="form-group">
+                        {{ form.display_name.label_tag }}
+                        {{ form.display_name }}
+                        {{ form.display_name.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.bio.label_tag }}
+                        {{ form.bio }}
+                        {{ form.bio.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.github.label_tag }}
+                        {{ form.github }}
+                        {{ form.github.errors }}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.timezone.label_tag }}
+                        {{ form.timezone }}
+                        {{ form.timezone.errors }}
+                    </div>
+
+                    <div class="avatar-preview">
+                        <div class="preview-label">Current avatar</div>
+                        <img id="avatar-preview-img" src="{% if profile.avatar %}{{ profile.avatar.url }}{% endif %}" alt="{{ profile.display_name|default:request.user.username }}" style="{% if not profile.avatar %}display:none;{% endif %}">
+                        <div id="avatar-preview-fallback" class="avatar-fallback" style="{% if profile.avatar %}display:none;{% endif %}">
+                            {{ profile.display_name|default:request.user.username|slice:":2"|upper }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.avatar.label_tag }}
+                        {{ form.avatar }}
+                        {% if profile.avatar %}
+                            <div class="avatar-clear-controls">
+                                <button type="button" class="btn btn-secondary avatar-clear-toggle" id="avatar-clear-toggle">
+                                    Clear avatar
+                                </button>
+                                <div class="avatar-clear-note" id="avatar-clear-note" hidden>
+                                    Avatar will be removed after you click Save changes.
+                                </div>
+                            </div>
+                        {% endif %}
+                        {{ form.avatar.errors }}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a href="{% url 'account' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .edit-profile-page { min-height: 100vh; padding: 100px 0 60px; }
+    .edit-profile-card { max-width: 700px; margin: 0 auto; padding: 32px; }
+    .edit-profile-card h1 { margin-bottom: 16px; }
+    .edit-profile-card p { color: #6b7280; margin-bottom: 24px; }
+    .profile-form { display: grid; gap: 18px; }
+    .form-group { display: grid; gap: 8px; }
+    .form-group label { font-weight: 600; }
+    .form-group input:not([type="checkbox"]):not([type="radio"]),
+    .form-group textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(255,255,255,0.92); }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 9999px; text-decoration: none; font-weight: 600; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; }
+    .btn-secondary { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
+    .btn-danger-soft { background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+    .avatar-preview { display: grid; gap: 10px; justify-items: center; margin-bottom: 16px; }
+    .preview-label { font-weight: 700; color: #334155; }
+    .avatar-preview img,
+    .avatar-fallback { width: 120px; height: 120px; border-radius: 24px; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-size: 2rem; font-weight: 700; }
+    .avatar-fallback { text-transform: uppercase; }
+    .avatar-clear-controls { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
+    .avatar-clear-note { color: #b91c1c; font-size: 0.92rem; font-weight: 600; }
+
+    .avatar-input { border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,0.92); border: 1px solid rgba(148, 163, 184, 0.35); }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.querySelector('.avatar-input');
+        const previewImg = document.getElementById('avatar-preview-img');
+        const fallback = document.getElementById('avatar-preview-fallback');
+        const clearCheckbox = document.querySelector('.avatar-clear-checkbox');
+        const clearButton = document.getElementById('avatar-clear-toggle');
+        const clearNote = document.getElementById('avatar-clear-note');
+
+        function showFallback() {
+            previewImg.style.display = 'none';
+            fallback.style.display = 'inline-flex';
+        }
+
+        function showImage(url) {
+            previewImg.src = url;
+            previewImg.style.display = 'inline-flex';
+            fallback.style.display = 'none';
+        }
+
+        function syncClearButton() {
+            if (!clearCheckbox || !clearButton) return;
+
+            if (clearCheckbox.checked) {
+                clearButton.textContent = 'Avatar will be cleared';
+                clearButton.classList.add('btn-danger-soft');
+                if (clearNote) clearNote.hidden = false;
+                showFallback();
+            } else {
+                clearButton.textContent = 'Clear avatar';
+                clearButton.classList.remove('btn-danger-soft');
+                if (clearNote) clearNote.hidden = true;
+            }
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const objectUrl = URL.createObjectURL(file);
+                    showImage(objectUrl);
+                    if (clearCheckbox) clearCheckbox.checked = false;
+                } else {
+                    showFallback();
+                }
+            });
+        }
+
+        if (clearCheckbox) {
+            clearCheckbox.addEventListener('change', function () {
+                if (this.checked) {
+                    showFallback();
+                }
+                syncClearButton();
+            });
+        }
+
+        if (clearButton && clearCheckbox) {
+            clearButton.addEventListener('click', function () {
+                clearCheckbox.checked = !clearCheckbox.checked;
+
+                if (!clearCheckbox.checked && !fileInput.files.length && previewImg.getAttribute('src')) {
+                    previewImg.style.display = 'inline-flex';
+                    fallback.style.display = 'none';
+                }
+
+                syncClearButton();
+            });
+        }
+
+        syncClearButton();
+    });
+</script>
+{% endblock %}

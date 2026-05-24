@@ -1,3 +1,6 @@
+import math
+from collections import defaultdict
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -19,7 +22,7 @@ from django.shortcuts import render, get_object_or_404
 from django.core.handlers.wsgi import WSGIRequest
 from .models import Team, TeamMember
 
-from .forms import RegisterForm, TaskForm, ProjectForm
+from .forms import RegisterForm, ProfileForm, TaskForm, ProjectForm
 from .models import Profile, Task, Team, TeamMember, UserStats, Project
 from django.contrib.auth import logout as auth_logout
 
@@ -134,12 +137,14 @@ def main(request):
     if not request.user.team_memberships.exists():
         return redirect("app:team_choice")
 
-    user_tasks = _user_tasks_queryset(request.user)
+    all_tasks = Task.objects.filter(
+        assignee__user=request.user
+    )
+
     status_counts = {
         item["status"]: item["total"]
-        for item in user_tasks.values("status").annotate(total=Count("id"))
+        for item in all_tasks.values("status").annotate(total=Count("id"))
     }
-    all_tasks = user_tasks
     recent_tasks = all_tasks.order_by("-updated_at")[:5]
     urgent_tasks = all_tasks.exclude(status=Task.Status.DONE).filter(
         Q(due_date__isnull=False)
@@ -303,9 +308,8 @@ def team_edit(request):
                     elif member.role == TeamMember.Role.OWNER:
                         messages.error(request, "Cannot remove the team owner.")
                     else:
-                        member.delete()
-                        messages.success(request, f'Member "{member.user.username}" removed from the team.')
-                        return redirect("app:team-edit")
+                        # Redirect to confirmation page
+                        return redirect("app:team-member-remove-confirm", member_id=member_id)
 
             elif action == "make_teamlead":
                 member_id = request.POST.get("member_id")
@@ -358,10 +362,14 @@ def task_detail(request, pk):
     """Render a single task page."""
 
     try:
-        task = get_object_or_404(_user_tasks_queryset(request.user), pk=pk)
+        task_qs = _user_tasks_queryset(request.user).select_related(
+            "project", "project__team", "project__teamlead__user", "assignee__user"
+        )
+        task = get_object_or_404(task_qs, pk=pk)
+        project = task.project
     except DATABASE_ERRORS:
         return _database_unavailable_response(request)
-    return render(request, "app/task_detail.html", {"task": task})
+    return render(request, "app/task_detail.html", {"task": task, "project": project})
 
 @login_required
 def project_list(request):
@@ -412,7 +420,14 @@ def project_create(request):
     return render(
         request,
         "app/project_form.html",
-        {"form": form, "page_title": "Create project", "submit_label": "Create"},
+        {
+            "form": form,
+            "page_title": "Create project",
+            "submit_label": "Create",
+            "form_description": "Create a new workspace for your team to collaborate.",
+            "back_url": "app:project-list",
+            "back_label": "Back to projects",
+        },
     )
 
 
@@ -422,7 +437,8 @@ def project_detail(request, pk):
 
     try:
         project = get_object_or_404(Project.objects.select_related("team", "teamlead__user"), pk=pk)
-        if not request.user.team_memberships.filter(team=project.team).exists():
+        membership = request.user.team_memberships.filter(team=project.team).first()
+        if membership is None:
             messages.error(request, "You don't have access to this project.")
             return redirect("app:project-list")
 
@@ -442,8 +458,66 @@ def project_detail(request, pk):
         "project": project,
         "columns": columns,
         "task_count": len(all_tasks),
+        "can_edit_project": (
+            membership.role == TeamMember.Role.OWNER
+            or membership.pk == project.teamlead_id
+        ),
     }
     return render(request, "app/project_detail.html", context)
+
+
+@login_required
+def project_update(request, pk):
+    """Update an existing project."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team before editing projects.")
+        return redirect("app:team_choice")
+
+    try:
+        project = get_object_or_404(Project.objects.select_related("team", "teamlead"), pk=pk)
+    except DATABASE_ERRORS:
+        return _database_unavailable_response(request, "app:project-list")
+
+    if membership.team_id != project.team_id:
+        messages.error(request, "You don't have access to this project.")
+        return redirect("app:project-list")
+
+    can_edit_project = (
+        membership.role == TeamMember.Role.OWNER
+        or membership.pk == project.teamlead_id
+    )
+    if not can_edit_project:
+        messages.error(request, "Only the team owner or project lead can edit this project.")
+        return redirect("app:project-detail", pk=project.pk)
+
+    if request.method == "POST":
+        try:
+            form = ProjectForm(request.POST, instance=project)
+            if form.is_valid():
+                form.save()
+                messages.success(request, f'Project "{project.name}" updated successfully.')
+                return redirect("app:project-detail", pk=project.pk)
+        except DATABASE_ERRORS:
+            return _database_unavailable_response(request, "app:project-list")
+    else:
+        form = ProjectForm(instance=project)
+
+    return render(
+        request,
+        "app/project_form.html",
+        {
+            "form": form,
+            "project": project,
+            "page_title": "Edit project",
+            "submit_label": "Save",
+            "form_description": "Update this project's name and description.",
+            "back_url": "app:project-detail",
+            "back_url_kwargs": {"pk": project.pk},
+            "back_label": "Back to project",
+        },
+    )
 
 
 def leaders_page(request: WSGIRequest):
@@ -554,6 +628,11 @@ def task_move(request, pk):
                 {"error": "Tasks can only be moved forward to the next column."},
                 status=400,
             )
+        if request.user.team_memberships.filter(team=task.team).first().get_role_display() == "Владелец" and task.assignee != request.user.team_memberships.filter(team=task.team).first():
+            return JsonResponse(
+                {"error": "Only task assignees can move tasks."},
+                status=403
+            )
 
         was_done = task.status == Task.Status.DONE
         task.status = target_status
@@ -597,6 +676,55 @@ def task_delete(request, pk):
     return render(request, "app/task_confirm_delete.html", {"task": task})
 
 
+def _compute_radar(axes, values, cx=130, cy=120, max_r=78, min_r=18, label_offset=22):
+    n = len(axes)
+    max_val = max(values) or 1
+
+    grid_levels = [0.25, 0.5, 0.75]
+    grid_polygons = []
+    for level in grid_levels:
+        r = min_r + level * (max_r - min_r)
+        pts = [f"{cx + r * math.cos(2 * math.pi * i / n - math.pi / 2):.1f},{cy + r * math.sin(2 * math.pi * i / n - math.pi / 2):.1f}" for i in range(n)]
+        grid_polygons.append(" ".join(pts))
+
+    axis_ends = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        axis_ends.append((cx + max_r * math.cos(a), cy + max_r * math.sin(a)))
+
+    data_coords = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        r = min_r + (values[i] / max_val) * (max_r - min_r)
+        data_coords.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+
+    data_polygon = " ".join(f"{x:.1f},{y:.1f}" for x, y in data_coords)
+
+    label_positions = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        lr = max_r + label_offset
+        lx = cx + lr * math.cos(a)
+        ly = cy + lr * math.sin(a)
+        if lx > cx + 5:
+            anchor = "start"
+        elif lx < cx - 5:
+            anchor = "end"
+        else:
+            anchor = "middle"
+        label_positions.append((lx, ly, anchor, axes[i]))
+
+    return {
+        "grid_polygons": grid_polygons,
+        "axis_ends": axis_ends,
+        "data_polygon": data_polygon,
+        "data_coords": data_coords,
+        "label_positions": label_positions,
+        "max_val": max_val,
+        "best": axes[values.index(max(values))],
+    }
+
+
 @login_required
 def account(request):
     """Render the account page with optional profile and progress data."""
@@ -611,7 +739,7 @@ def account(request):
         "completed_tasks": 0,
         "in_progress_tasks": 0,
         "user_level": 1,
-        "user_xp": 0,
+        "user_xp": coins * 10,
         "current_streak": 0,
         "longest_streak": 0,
         "team_count": 0,
@@ -629,11 +757,11 @@ def account(request):
         memberships = TeamMember.objects.filter(user=user)
         context["team_count"] = memberships.count()
 
-        tasks = Task.objects.filter(author__user=user).distinct()
-        total_tasks = tasks.count()
-        completed_tasks = tasks.filter(status="done").count()
+        tasks = _user_tasks_queryset(user)
+        total_tasks = tasks.filter(Q(assignee__user=user)).count()
+        completed_tasks = tasks.filter(Q(status=Task.Status.DONE) & Q(assignee__user=user)).count()
         in_progress_tasks = tasks.filter(
-            Q(status="in_progress") | Q(status="review")
+            Q(Q(status=Task.Status.IN_PROGRESS) | Q(status=Task.Status.REVIEW)) & Q(assignee__user=user)
         ).count()
 
         context["total_tasks"] = total_tasks
@@ -646,18 +774,92 @@ def account(request):
         else:
             context["progress_percent"] = 0
 
+        other_xp = Task.objects.filter(Q(assignee__user=user)).aggregate(total_xp=Count("xp_reward"))["total_xp"] or 0
+
+        if context["user_xp"] + other_xp > 0:
+            context["productivity"] = round(context["user_xp"] / (context["user_xp"] + other_xp) * 100, 2)
+        else:
+            context["productivity"] = 0
+
         if UserStats is not None:
-            stats = UserStats.objects.filter(user__user=user).first()
+            stats = UserStats.objects.filter(user__in=memberships).order_by("-xp").first()
             if stats is not None:
                 context["user_level"] = stats.level
-                context["user_xp"] = stats.xp
                 context["current_streak"] = stats.current_streak
                 context["longest_streak"] = stats.longest_streak
-                context["completed_tasks"] = stats.completed_tasks
     except DATABASE_ERRORS:
         pass
 
+    # Compute chart data for Task Completion Patterns
+    completed_times = list(
+        Task.objects.filter(completed_at__isnull=False, author__user=user)
+        .values_list("completed_at", flat=True)
+    )
+
+    weekly_pattern = {"Mon": 0, "Tue": 0, "Wed": 0, "Thu": 0, "Fri": 0, "Sat": 0, "Sun": 0}
+    time_pattern = {"Early": 0, "Morning": 0, "Midday": 0, "Afternoon": 0, "Evening": 0, "Night": 0}
+
+    for dt in completed_times:
+        if dt:
+            day_name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][dt.weekday()]
+            weekly_pattern[day_name] += 1
+            hour = dt.hour
+            if 2 <= hour < 6:
+                time_pattern["Early"] += 1
+            elif 6 <= hour < 10:
+                time_pattern["Morning"] += 1
+            elif 10 <= hour < 14:
+                time_pattern["Midday"] += 1
+            elif 14 <= hour < 18:
+                time_pattern["Afternoon"] += 1
+            elif 18 <= hour < 22:
+                time_pattern["Evening"] += 1
+            else:
+                time_pattern["Night"] += 1
+
+    weekly_axes = list(weekly_pattern.keys())
+    weekly_values = list(weekly_pattern.values())
+    weekly_chart = _compute_radar(weekly_axes, weekly_values)
+
+    time_axes = list(time_pattern.keys())
+    time_values = list(time_pattern.values())
+    time_chart = _compute_radar(time_axes, time_values)
+
+    context.update(
+        {
+            "weekly_chart": weekly_chart,
+            "time_chart": time_chart,
+        }
+    )
+
     return render(request, "app/account.html", context)
+
+
+@login_required
+def edit_profile(request):
+    """Render and handle profile editing."""
+    profile, _ = Profile.objects.get_or_create(user=request.user, defaults={"display_name": request.user.username})
+
+    if request.method == "POST":
+        form = ProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            profile = form.save(commit=False)
+            new_username = form.cleaned_data["display_name"]
+
+            if request.user.username != new_username:
+                request.user.username = new_username
+                request.user.save(update_fields=["username"])
+
+            profile.display_name = request.user.username
+            profile.save()
+
+            messages.success(request, "Your profile has been updated.")
+            return redirect("account")
+    else:
+        form = ProfileForm(instance=profile)
+
+    return render(request, "app/edit_profile.html", {"form": form, "profile": profile})
+
 
 def logout(request):
     auth_logout(request)
@@ -704,6 +906,48 @@ def team(request: WSGIRequest):
         "total": total_tasks_count
     }
 
+    # Compute chart data for each member
+    member_completed = list(
+        Task.objects.filter(assignee__in=members, completed_at__isnull=False)
+        .values_list("assignee_id", "completed_at")
+    )
+    tasks_by_member = defaultdict(list)
+    for assignee_id, dt in member_completed:
+        if dt:
+            tasks_by_member[assignee_id].append(dt)
+
+    for member in members:
+        completed_times = tasks_by_member.get(member.id, [])
+        weekly_pattern = {"Mon": 0, "Tue": 0, "Wed": 0, "Thu": 0, "Fri": 0, "Sat": 0, "Sun": 0}
+        time_pattern = {"Early": 0, "Morning": 0, "Midday": 0, "Afternoon": 0, "Evening": 0, "Night": 0}
+
+        for dt in completed_times:
+            day_name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][dt.weekday()]
+            weekly_pattern[day_name] += 1
+            hour = dt.hour
+            if 2 <= hour < 6:
+                time_pattern["Early"] += 1
+            elif 6 <= hour < 10:
+                time_pattern["Morning"] += 1
+            elif 10 <= hour < 14:
+                time_pattern["Midday"] += 1
+            elif 14 <= hour < 18:
+                time_pattern["Afternoon"] += 1
+            elif 18 <= hour < 22:
+                time_pattern["Evening"] += 1
+            else:
+                time_pattern["Night"] += 1
+
+        weekly_axes = list(weekly_pattern.keys())
+        weekly_values = list(weekly_pattern.values())
+        time_axes = list(time_pattern.keys())
+        time_values = list(time_pattern.values())
+
+        member.charts_data = {
+            "weekly": _compute_radar(weekly_axes, weekly_values),
+            "time": _compute_radar(time_axes, time_values),
+        }
+
     context = {
         "team": team,
         "invite_code": team.invite_code,
@@ -716,6 +960,79 @@ def team(request: WSGIRequest):
 def teams(request: WSGIRequest):
     context = {}
     return render(request, "pages/teams.html", context)
+
+
+@login_required
+def team_member_remove_confirm(request, member_id):
+    """Confirmation page for removing a team member."""
+    
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team to manage it.")
+        return redirect("app:team_choice")
+    
+    team = membership.team
+    if membership.role != TeamMember.Role.OWNER:
+        messages.error(request, "Only team owners can remove members.")
+        return redirect("app:team-page")
+    
+    member = TeamMember.objects.select_related("user").filter(pk=member_id, team=team).first()
+    if member is None:
+        messages.error(request, "Member not found.")
+        return redirect("app:team-edit")
+    
+    if member.role == TeamMember.Role.OWNER:
+        messages.error(request, "Cannot remove the team owner.")
+        return redirect("app:team-edit")
+    
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "confirm":
+            try:
+                username = member.user.username
+                member.delete()
+                messages.success(request, f'Member "{username}" removed from the team.')
+                return redirect("app:team-edit")
+            except DATABASE_ERRORS:
+                messages.error(request, "Could not remove the member right now. Please try again.")
+                return redirect("app:team-edit")
+        else:
+            # Cancel
+            return redirect("app:team-edit")
+    
+    return render(request, "app/team_member_remove_confirm.html", {"team": team, "member": member})
+
+
+@login_required
+def team_delete(request):
+    """Delete the current team when only the owner remains."""
+
+    membership = request.user.team_memberships.select_related("team").first()
+    if membership is None:
+        messages.error(request, "Join a team to manage it.")
+        return redirect("app:team_choice")
+
+    team = membership.team
+    if membership.role != TeamMember.Role.OWNER:
+        messages.error(request, "Only team owners can delete the team.")
+        return redirect("app:team-page")
+
+    # Prevent deletion while any non-owner members still belong to the team.
+    members_count = team.members.count()
+    if members_count > 1:
+        messages.error(request, "Remove all other members before deleting the team.")
+        return redirect("app:team-page")
+
+    if request.method == "POST":
+        try:
+            team.delete()
+            messages.success(request, f'Team "{team.name}" deleted.')
+            return redirect("app:team_choice")
+        except DATABASE_ERRORS:
+            messages.error(request, "Could not delete the team right now. Please try again.")
+            return redirect("app:team-page")
+
+    return render(request, "app/team_delete_confirm.html", {"team": team, "members_count": members_count})
 
 
 def index(request: WSGIRequest):

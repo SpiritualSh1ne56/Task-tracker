@@ -113,6 +113,13 @@
             gap: 1rem;
         }
 
+        .project-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
         .project-info h1 {
             margin: 0;
             font-size: 2rem;
@@ -166,7 +173,12 @@
     <section class="project-info">
         <div class="project-header-row" style="flex-wrap: nowrap;">
             <h1>{{ project.name }}</h1>
-            <a class="text-link" href="{% url 'app:project-list' %}" style="margin-bottom: 0;">Back to projects</a>
+            <div class="project-header-actions">
+                {% if can_edit_project %}
+                    <a class="text-link" href="{% url 'app:project-update' project.pk %}" style="margin-bottom: 0;">Edit project</a>
+                {% endif %}
+                <a class="text-link" href="{% url 'app:project-list' %}" style="margin-bottom: 0;">Back to projects</a>
+            </div>
         </div>
         <div>
             {% if project.description %}
@@ -228,6 +240,7 @@
                                 data-task-card
                                 data-task-id="{{ task.pk }}"
                                 data-status="{{ task.status }}"
+                                data-is-assignee="{% if task.assignee and request.user == task.assignee.user %}true{% else %}false{% endif %}"
                                 data-move-url="{% url 'app:task-move' task.pk %}"
                                 onclick="window.location.href='{{ task.get_absolute_url }}'"
                                 style="cursor: pointer;"
@@ -292,7 +305,7 @@
             }
 
             cards.forEach((card) => {
-                if (card.draggable !== true) {
+                if (!card.draggable) {
                     return;
                 }
 
@@ -311,6 +324,10 @@
             columns.forEach((column) => {
                 column.addEventListener("dragover", (event) => {
                     if (!draggedCard) {
+                        return;
+                    }
+
+                    if (draggedCard.dataset.isAssignee !== "true") {
                         return;
                     }
 
@@ -334,6 +351,11 @@
                         return;
                     }
 
+                    if (draggedCard.dataset.isAssignee !== "true") {
+                        clearColumnHighlights();
+                        return;
+                    }
+
                     const targetStatus = column.dataset.status;
                     if (allowedMoves[draggedCard.dataset.status] !== targetStatus) {
                         clearColumnHighlights();
@@ -350,13 +372,15 @@
                             body: new URLSearchParams({ status: targetStatus }),
                         });
 
-                        if (!response.ok) {
-                            throw new Error("Unable to move task.");
+                        if (response.status == 400) {
+                            throw new Error("Invalid move. Tasks can only be moved forward.");
+                        } else if (response.status == 403) {
+                            throw new Error("Only task assignee can move this task.");
                         }
 
                         window.location.reload();
                     } catch (error) {
-                        window.alert("Task could not be moved. Please try again.");
+                        window.alert(error.message);
                     } finally {
                         clearColumnHighlights();
                     }
