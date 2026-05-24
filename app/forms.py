@@ -95,6 +95,12 @@ class TaskForm(forms.ModelForm):
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
 
+    def clean_xp_reward(self):
+        value = self.cleaned_data.get("xp_reward")
+        if value and value > 1000:
+            raise forms.ValidationError("XP награда не может превышать 1000.")
+        return value
+
     def get_assignee_label(self, obj):
         return f"{obj.user} ({obj.get_role_display()})"
 
