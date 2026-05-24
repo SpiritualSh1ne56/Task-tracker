@@ -115,9 +115,18 @@ class TaskForm(forms.ModelForm):
 class ProjectForm(forms.ModelForm):
     """Form for creating and updating projects."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visible_tasks_per_column"].required = False
+        self.fields["visible_tasks_per_column"].initial = (
+            self.instance.visible_tasks_per_column
+            if self.instance and self.instance.pk
+            else Project._meta.get_field("visible_tasks_per_column").default
+        )
+
     class Meta:
         model = Project
-        fields = ["name", "description"]
+        fields = ["name", "description", "visible_tasks_per_column"]
         widgets = {
             "name": forms.TextInput(
                 attrs={"placeholder": "Project name"},
@@ -125,4 +134,17 @@ class ProjectForm(forms.ModelForm):
             "description": forms.Textarea(
                 attrs={"rows": 5, "placeholder": "Project description"},
             ),
+            "visible_tasks_per_column": forms.NumberInput(
+                attrs={"min": 1, "max": 20, "placeholder": "4"},
+            ),
         }
+
+    def clean_visible_tasks_per_column(self):
+        value = self.cleaned_data.get("visible_tasks_per_column")
+        if value in (None, ""):
+            value = Project._meta.get_field("visible_tasks_per_column").default
+        if value < 1:
+            raise forms.ValidationError("Show at least 1 task per column.")
+        if value > 20:
+            raise forms.ValidationError("Use 20 tasks or fewer per column.")
+        return value
