@@ -74,7 +74,7 @@
             </aside>
 
             <section class="detail-block">
-                <div class="eyebrow">Description <button id="askAiBtn" style="margin-left: 0.5rem; padding: 0.25rem 0.5rem; font-size: 0.75rem; cursor: pointer;">Ask AI</button></div>
+                <div class="eyebrow">Description <button id="askAiBtn" class="primary" style="margin-left: 0.5rem;">Ask AI</button></div>
                 {% if task.description %}
                     <p class="detail-copy" id="description">{{ task.description }}</p>
                 {% else %}
@@ -123,63 +123,46 @@
 {% block extra_js %}
     <script>
 const API_BASE = window.location.origin + '/api';
-document.getElementById('askAiBtn').addEventListener('click', function() {
+
+document.getElementById('askAiBtn').addEventListener('click', async function() {
     var loading = document.getElementById('aiLoading');
     var response = document.getElementById('aiResponse');
     loading.style.display = 'block';
     response.style.display = 'none';
-    setTimeout(() => {
-        loading.style.display = 'none';
-        response.style.display = 'block';
-    }, 5000);
-})
-askAiBtn.addEventListener(
-    "click",
-    processLoadLLM(),
-);
 
-async function processLoadLLM() {
-
-    await sendRequest();
-
-}
-
-async function sendRequest() {
-    const description = document.getElementById('description').innerHTML;
-    const systemPrompt = `You are a helpful assistant. Be concise and informative. You have to suggest user a way to solve a problem. Here's the problem: ` + description;
-    const responseDiv = document.getElementById('response');
+    const description = document.getElementById('description').textContent;
 
     if (!description) {
-        showResponse('Ошибка: Поле description пустое', 'error');
+        showResponse('Error: Description is empty');
+        loading.style.display = 'none';
+        response.style.display = 'block';
         return;
     }
 
     try {
-        const response = await fetch(`${API_BASE}/llm/invoke/`, {
+        const res = await fetch(`${API_BASE}/llm/invoke/`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                prompt: description
-            })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: description })
         });
 
-        const data = await response.json();
+        const data = await res.json();
 
-        if (response.ok) {
+        if (res.ok) {
             showResponse(data.answer);
         } else {
-            showResponse('Ошибка:\n' + JSON.stringify(data, null, 2));
+            showResponse('Error:\n' + JSON.stringify(data, null, 2));
         }
     } catch (error) {
-        showResponse('Ошибка сети:\n' + error.message);
+        showResponse('Network error:\n' + error.message);
+    } finally {
+        loading.style.display = 'none';
+        response.style.display = 'block';
     }
-}
+});
 
 function showResponse(message) {
-    const responseDiv = document.getElementById('response');
-    responseDiv.textContent = message;
+    document.getElementById('response').textContent = message;
 }
 </script>
 {% endblock %}

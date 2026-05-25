@@ -164,45 +164,94 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-height: auto;
-            padding: 10px 16px;
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 10px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
             background: white;
-            color: #8b5cf6;
+            color: #64748b;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav a:hover {
+            background: #f8fafc;
+            color: #8b5cf6;
         }
 
         .nav a.primary,
         .button,
-        button {
+        .btn,
+        button,
+        input[type="submit"] {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-height: auto;
-            padding: 10px 16px;
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 10px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
             background: white;
-            color: #8b5cf6;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
-            box-shadow: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
-        .button.secondary {
+        .nav a.primary:hover,
+        .button:hover,
+        .btn:hover,
+        button:hover:not(:disabled),
+        input[type="submit"]:hover {
+            color: #8b5cf6;
+        }
+
+        .button.primary,
+        .btn-primary,
+        button.primary {
+            background: linear-gradient(135deg, var(--violet), var(--pink));
+            color: white;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
+        }
+
+        .button.primary:hover,
+        .btn-primary:hover,
+        button.primary:hover {
+            background: linear-gradient(135deg, var(--violet), var(--pink));
+            color: white;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+        }
+
+        .button.secondary,
+        .btn-secondary {
             background: rgba(255, 255, 255, 0.72);
             color: var(--text);
-            box-shadow: none;
+        }
+
+        .button.secondary:hover,
+        .btn-secondary:hover {
+            background: #f8fafc;
+            color: var(--text);
         }
 
         .button.danger,
+        .btn-danger,
         button.danger {
             background: linear-gradient(90deg, #ff7979 0%, #ff4f90 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(255, 91, 105, 0.25);
+        }
+
+        .button.danger:hover,
+        .btn-danger:hover,
+        button.danger:hover {
+            background: linear-gradient(90deg, #ff5b69 0%, #ff4f90 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 91, 105, 0.35);
         }
 
         .messages {
@@ -520,17 +569,22 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 10px 16px;
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 10px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
             background: white;
-            color: #8b5cf6;
+            color: #64748b;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
             transition: all 0.2s ease;
-            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .text-link:hover {
+            background: #f8fafc;
+            color: #8b5cf6;
         }
 
         .errorlist {
