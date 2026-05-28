@@ -251,7 +251,7 @@
         </div>
         {% for m in request.user.team_memberships.all %}
             {% if m.team == project.team %}
-                {% if m.role == "owner" %}
+                {% if m.role == "owner" or m.pk == project.teamlead_id %}
                     <a class="button" href="{% url 'app:task-create' %}?project_id={{ project.pk }}">New task</a>
                 {% endif %}
             {% endif %}

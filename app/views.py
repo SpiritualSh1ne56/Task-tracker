@@ -538,7 +538,7 @@ def task_create(request):
     if membership is None:
         messages.error(request, "Join a team before creating tasks.")
         return redirect("app:team_choice")
-
+    
     project = None
     project_id = request.GET.get("project_id")
     if project_id:
@@ -546,14 +546,22 @@ def task_create(request):
             project = get_object_or_404(Project.objects.select_related("team"), pk=project_id)
             if project.team != membership.team:
                 messages.error(request, "You don't have access to this project.")
-                return redirect("app:task-list")
+                return redirect("app:project-list")
         except DATABASE_ERRORS:
             messages.error(request, "Could not load project.")
-            return redirect("app:task-list")
+            return redirect("app:project-list")
+    
+    can_create_task = (
+        membership.role == TeamMember.Role.OWNER
+        or membership.pk == project.teamlead_id
+    )
+    if not can_create_task:
+        messages.error(request, "Only the team owner or project lead can create tasks.")
+        return redirect("app:project-detail", pk=project_id)
 
     if request.method == "POST":
         try:
-            form = TaskForm(request.POST, team=membership.team)
+            form = TaskForm(request.POST, team=membership.team, user=request.user)
             if form.is_valid():
                 task = form.save(commit=False)
                 task.team = membership.team
@@ -570,7 +578,7 @@ def task_create(request):
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
     else:
-        form = TaskForm(team=membership.team)
+        form = TaskForm(team=membership.team, user=request.user)
 
     return render(
         request,
@@ -595,7 +603,7 @@ def task_update(request, pk):
 
     if request.method == "POST":
         try:
-            form = TaskForm(request.POST, instance=task, team=membership.team)
+            form = TaskForm(request.POST, instance=task, team=membership.team, user=request.user)
             if form.is_valid() and task.status != Task.Status.DONE:
                 task = form.save(commit=False)
                 task.team = membership.team
@@ -611,7 +619,7 @@ def task_update(request, pk):
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
     else:
-        form = TaskForm(instance=task, team=membership.team)
+        form = TaskForm(instance=task, team=membership.team, user=request.user)
 
     return render(
         request,
@@ -752,6 +760,7 @@ def account(request):
         "team_count": 0,
         "recent_tasks": [],
         "recent_achievements": [],
+        "all_achievements": [],
         "achievement_count": 0,
         "achievement_total": 0,
     }
@@ -793,11 +802,21 @@ def account(request):
         earned_achievements = UserAchievement.objects.filter(user__in=memberships).select_related(
             "achievement", "user__team"
         ).order_by("-earned_at")
-        context["recent_achievements"] = earned_achievements[:5]
+        context["recent_achievements"] = earned_achievements
         context["achievement_count"] = earned_achievements.count()
-        context["achievement_total"] = Achievement.objects.filter(
+        available_achievements = Achievement.objects.filter(
             Q(team__isnull=True) | Q(team__in=[membership.team for membership in memberships])
-        ).distinct().count()
+        ).distinct().order_by("category", "requirement", "name")
+        earned_by_achievement = {
+            earned.achievement_id: earned
+            for earned in earned_achievements
+        }
+        for achievement in available_achievements:
+            earned = earned_by_achievement.get(achievement.pk)
+            achievement.is_earned = earned is not None
+            achievement.earned_at = earned.earned_at if earned else None
+        context["all_achievements"] = available_achievements
+        context["achievement_total"] = available_achievements.count()
 
         if total_tasks > 0:
             context["progress_percent"] = int((completed_tasks / total_tasks) * 100)

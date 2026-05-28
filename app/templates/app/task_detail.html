@@ -9,7 +9,7 @@
             <div style="display: flex; gap: 1rem;">
                 {% for m in request.user.team_memberships.all %}
                     {% if m.team == project.team %}
-                        {% if m.role == "owner" %}
+                        {% if m.role == "owner" or m.pk == project.teamlead_id %}
                             {% if task.status != 'done' %}
                                 <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
                             {% endif %}

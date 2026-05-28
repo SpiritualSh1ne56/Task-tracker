@@ -130,6 +130,57 @@ class RegistrationFlowTests(TestCase):
         self.assertEqual(self.client.get(reverse("app:task-detail", args=[own_task.pk])).status_code, 200)
 
 
+class TeamAchievementFlowTests(TestCase):
+    def test_team_create_unlocks_team_member_achievement(self):
+        user = User.objects.create_user(username="creator", password="CreatorPass123")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("app:team_create"),
+            {
+                "name": "Fresh team",
+                "description": "A new workspace",
+            },
+        )
+
+        self.assertRedirects(response, reverse("app:home"))
+        membership = TeamMember.objects.get(user=user)
+        self.assertTrue(
+            UserAchievement.objects.filter(
+                user=membership,
+                achievement__code="team_member",
+            ).exists()
+        )
+
+    def test_team_join_unlocks_team_member_achievement(self):
+        owner = User.objects.create_user(username="team_owner", password="OwnerPass123")
+        joiner = User.objects.create_user(username="joiner", password="JoinerPass123")
+        team = Team.objects.create(
+            name="Existing team",
+            description="Joinable",
+            invite_code="JOIN1234",
+            owner=owner,
+        )
+        TeamMember.objects.create(user=owner, team=team, role=TeamMember.Role.OWNER)
+        self.client.force_login(joiner)
+
+        response = self.client.post(
+            reverse("app:team_join"),
+            {
+                "invite_code": "JOIN1234",
+            },
+        )
+
+        self.assertRedirects(response, reverse("app:home"))
+        membership = TeamMember.objects.get(user=joiner, team=team)
+        self.assertTrue(
+            UserAchievement.objects.filter(
+                user=membership,
+                achievement__code="team_member",
+            ).exists()
+        )
+
+
 class ProjectModelTests(TestCase):
     def test_create_for_member_sets_member_team_and_teamlead(self):
         owner = User.objects.create_user(username="lead", password="LeadPass123")

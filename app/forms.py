@@ -89,8 +89,9 @@ class TaskForm(forms.ModelForm):
         required=True,
     )
 
-    def __init__(self, *args, team=None, **kwargs):
+    def __init__(self, *args, team=None, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
         self.fields["assignee"].label_from_instance = self.get_assignee_label
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
@@ -102,7 +103,10 @@ class TaskForm(forms.ModelForm):
         return value
 
     def get_assignee_label(self, obj):
-        return f"{obj.user} ({obj.get_role_display()})"
+        label = f"{obj.user} ({obj.get_role_display()})"
+        if self.user is not None and obj.user_id == self.user.pk:
+            label = f"{label} (You)"
+        return label
 
     class Meta:
         model = Task
