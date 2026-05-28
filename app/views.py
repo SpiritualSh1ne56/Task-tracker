@@ -106,7 +106,7 @@ def _user_tasks_queryset(user):
     return Task.objects.filter(
         Q(author__user=user)
         | Q(assignee__user=user)
-        | Q(team__owner=user)
+        | Q(project__teamlead__user=user)
     ).distinct()
 
 
@@ -452,10 +452,15 @@ def project_detail(request, pk):
     except DATABASE_ERRORS:
         return _database_unavailable_response(request, "app:project-list")
 
+    can_view_all_tasks = membership.pk == project.teamlead_id
+    visible_tasks = all_tasks if can_view_all_tasks else [
+        task for task in all_tasks if task.assignee_id == membership.pk
+    ]
+
     columns = [
         {
             **column,
-            "tasks": [task for task in all_tasks if _task_belongs_to_column(task, column["status"]) and (task.assignee == request.user.team_memberships.filter(team=project.team).first() or request.user.team_memberships.filter(team=project.team).first().get_role_display() == "Владелец")],
+            "tasks": [task for task in visible_tasks if _task_belongs_to_column(task, column["status"])],
         }
         for column in BOARD_COLUMNS
     ]
@@ -463,7 +468,7 @@ def project_detail(request, pk):
     context = {
         "project": project,
         "columns": columns,
-        "task_count": len(all_tasks),
+        "task_count": len(visible_tasks),
         "can_edit_project": (
             membership.role == TeamMember.Role.OWNER
             or membership.pk == project.teamlead_id

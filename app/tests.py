@@ -416,6 +416,79 @@ class ProjectEditFlowTests(TestCase):
         self.assertContains(response, reverse("app:project-update", args=[self.project.pk]))
         self.assertContains(response, "Edit project")
 
+    def test_project_lead_sees_all_project_tasks(self):
+        Task.objects.create(
+            title="Owner-only task",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.owner_member,
+        )
+        Task.objects.create(
+            title="Member-only task",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, "Owner-only task")
+        self.assertContains(response, "Member-only task")
+
+    def test_team_owner_only_sees_assigned_project_tasks(self):
+        Task.objects.create(
+            title="Visible owner task",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.owner_member,
+        )
+        Task.objects.create(
+            title="Hidden member task",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, "Visible owner task")
+        self.assertNotContains(response, "Hidden member task")
+
+    def test_project_lead_can_open_unassigned_task_detail(self):
+        task = Task.objects.create(
+            title="Lead-visible task detail",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:task-detail", args=[task.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Lead-visible task detail")
+
+    def test_team_owner_cannot_open_unassigned_task_detail(self):
+        task = Task.objects.create(
+            title="Owner-hidden task detail",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:task-detail", args=[task.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
     def test_project_create_uses_default_visible_task_limit(self):
         self.client.force_login(self.owner)
 
