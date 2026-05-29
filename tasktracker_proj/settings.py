@@ -6,10 +6,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(l8ai51g=&k60e9p9*m310(thtlw9c!w*unv+0b2hytttzdhbz'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if os.getenv("DJANGO_DEBUG", "0") == "1":
+    DEBUG = True
+else:
+    DEBUG = False
 
 ALLOWED_HOSTS = ['tasktracker.fire-k.ru','188.127.251.227','testserver', 'localhost', '127.0.0.1']
 
+USE_HTTPS = os.getenv("DJANGO_USE_HTTPS", "0") == "1"
+
+if USE_HTTPS:
+    CSRF_TRUSTED_ORIGINS = [
+        "https://tasktracker.fire-k.ru",
+    ]
+
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+else:
+    CSRF_TRUSTED_ORIGINS = []
 
 # Application definition
 
