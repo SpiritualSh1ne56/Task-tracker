@@ -517,6 +517,44 @@ select {
   background: rgba(255, 255, 255, 0.76);
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 3.7rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  width: 2.15rem;
+  min-height: 2.15rem;
+  padding: 0;
+  border-radius: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.password-toggle:hover {
+  transform: translateY(-50%);
+}
+
+.password-icon {
+  display: block;
+}
+
+.password-icon-hide,
+.password-toggle[aria-pressed="true"] .password-icon-show {
+  display: none;
+}
+
+.password-toggle[aria-pressed="true"] .password-icon-hide {
+  display: block;
+}
+
 textarea {
   min-height: 9rem;
   resize: vertical;

@@ -97,6 +97,18 @@
             setTimeout(() => msg.remove(), 500);
         });
     }, 3000);
+
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+        const input = button.closest(".password-field").querySelector("input");
+
+        button.addEventListener("click", () => {
+            const isPasswordHidden = input.type === "password";
+
+            input.type = isPasswordHidden ? "text" : "password";
+            button.setAttribute("aria-label", isPasswordHidden ? "Hide password" : "Show password");
+            button.setAttribute("aria-pressed", String(isPasswordHidden));
+        });
+    });
 </script>
 </html>
 

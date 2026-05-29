@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -6,10 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(l8ai51g=&k60e9p9*m310(thtlw9c!w*unv+0b2hytttzdhbz'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-if os.getenv("DJANGO_DEBUG", "0") == "1":
-    DEBUG = True
-else:
-    DEBUG = False
+default_debug = "1" if "runserver" in sys.argv else "0"
+DEBUG = os.getenv("DJANGO_DEBUG", default_debug) == "1"
 
 ALLOWED_HOSTS = ['tasktracker.fire-k.ru','188.127.251.227','testserver', 'localhost', '127.0.0.1']
 
@@ -130,12 +129,12 @@ USE_TZ = False
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 LOGIN_REDIRECT_URL = "app:home"
 LOGOUT_REDIRECT_URL = "app:home"
-STATIC_ROOT = 'static/'
+STATIC_ROOT = BASE_DIR / "static"
 
 STATICFILES_DIRS = [
     BASE_DIR / "app" / "static",
