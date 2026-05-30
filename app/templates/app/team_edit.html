@@ -1,19 +1,20 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Edit Team | TaskTracker{% endblock %}
+{% block title %}{% trans "Edit Team" %} | TaskTracker{% endblock %}
 
 {% block content %}
 	<div class="container">
-		<a href="{% url 'app:team-page' %}" class="text-link">← Back to My team</a>
+		<a href="{% url 'app:team-page' %}" class="text-link">← {% trans "Back to My team" %}</a>
 
 		<div class="window form-card editor-shell" style="margin-top: 16px;">
 			<div class="window-header">
 				<div>
-					<h2>Edit Team</h2>
-					<p class="helper">Update your team name and description.</p>
+					<h2>{% trans "Edit Team" %}</h2>
+					<p class="helper">{% trans "Update your team name and description." %}</p>
 				</div>
 				<div class="detail-actions">
-					<a href="{% url 'app:team-page' %}" class="text-link">Cancel</a>
+					<a href="{% url 'app:team-page' %}" class="text-link">{% trans "Cancel" %}</a>
 				</div>
 			</div>
 
@@ -21,24 +22,24 @@
 				{% csrf_token %}
 				<input type="hidden" name="action" value="update" />
 				<div class="field">
-					<label for="id_name">Team name</label>
+					<label for="id_name">{% trans "Team name" %}</label>
 					<input id="id_name" name="name" type="text" value="{{ team.name }}" required />
 				</div>
 
 				<div class="field spac">
-					<label for="id_description">Description</label>
+					<label for="id_description">{% trans "Description" %}</label>
 					<textarea id="id_description" name="description" rows="5">{{ team.description }}</textarea>
 				</div>
 
 				<div style="display:flex; gap:12px; margin-top: 14px;">
-					<button type="submit" class="button">Save changes</button>
-					<a href="{% url 'app:team-page' %}" class="button secondary">Cancel</a>
+					<button type="submit" class="button">{% trans "Save changes" %}</button>
+					<a href="{% url 'app:team-page' %}" class="button secondary">{% trans "Cancel" %}</a>
 				</div>
 			</form>
 
 			<hr style="margin:18px 0;" />
 
-			<h3>Members</h3>
+			<h3>{% trans "Members" %}</h3>
 			<div class="list-stack">
 				{% for member in members %}
 					<div class="mini-task{% if request.user == member.user %} current-user{% endif %}" style="align-items:center;">
@@ -63,16 +64,16 @@
 									{% csrf_token %}
 									<input type="hidden" name="action" value="make_teamlead" />
 									<input type="hidden" name="member_id" value="{{ member.pk }}" />
-									<button type="submit" class="button secondary">Make teamlead</button>
+									<button type="submit" class="button secondary">{% trans "Make teamlead" %}</button>
 								</form>
 								<form method="post" style="display:inline;">
 									{% csrf_token %}
 									<input type="hidden" name="action" value="remove_member" />
 									<input type="hidden" name="member_id" value="{{ member.pk }}" />
-									<button type="submit" class="button danger">Remove</button>
+									<button type="submit" class="button danger">{% trans "Remove" %}</button>
 								</form>
 							{% else %}
-								<div class="chip">Owner</div>
+								<div class="chip">{% trans "Owner" %}</div>
 							{% endif %}
 						</div>
 					</div>

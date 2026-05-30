@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.forms.widgets import ClearableFileInput
+from django.utils.translation import gettext_lazy as _
 
 from .models import Profile, Task, Project, TeamMember
 
@@ -24,7 +25,7 @@ class RegisterForm(UserCreationForm):
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("A user with this email already exists.")
+            raise forms.ValidationError(_("A user with this email already exists."))
         return email
 
 
@@ -53,7 +54,7 @@ class ProfileForm(forms.ModelForm):
             .exists()
         )
         if username_taken:
-            raise forms.ValidationError("This display name is already taken.")
+            raise forms.ValidationError(_("This display name is already taken."))
 
         return display_name
 
@@ -61,8 +62,8 @@ class ProfileForm(forms.ModelForm):
         model = Profile
         fields = ["display_name", "bio", "github", "timezone", "avatar"]
         widgets = {
-            "display_name": forms.TextInput(attrs={"placeholder": "Display name"}),
-            "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell us about yourself"}),
+            "display_name": forms.TextInput(attrs={"placeholder": _("Display name")}),
+            "bio": forms.Textarea(attrs={"rows": 4, "placeholder": _("Tell us about yourself")}),
             "github": forms.TextInput(attrs={"placeholder": "GitHub username"}),
             "timezone": forms.TextInput(attrs={"placeholder": "Europe/Moscow"}),
             "avatar": AvatarClearableFileInput(attrs={"class": "avatar-input", "accept": "image/*"}),
@@ -85,29 +86,40 @@ class TaskForm(forms.ModelForm):
 
     assignee = forms.ModelChoiceField(
         queryset=TeamMember.objects.none(),
-        empty_label="Select assignee",
+        empty_label=_("Select assignee"),
         required=True,
     )
 
-    def __init__(self, *args, team=None, **kwargs):
+    def __init__(self, *args, team=None, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
         self.fields["assignee"].label_from_instance = self.get_assignee_label
         if team is not None:
             self.fields["assignee"].queryset = TeamMember.objects.filter(team=team).select_related("user")
 
+    def clean_xp_reward(self):
+        value = self.cleaned_data.get("xp_reward")
+        if value and value > 1000:
+            raise forms.ValidationError(_("XP reward cannot exceed 1000."))
+        return value
+
     def get_assignee_label(self, obj):
-        return f"{obj.user} ({obj.get_role_display()})"
+        label = f"{obj.user} ({obj.get_role_display()})"
+        if self.user is not None and obj.user_id == self.user.pk:
+            label = _("%(label)s (You)") % {"label": label}
+        return label
 
     class Meta:
         model = Task
-        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"] # , "status"
+        fields = ["title", "description", "xp_reward", "coins_reward", "priority", "due_date", "assignee"]
         widgets = {
             "title": forms.TextInput(
-                attrs={"placeholder": "Plan sprint demo"},
+                attrs={"placeholder": _("Plan sprint demo")},
             ),
             "description": forms.Textarea(
-                attrs={"rows": 5, "placeholder": "Task details"},
+                attrs={"rows": 5, "placeholder": _("Task details")},
             ),
+            "xp_reward": forms.NumberInput(attrs={"max": 1000}),
             "assignee": forms.Select(),
         }
 
@@ -115,14 +127,36 @@ class TaskForm(forms.ModelForm):
 class ProjectForm(forms.ModelForm):
     """Form for creating and updating projects."""
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visible_tasks_per_column"].required = False
+        self.fields["visible_tasks_per_column"].initial = (
+            self.instance.visible_tasks_per_column
+            if self.instance and self.instance.pk
+            else Project._meta.get_field("visible_tasks_per_column").default
+        )
+
     class Meta:
         model = Project
-        fields = ["name", "description"]
+        fields = ["name", "description", "visible_tasks_per_column"]
         widgets = {
             "name": forms.TextInput(
-                attrs={"placeholder": "Project name"},
+                attrs={"placeholder": _("Project name")},
             ),
             "description": forms.Textarea(
-                attrs={"rows": 5, "placeholder": "Project description"},
+                attrs={"rows": 5, "placeholder": _("Project description")},
+            ),
+            "visible_tasks_per_column": forms.NumberInput(
+                attrs={"min": 1, "max": 20, "placeholder": "4"},
             ),
         }
+
+    def clean_visible_tasks_per_column(self):
+        value = self.cleaned_data.get("visible_tasks_per_column")
+        if value in (None, ""):
+            value = Project._meta.get_field("visible_tasks_per_column").default
+        if value < 1:
+            raise forms.ValidationError(_("Show at least 1 task per column."))
+        if value > 20:
+            raise forms.ValidationError(_("Use 20 tasks or fewer per column."))
+        return value

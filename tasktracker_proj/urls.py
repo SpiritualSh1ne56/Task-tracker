@@ -28,6 +28,7 @@ urlpatterns = [
     path("accounts/register/", app_views.register, name="register"),
     path("accounts/logout/", app_views.logout, name='logout'),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("i18n/", include("django.conf.urls.i18n")),
     path("api/", include("api.urls")),
     path("llm-test/", TemplateView.as_view(template_name="llm/llm_test.html"), name="llm-test"),
     path("", include("app.urls")),

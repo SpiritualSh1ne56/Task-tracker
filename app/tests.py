@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Profile, Project, Task, Team, TeamMember
+from .models import Profile, Project, Task, Team, TeamMember, UserAchievement, UserStats
 
 User = get_user_model()
 
@@ -130,6 +130,57 @@ class RegistrationFlowTests(TestCase):
         self.assertEqual(self.client.get(reverse("app:task-detail", args=[own_task.pk])).status_code, 200)
 
 
+class TeamAchievementFlowTests(TestCase):
+    def test_team_create_unlocks_team_member_achievement(self):
+        user = User.objects.create_user(username="creator", password="CreatorPass123")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("app:team_create"),
+            {
+                "name": "Fresh team",
+                "description": "A new workspace",
+            },
+        )
+
+        self.assertRedirects(response, reverse("app:home"))
+        membership = TeamMember.objects.get(user=user)
+        self.assertTrue(
+            UserAchievement.objects.filter(
+                user=membership,
+                achievement__code="team_member",
+            ).exists()
+        )
+
+    def test_team_join_unlocks_team_member_achievement(self):
+        owner = User.objects.create_user(username="team_owner", password="OwnerPass123")
+        joiner = User.objects.create_user(username="joiner", password="JoinerPass123")
+        team = Team.objects.create(
+            name="Existing team",
+            description="Joinable",
+            invite_code="JOIN1234",
+            owner=owner,
+        )
+        TeamMember.objects.create(user=owner, team=team, role=TeamMember.Role.OWNER)
+        self.client.force_login(joiner)
+
+        response = self.client.post(
+            reverse("app:team_join"),
+            {
+                "invite_code": "JOIN1234",
+            },
+        )
+
+        self.assertRedirects(response, reverse("app:home"))
+        membership = TeamMember.objects.get(user=joiner, team=team)
+        self.assertTrue(
+            UserAchievement.objects.filter(
+                user=membership,
+                achievement__code="team_member",
+            ).exists()
+        )
+
+
 class ProjectModelTests(TestCase):
     def test_create_for_member_sets_member_team_and_teamlead(self):
         owner = User.objects.create_user(username="lead", password="LeadPass123")
@@ -153,6 +204,7 @@ class ProjectModelTests(TestCase):
 
         self.assertEqual(project.team, team)
         self.assertEqual(project.teamlead, member)
+        self.assertEqual(project.visible_tasks_per_column, 4)
 
     def test_project_teamlead_must_belong_to_same_team(self):
         first_user = User.objects.create_user(username="alpha", password="AlphaPass123")
@@ -290,6 +342,38 @@ class TaskAssigneeFlowTests(TestCase):
         self.assertEqual(task.assignee, self.worker_member)
         self.assertRedirects(response, reverse("app:task-detail", args=[task.pk]))
 
+    def test_completing_task_awards_real_achievements(self):
+        task = Task.objects.create(
+            title="Handle incident",
+            description="Important work",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.worker_member,
+            priority=Task.Priority.HIGH,
+            status=Task.Status.IN_PROGRESS,
+            xp_reward=20,
+            coins_reward=2,
+        )
+        self.client.force_login(self.worker)
+
+        response = self.client.post(reverse("app:task-move", args=[task.pk]), {"status": Task.Status.DONE})
+
+        self.assertEqual(response.status_code, 200)
+        task.refresh_from_db()
+        self.assertEqual(task.status, Task.Status.DONE)
+        self.assertIsNotNone(task.completed_at)
+
+        stats = UserStats.objects.get(user=self.worker_member)
+        self.assertEqual(stats.completed_tasks, 1)
+        self.assertEqual(stats.current_streak, 1)
+
+        earned_codes = set(
+            UserAchievement.objects.filter(user=self.worker_member).values_list("achievement__code", flat=True)
+        )
+        self.assertIn("first_task", earned_codes)
+        self.assertIn("urgent_done", earned_codes)
+
 
 class ProjectEditFlowTests(TestCase):
     def setUp(self):
@@ -332,6 +416,95 @@ class ProjectEditFlowTests(TestCase):
         self.assertContains(response, reverse("app:project-update", args=[self.project.pk]))
         self.assertContains(response, "Edit project")
 
+    def test_project_lead_sees_all_project_tasks(self):
+        Task.objects.create(
+            title="Owner-only task",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.owner_member,
+        )
+        Task.objects.create(
+            title="Member-only task",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, "Owner-only task")
+        self.assertContains(response, "Member-only task")
+
+    def test_team_owner_only_sees_assigned_project_tasks(self):
+        Task.objects.create(
+            title="Visible owner task",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.owner_member,
+        )
+        Task.objects.create(
+            title="Hidden member task",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:project-detail", args=[self.project.pk]))
+
+        self.assertContains(response, "Visible owner task")
+        self.assertNotContains(response, "Hidden member task")
+
+    def test_project_lead_can_open_unassigned_task_detail(self):
+        task = Task.objects.create(
+            title="Lead-visible task detail",
+            team=self.team,
+            project=self.project,
+            author=self.owner_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.lead)
+
+        response = self.client.get(reverse("app:task-detail", args=[task.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Lead-visible task detail")
+
+    def test_team_owner_cannot_open_unassigned_task_detail(self):
+        task = Task.objects.create(
+            title="Owner-hidden task detail",
+            team=self.team,
+            project=self.project,
+            author=self.lead_member,
+            assignee=self.member,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("app:task-detail", args=[task.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_project_create_uses_default_visible_task_limit(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse("app:project-create"),
+            {
+                "name": "Operations",
+                "description": "Ops board",
+                "visible_tasks_per_column": "",
+            },
+        )
+
+        project = Project.objects.get(name="Operations")
+        self.assertEqual(project.visible_tasks_per_column, 4)
+        self.assertRedirects(response, reverse("app:project-detail", args=[project.pk]))
+
     def test_project_lead_can_update_project(self):
         self.client.force_login(self.lead)
 
@@ -340,12 +513,14 @@ class ProjectEditFlowTests(TestCase):
             {
                 "name": "Website refresh v2",
                 "description": "Updated scope",
+                "visible_tasks_per_column": 6,
             },
         )
 
         self.project.refresh_from_db()
         self.assertEqual(self.project.name, "Website refresh v2")
         self.assertEqual(self.project.description, "Updated scope")
+        self.assertEqual(self.project.visible_tasks_per_column, 6)
         self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
 
     def test_regular_member_cannot_update_project(self):
@@ -356,11 +531,13 @@ class ProjectEditFlowTests(TestCase):
             {
                 "name": "Unauthorized change",
                 "description": "Should not persist",
+                "visible_tasks_per_column": 8,
             },
         )
 
         self.project.refresh_from_db()
         self.assertEqual(self.project.name, "Website refresh")
+        self.assertEqual(self.project.visible_tasks_per_column, 4)
         self.assertRedirects(response, reverse("app:project-detail", args=[self.project.pk]))
 
 

@@ -1,0 +1,1356 @@
+# Russian translations for TaskTracker.
+# Copyright (C) 2026
+# This file is distributed under the same license as TaskTracker.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: TaskTracker\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-30 09:08+0000\n"
+"PO-Revision-Date: 2026-05-30 08:10+0000\n"
+"Last-Translator: TaskTracker Team\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: app/forms.py:28
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует."
+
+#: app/forms.py:57
+msgid "This display name is already taken."
+msgstr "Это отображаемое имя уже занято."
+
+#: app/forms.py:65 app/models.py:37
+msgid "Display name"
+msgstr "Отображаемое имя"
+
+#: app/forms.py:66
+msgid "Tell us about yourself"
+msgstr "Расскажите о себе"
+
+#: app/forms.py:89
+msgid "Select assignee"
+msgstr "Выберите исполнителя"
+
+#: app/forms.py:103
+msgid "XP reward cannot exceed 1000."
+msgstr "Награда XP не может превышать 1000."
+
+#: app/forms.py:109
+#, python-format
+msgid "%(label)s (You)"
+msgstr "%(label)s (Вы)"
+
+#: app/forms.py:117
+msgid "Plan sprint demo"
+msgstr "Запланировать демо спринта"
+
+#: app/forms.py:120
+msgid "Task details"
+msgstr "Детали задачи"
+
+#: app/forms.py:144
+msgid "Project name"
+msgstr "Название проекта"
+
+#: app/forms.py:147
+msgid "Project description"
+msgstr "Описание проекта"
+
+#: app/forms.py:159
+msgid "Show at least 1 task per column."
+msgstr "Показывайте минимум 1 задачу в колонке."
+
+#: app/forms.py:161
+msgid "Use 20 tasks or fewer per column."
+msgstr "Используйте не более 20 задач в колонке."
+
+#: app/models.py:27 app/models.py:92
+msgid "User"
+msgstr "Пользователь"
+
+#: app/models.py:29
+msgid "Bio"
+msgstr "О себе"
+
+#: app/models.py:30
+msgid "Avatar"
+msgstr "Аватар"
+
+#: app/models.py:34
+msgid "Timezone"
+msgstr "Часовой пояс"
+
+#: app/models.py:38 app/templates/app/task_detail.html:52
+#: app/templates/app/task_form.html:60
+msgid "Coins"
+msgstr "Монеты"
+
+#: app/models.py:41
+msgid "Profile"
+msgstr "Профиль"
+
+#: app/models.py:42
+msgid "Profiles"
+msgstr "Профили"
+
+#: app/models.py:59
+#, python-format
+msgid "Profile %(user)s"
+msgstr "Профиль %(user)s"
+
+#: app/models.py:63 app/templates/app/team_edit.html:25
+msgid "Team name"
+msgstr "Название команды"
+
+#: app/models.py:64 app/models.py:138 app/models.py:205
+#: app/templates/app/task_detail.html:78 app/templates/app/team_create.html:16
+#: app/templates/app/team_edit.html:30
+msgid "Description"
+msgstr "Описание"
+
+#: app/models.py:65
+msgid "Invite code"
+msgstr "Код приглашения"
+
+#: app/models.py:66 app/models.py:155 app/models.py:251
+msgid "Created at"
+msgstr "Дата создания"
+
+#: app/models.py:71 app/models.py:84 app/templates/app/team_edit.html:76
+msgid "Owner"
+msgstr "Владелец"
+
+#: app/models.py:75 app/models.py:98 app/models.py:124 app/models.py:147
+#: app/models.py:222 app/templates/app/project_detail.html:234
+msgid "Team"
+msgstr "Команда"
+
+#: app/models.py:76 app/templates/app/rating_page.html:19
+msgid "Teams"
+msgstr "Команды"
+
+#: app/models.py:85
+msgid "Administrator"
+msgstr "Администратор"
+
+#: app/models.py:86
+msgid "Member"
+msgstr "Участник"
+
+#: app/models.py:104
+msgid "Role"
+msgstr "Роль"
+
+#: app/models.py:106
+msgid "Joined at"
+msgstr "Дата вступления"
+
+#: app/models.py:109 app/templates/app/base.html:43
+msgid "Team member"
+msgstr "Участник команды"
+
+#: app/models.py:110
+msgid "Team members"
+msgstr "Участники команды"
+
+#: app/models.py:118 app/models.py:137
+msgid "Name"
+msgstr "Название"
+
+#: app/models.py:119
+msgid "Color"
+msgstr "Цвет"
+
+#: app/models.py:128
+msgid "Tag"
+msgstr "Тег"
+
+#: app/models.py:129 app/models.py:247
+msgid "Tags"
+msgstr "Теги"
+
+#: app/models.py:141
+msgid "Visible tasks per column"
+msgstr "Видимых задач в колонке"
+
+#: app/models.py:153 app/templates/app/project_detail.html:230
+msgid "Teamlead"
+msgstr "Тимлид"
+
+#: app/models.py:158 app/models.py:230
+msgid "Project"
+msgstr "Проект"
+
+#: app/models.py:159 app/templates/app/base.html:62
+#: app/templates/app/project_list.html:4 app/templates/app/project_list.html:93
+#: app/templates/app/team.html:93
+msgid "Projects"
+msgstr "Проекты"
+
+#: app/models.py:170
+msgid "The project lead must be a member of the selected team."
+msgstr "Тимлид проекта должен быть участником выбранной команды."
+
+#: app/models.py:192
+msgid "Low"
+msgstr "Низкий"
+
+#: app/models.py:193
+msgid "Medium"
+msgstr "Средний"
+
+#: app/models.py:194
+msgid "High"
+msgstr "Высокий"
+
+#: app/models.py:195
+msgid "Urgent"
+msgstr "Срочный"
+
+#: app/models.py:196
+msgid "Very urgent"
+msgstr "Очень срочный"
+
+#: app/models.py:199 app/templates/app/home.html:65
+#: app/templates/app/team_choice.html:21 app/views.py:36
+msgid "To do"
+msgstr "К выполнению"
+
+#: app/models.py:200 app/templates/app/home.html:76
+#: app/templates/app/team_choice.html:25 app/views.py:40
+msgid "In progress"
+msgstr "В работе"
+
+#: app/models.py:201
+msgid "In review"
+msgstr "На проверке"
+
+#: app/models.py:202 app/templates/app/home.html:87
+#: app/templates/app/team_choice.html:29 app/views.py:44
+msgid "Done"
+msgstr "Выполнено"
+
+#: app/models.py:204
+msgid "Title"
+msgstr "Название"
+
+#: app/models.py:210
+msgid "Status"
+msgstr "Статус"
+
+#: app/models.py:216
+msgid "Priority"
+msgstr "Приоритет"
+
+#: app/models.py:238 app/templates/app/task_detail.html:63
+msgid "Assignee"
+msgstr "Исполнитель"
+
+#: app/models.py:245
+msgid "Author"
+msgstr "Автор"
+
+#: app/models.py:248 app/templates/app/task_detail.html:56
+msgid "Due date"
+msgstr "Срок выполнения"
+
+#: app/models.py:249
+msgid "XP reward"
+msgstr "Награда XP"
+
+#: app/models.py:250
+msgid "Coin reward"
+msgstr "Награда монет"
+
+#: app/models.py:252
+msgid "Updated at"
+msgstr "Дата обновления"
+
+#: app/models.py:253
+msgid "Completed at"
+msgstr "Дата завершения"
+
+#: app/models.py:256 app/templates/app/project_detail.html:294
+msgid "Task"
+msgstr "Задача"
+
+#: app/models.py:257 app/templates/app/rating_page.html:57
+#: app/templates/app/rating_page.html:101
+msgid "Tasks"
+msgstr "Задачи"
+
+#: app/models.py:266
+msgid "The project must belong to the same team as the task."
+msgstr "Проект должен принадлежать той же команде, что и задача."
+
+#: app/templates/app/account.html:5
+msgid "My Account"
+msgstr "Мой аккаунт"
+
+#: app/templates/app/account.html:39
+msgid "no bio"
+msgstr "нет описания"
+
+#: app/templates/app/account.html:55 app/templates/app/account.html:240
+#: app/templates/app/team.html:72
+msgid "Total Tasks"
+msgstr "Всего задач"
+
+#: app/templates/app/account.html:59
+msgid "Completed tasks"
+msgstr "Выполненные задачи"
+
+#: app/templates/app/account.html:67 app/templates/app/edit_profile.html:4
+msgid "Edit Profile"
+msgstr "Редактировать профиль"
+
+#: app/templates/app/account.html:81
+msgid "Productivity"
+msgstr "Продуктивность"
+
+#: app/templates/app/account.html:103
+msgid "Recent Achievements"
+msgstr "Последние достижения"
+
+#: app/templates/app/account.html:113
+#, python-format
+msgid "%(time)s ago"
+msgstr "%(time)s назад"
+
+#: app/templates/app/account.html:118
+msgid "Achievements will appear here as you work through tasks and projects."
+msgstr "Достижения появятся здесь, когда вы будете выполнять задачи и проекты."
+
+#: app/templates/app/account.html:128
+msgid "All Achievements"
+msgstr "Все достижения"
+
+#: app/templates/app/account.html:129
+#, python-format
+msgid "%(achievement_count)s of %(achievement_total)s unlocked"
+msgstr "Открыто %(achievement_count)s из %(achievement_total)s"
+
+#: app/templates/app/account.html:131
+msgid "Close achievements window"
+msgstr "Закрыть окно достижений"
+
+#: app/templates/app/account.html:142
+#, python-format
+msgid "Earned %(time)s ago"
+msgstr "Получено %(time)s назад"
+
+#: app/templates/app/account.html:144
+msgid "Not earned yet"
+msgstr "Пока не получено"
+
+#: app/templates/app/account.html:151
+msgid "No achievements are available yet."
+msgstr "Достижения пока недоступны."
+
+#: app/templates/app/account.html:163
+msgid "Task Completion Patterns"
+msgstr "Паттерны выполнения задач"
+
+#: app/templates/app/account.html:164
+msgid "Analytics and insights about your task completion habits over time."
+msgstr "Аналитика и наблюдения о том, как вы выполняете задачи со временем."
+
+#: app/templates/app/account.html:171
+msgid "Weekly Pattern"
+msgstr "Недельный паттерн"
+
+#: app/templates/app/account.html:197
+msgid "Tasks completed by day of week"
+msgstr "Задачи по дням недели"
+
+#: app/templates/app/account.html:198
+msgid "Best day:"
+msgstr "Лучший день:"
+
+#: app/templates/app/account.html:203
+msgid "Time of Day"
+msgstr "Время дня"
+
+#: app/templates/app/account.html:229
+msgid "Tasks completed by time of day"
+msgstr "Задачи по времени дня"
+
+#: app/templates/app/account.html:230
+msgid "Peak:"
+msgstr "Пик:"
+
+#: app/templates/app/account.html:236
+msgid "Activity Summary"
+msgstr "Сводка активности"
+
+#: app/templates/app/account.html:244 app/templates/app/team.html:140
+msgid "Completed"
+msgstr "Выполнено"
+
+#: app/templates/app/account.html:248 app/templates/app/team.html:81
+msgid "In Progress"
+msgstr "В работе"
+
+#: app/templates/app/account.html:252
+msgid "User Level"
+msgstr "Уровень пользователя"
+
+#: app/templates/app/account.html:257
+msgid "Overall Progress"
+msgstr "Общий прогресс"
+
+#: app/templates/app/base.html:34
+msgid "Not logged in"
+msgstr "Не выполнен вход"
+
+#: app/templates/app/base.html:41
+msgid "Team owner"
+msgstr "Владелец команды"
+
+#: app/templates/app/base.html:47
+msgid "Not authorized"
+msgstr "Не авторизован"
+
+#: app/templates/app/base.html:59
+msgid "Home"
+msgstr "Главная"
+
+#: app/templates/app/base.html:63 app/templates/app/team.html:4
+msgid "My team"
+msgstr "Моя команда"
+
+#: app/templates/app/base.html:64
+msgid "Rating"
+msgstr "Рейтинг"
+
+#: app/templates/app/base.html:66 app/templates/app/team_choice.html:47
+#: app/templates/app/team_create.html:4 app/templates/app/team_create.html:19
+msgid "Create Team"
+msgstr "Создать команду"
+
+#: app/templates/app/base.html:67 app/templates/app/team_choice.html:56
+#: app/templates/app/team_join.html:4 app/templates/app/team_join.html:16
+msgid "Join Team"
+msgstr "Вступить в команду"
+
+#: app/templates/app/base.html:84
+msgid "Log out"
+msgstr "Выйти"
+
+#: app/templates/app/base.html:86 app/templates/registration/register.html:4
+#: app/templates/registration/register.html:83
+msgid "Register"
+msgstr "Регистрация"
+
+#: app/templates/app/base.html:87 app/templates/registration/login.html:4
+#: app/templates/registration/login.html:56
+msgid "Log in"
+msgstr "Войти"
+
+#: app/templates/app/base.html:120
+msgid "Hide password"
+msgstr "Скрыть пароль"
+
+#: app/templates/app/base.html:120 app/templates/registration/login.html:34
+#: app/templates/registration/register.html:40
+#: app/templates/registration/register.html:65
+msgid "Show password"
+msgstr "Показать пароль"
+
+#: app/templates/app/edit_profile.html:16
+msgid "Edit your profile"
+msgstr "Редактировать профиль"
+
+#: app/templates/app/edit_profile.html:17
+msgid "Update your display name, bio, and GitHub link."
+msgstr "Обновите отображаемое имя, описание и ссылку GitHub."
+
+#: app/templates/app/edit_profile.html:48
+msgid "Current avatar"
+msgstr "Текущий аватар"
+
+#: app/templates/app/edit_profile.html:61
+#: app/templates/app/edit_profile.html:138
+msgid "Clear avatar"
+msgstr "Очистить аватар"
+
+#: app/templates/app/edit_profile.html:64
+msgid "Avatar will be removed after you click Save changes."
+msgstr "Аватар будет удален после нажатия «Сохранить изменения»."
+
+#: app/templates/app/edit_profile.html:72 app/templates/app/team_edit.html:35
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+#: app/templates/app/edit_profile.html:73
+#: app/templates/app/project_form.html:39
+#: app/templates/app/project_form.html:41
+#: app/templates/app/task_confirm_delete.html:26
+#: app/templates/app/task_form.html:102
+#: app/templates/app/team_delete_confirm.html:25
+#: app/templates/app/team_edit.html:17 app/templates/app/team_edit.html:36
+#: app/templates/app/team_member_remove_confirm.html:22
+msgid "Cancel"
+msgstr "Отмена"
+
+#: app/templates/app/edit_profile.html:133
+msgid "Avatar will be cleared"
+msgstr "Аватар будет очищен"
+
+#: app/templates/app/home.html:4 app/templates/app/team_choice.html:4
+msgid "Dashboard"
+msgstr "Панель"
+
+#: app/templates/app/home.html:29
+#, python-format
+msgid "Hello, %(name)s"
+msgstr "Привет, %(name)s"
+
+#: app/templates/app/home.html:34
+#, python-format
+msgid "%(count)s active tasks right now."
+msgstr "Активных задач сейчас: %(count)s."
+
+#: app/templates/app/home.html:39
+msgid "Let's stay productive!"
+msgstr "Остаемся продуктивными!"
+
+#: app/templates/app/home.html:54 app/templates/app/team_choice.html:17
+msgid "Total"
+msgstr "Всего"
+
+#: app/templates/app/home.html:99 app/templates/app/project_detail.html:312
+#: app/templates/app/task_detail.html:71 app/templates/app/team_choice.html:33
+msgid "Overdue"
+msgstr "Просрочено"
+
+#: app/templates/app/home.html:109
+msgid "RECENT UPDATES"
+msgstr "ПОСЛЕДНИЕ ОБНОВЛЕНИЯ"
+
+#: app/templates/app/home.html:112
+msgid "Latest activity"
+msgstr "Последняя активность"
+
+#: app/templates/app/home.html:136
+#, python-format
+msgid "Updated %(date)s"
+msgstr "Обновлено %(date)s"
+
+#: app/templates/app/home.html:143
+msgid "No recent activity"
+msgstr "Нет недавней активности"
+
+#: app/templates/app/home.html:153
+msgid "URGENT TASKS"
+msgstr "СРОЧНЫЕ ЗАДАЧИ"
+
+#: app/templates/app/home.html:156
+msgid "Deadline focus"
+msgstr "Ближайшие сроки"
+
+#: app/templates/app/home.html:177 app/templates/app/project_detail.html:309
+#, python-format
+msgid "Due %(date)s"
+msgstr "Срок %(date)s"
+
+#: app/templates/app/home.html:184
+msgid "No urgent tasks"
+msgstr "Нет срочных задач"
+
+#: app/templates/app/project_detail.html:218 app/views.py:556
+msgid "Edit project"
+msgstr "Редактировать проект"
+
+#: app/templates/app/project_detail.html:220 app/views.py:467
+msgid "Back to projects"
+msgstr "Назад к проектам"
+
+#: app/templates/app/project_detail.html:238
+#: app/templates/app/task_detail.html:42
+msgid "Created"
+msgstr "Создано"
+
+#: app/templates/app/project_detail.html:242
+msgid "Visible per column"
+msgstr "Видно в колонке"
+
+#: app/templates/app/project_detail.html:243
+#: app/templates/app/project_detail.html:275
+#: app/templates/app/project_list.html:115
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] "%(count)s задача"
+msgstr[1] "%(count)s задачи"
+msgstr[2] "%(count)s задач"
+msgstr[3] "%(count)s задачи"
+
+#: app/templates/app/project_detail.html:250
+msgid "Project Tasks"
+msgstr "Задачи проекта"
+
+#: app/templates/app/project_detail.html:251
+#, python-format
+msgid "%(count)s task in this project."
+msgid_plural "%(count)s tasks in this project."
+msgstr[0] "%(count)s задача в этом проекте."
+msgstr[1] "%(count)s задачи в этом проекте."
+msgstr[2] "%(count)s задач в этом проекте."
+msgstr[3] "%(count)s задачи в этом проекте."
+
+#: app/templates/app/project_detail.html:256
+msgid "New task"
+msgstr "Новая задача"
+
+#: app/templates/app/project_detail.html:265
+msgid "Task board"
+msgstr "Доска задач"
+
+#: app/templates/app/project_detail.html:267
+msgid "Drag a task into the next column to advance it."
+msgstr "Перетащите задачу в следующую колонку, чтобы продвинуть ее."
+
+#: app/templates/app/project_detail.html:297
+#, python-format
+msgid "Assigned to %(username)s"
+msgstr "Назначено: %(username)s"
+
+#: app/templates/app/project_detail.html:318
+msgid "No tasks here yet."
+msgstr "Здесь пока нет задач."
+
+#: app/templates/app/project_form.html:21
+msgid "Project editor"
+msgstr "Редактор проекта"
+
+#: app/templates/app/project_list.html:94
+#, python-format
+msgid "%(count)s project in your teams."
+msgid_plural "%(count)s projects in your teams."
+msgstr[0] "%(count)s проект в ваших командах."
+msgstr[1] "%(count)s проекта в ваших командах."
+msgstr[2] "%(count)s проектов в ваших командах."
+msgstr[3] "%(count)s проекта в ваших командах."
+
+#: app/templates/app/project_list.html:96
+msgid "New project"
+msgstr "Новый проект"
+
+#: app/templates/app/project_list.html:118
+msgid "teamlead"
+msgstr "тимлид"
+
+#: app/templates/app/project_list.html:126
+msgid "No projects yet."
+msgstr "Проектов пока нет."
+
+#: app/templates/app/project_list.html:127
+msgid "Create your first project to get started."
+msgstr "Создайте первый проект, чтобы начать."
+
+#: app/templates/app/rating_page.html:4 app/views.py:1206
+msgid "Leaderboard"
+msgstr "Таблица лидеров"
+
+#: app/templates/app/rating_page.html:13
+msgid "Track your progress and compete with others"
+msgstr "Отслеживайте прогресс и соревнуйтесь с другими"
+
+#: app/templates/app/rating_page.html:18
+msgid "Users"
+msgstr "Пользователи"
+
+#: app/templates/app/rating_page.html:40
+msgid "You"
+msgstr "Вы"
+
+#: app/templates/app/rating_page.html:43
+msgid "No team"
+msgstr "Нет команды"
+
+#: app/templates/app/rating_page.html:49
+msgid "Level"
+msgstr "Уровень"
+
+#: app/templates/app/rating_page.html:62
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] "%(count)s день"
+msgstr[1] "%(count)s дня"
+msgstr[2] "%(count)s дней"
+msgstr[3] "%(count)s дня"
+
+#: app/templates/app/rating_page.html:65
+#, python-format
+msgid "%(count)s today"
+msgid_plural "%(count)s today"
+msgstr[0] "%(count)s сегодня"
+msgstr[1] "%(count)s сегодня"
+msgstr[2] "%(count)s сегодня"
+msgstr[3] "%(count)s сегодня"
+
+#: app/templates/app/rating_page.html:72
+msgid "No active leaders yet"
+msgstr "Активных лидеров пока нет"
+
+#: app/templates/app/rating_page.html:91
+#, python-format
+msgid "%(count)s member"
+msgid_plural "%(count)s members"
+msgstr[0] "%(count)s участник"
+msgstr[1] "%(count)s участника"
+msgstr[2] "%(count)s участников"
+msgstr[3] "%(count)s участника"
+
+#: app/templates/app/rating_page.html:111
+msgid "No teams yet"
+msgstr "Команд пока нет"
+
+#: app/templates/app/rating_page.html:119
+msgid "How points are earned"
+msgstr "Как начисляются очки"
+
+#: app/templates/app/rating_page.html:123
+#, python-format
+msgid "Task completion: +%(xp)s XP"
+msgstr "Выполнение задачи: +%(xp)s XP"
+
+#: app/templates/app/rating_page.html:127
+msgid "Daily activity: streak bonuses"
+msgstr "Ежедневная активность: бонусы за серию"
+
+#: app/templates/app/rating_page.html:131
+msgid "Achievements: additional XP"
+msgstr "Достижения: дополнительный XP"
+
+#: app/templates/app/task_confirm_delete.html:4
+#: app/templates/app/task_detail.html:17
+msgid "Delete"
+msgstr "Удалить"
+
+#: app/templates/app/task_confirm_delete.html:9
+#: app/templates/app/task_confirm_delete.html:18
+#: app/templates/app/task_confirm_delete.html:25
+msgid "Delete task"
+msgstr "Удалить задачу"
+
+#: app/templates/app/task_confirm_delete.html:12
+#: app/templates/app/team_delete_confirm.html:12
+msgid "Back"
+msgstr "Назад"
+
+#: app/templates/app/task_confirm_delete.html:19
+#, python-format
+msgid "Delete \"%(title)s\"?"
+msgstr "Удалить «%(title)s»?"
+
+#: app/templates/app/task_confirm_delete.html:20
+msgid "This action still removes the task permanently."
+msgstr "Это действие навсегда удалит задачу."
+
+#: app/templates/app/task_detail.html:9 app/views.py:561
+msgid "Back to project"
+msgstr "Назад к проекту"
+
+#: app/templates/app/task_detail.html:15
+msgid "Edit"
+msgstr "Редактировать"
+
+#: app/templates/app/task_detail.html:27
+msgid "Task detail"
+msgstr "Детали задачи"
+
+#: app/templates/app/task_detail.html:29
+#, python-format
+msgid "Last updated %(date)s"
+msgstr "Последнее обновление %(date)s"
+
+#: app/templates/app/task_detail.html:38
+msgid "Info"
+msgstr "Информация"
+
+#: app/templates/app/task_detail.html:57
+msgid "Not set"
+msgstr "Не задано"
+
+#: app/templates/app/task_detail.html:70
+msgid "State"
+msgstr "Состояние"
+
+#: app/templates/app/task_detail.html:82
+msgid "This task does not have a description yet."
+msgstr "У этой задачи пока нет описания."
+
+#: app/templates/app/task_form.html:23
+msgid "Task editor"
+msgstr "Редактор задачи"
+
+#: app/templates/app/team.html:20
+#, python-format
+msgid "%(members)s Member • %(done)s Tasks Completed"
+msgid_plural "%(members)s Members • %(done)s Tasks Completed"
+msgstr[0] "%(members)s участник • выполнено задач: %(done)s"
+msgstr[1] "%(members)s участника • выполнено задач: %(done)s"
+msgstr[2] "%(members)s участников • выполнено задач: %(done)s"
+msgstr[3] "%(members)s участника • выполнено задач: %(done)s"
+
+#: app/templates/app/team.html:25 app/templates/app/team_join.html:13
+msgid "Invite Code"
+msgstr "Код приглашения"
+
+#: app/templates/app/team.html:32 app/templates/app/team_edit.html:4
+#: app/templates/app/team_edit.html:13
+msgid "Edit Team"
+msgstr "Редактировать команду"
+
+#: app/templates/app/team.html:38
+msgid "Remove all other members to enable deletion"
+msgstr "Удалите остальных участников, чтобы включить удаление"
+
+#: app/templates/app/team.html:41 app/templates/app/team.html:49
+#: app/templates/app/team_delete_confirm.html:4
+msgid "Delete Team"
+msgstr "Удалить команду"
+
+#: app/templates/app/team.html:59
+msgid "Team Statistics"
+msgstr "Статистика команды"
+
+#: app/templates/app/team.html:63
+msgid "Total Completed"
+msgstr "Всего выполнено"
+
+#: app/templates/app/team.html:104
+#, python-format
+msgid "Created: %(date)s"
+msgstr "Создано: %(date)s"
+
+#: app/templates/app/team.html:113
+msgid "No projects yet"
+msgstr "Проектов пока нет"
+
+#: app/templates/app/team.html:114
+msgid "Create your first project to get started"
+msgstr "Создайте первый проект, чтобы начать"
+
+#: app/templates/app/team.html:119
+msgid "Team Members"
+msgstr "Участники команды"
+
+#: app/templates/app/team.html:136
+#, python-format
+msgid "Joined: %(date)s"
+msgstr "Вступил: %(date)s"
+
+#: app/templates/app/team.html:144
+msgid "Active"
+msgstr "Активные"
+
+#: app/templates/app/team_choice.html:9
+#, python-format
+msgid "Hello, %(username)s"
+msgstr "Привет, %(username)s"
+
+#: app/templates/app/team_choice.html:10
+msgid "Welcome! Choose a team to start managing tasks."
+msgstr "Добро пожаловать! Выберите команду, чтобы начать управлять задачами."
+
+#: app/templates/app/team_choice.html:39
+msgid "Get started"
+msgstr "Начать"
+
+#: app/templates/app/team_choice.html:40
+msgid "Choose your team"
+msgstr "Выберите команду"
+
+#: app/templates/app/team_choice.html:45
+msgid "Create Your Team"
+msgstr "Создайте команду"
+
+#: app/templates/app/team_choice.html:46
+msgid "Build a new team from scratch and invite members."
+msgstr "Создайте новую команду и пригласите участников."
+
+#: app/templates/app/team_choice.html:54
+msgid "Join Existing Team"
+msgstr "Вступить в существующую команду"
+
+#: app/templates/app/team_choice.html:55
+msgid "Enter an invite code to join a team."
+msgstr "Введите код приглашения, чтобы вступить в команду."
+
+#: app/templates/app/team_choice.html:64
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+#: app/templates/app/team_choice.html:67
+msgid "Ready to collaborate?"
+msgstr "Готовы сотрудничать?"
+
+#: app/templates/app/team_choice.html:68
+msgid "Join or create a team to start creating tasks and projects."
+msgstr ""
+"Вступите в команду или создайте ее, чтобы начать создавать задачи и проекты."
+
+#: app/templates/app/team_create.html:8
+msgid "Create a New Team"
+msgstr "Создать новую команду"
+
+#: app/templates/app/team_create.html:12
+msgid "Team Name"
+msgstr "Название команды"
+
+#: app/templates/app/team_delete_confirm.html:9
+#: app/templates/app/team_delete_confirm.html:17
+#: app/templates/app/team_delete_confirm.html:24
+msgid "Delete team"
+msgstr "Удалить команду"
+
+#: app/templates/app/team_delete_confirm.html:18
+#, python-format
+msgid "Delete \"%(name)s\"?"
+msgstr "Удалить «%(name)s»?"
+
+#: app/templates/app/team_delete_confirm.html:19
+msgid ""
+"This action will permanently remove the team. It is only allowed when the "
+"team has no members."
+msgstr ""
+"Это действие навсегда удалит команду. Оно доступно только когда в команде "
+"нет участников."
+
+#: app/templates/app/team_delete_confirm.html:28
+#, python-format
+msgid ""
+"Team still has %(count)s member. Remove all other members before deleting."
+msgid_plural ""
+"Team still has %(count)s members. Remove all other members before deleting."
+msgstr[0] ""
+"В команде еще %(count)s участник. Удалите остальных участников перед "
+"удалением."
+msgstr[1] ""
+"В команде еще %(count)s участника. Удалите остальных участников перед "
+"удалением."
+msgstr[2] ""
+"В команде еще %(count)s участников. Удалите остальных участников перед "
+"удалением."
+msgstr[3] ""
+"В команде еще %(count)s участника. Удалите остальных участников перед "
+"удалением."
+
+#: app/templates/app/team_edit.html:8
+msgid "Back to My team"
+msgstr "Назад к моей команде"
+
+#: app/templates/app/team_edit.html:14
+msgid "Update your team name and description."
+msgstr "Обновите название и описание команды."
+
+#: app/templates/app/team_edit.html:42
+msgid "Members"
+msgstr "Участники"
+
+#: app/templates/app/team_edit.html:67
+msgid "Make teamlead"
+msgstr "Назначить тимлидом"
+
+#: app/templates/app/team_edit.html:73
+msgid "Remove"
+msgstr "Удалить"
+
+#: app/templates/app/team_join.html:8
+msgid "Join a Team"
+msgstr "Вступить в команду"
+
+#: app/templates/app/team_join.html:9
+msgid "Enter the invite code to join an existing team."
+msgstr "Введите код приглашения, чтобы вступить в существующую команду."
+
+#: app/templates/app/team_join.html:14
+msgid "Enter invite code"
+msgstr "Введите код приглашения"
+
+#: app/templates/app/team_member_remove_confirm.html:4
+msgid "Remove Member"
+msgstr "Удалить участника"
+
+#: app/templates/app/team_member_remove_confirm.html:9
+msgid "Remove team member"
+msgstr "Удалить участника команды"
+
+#: app/templates/app/team_member_remove_confirm.html:10
+#, python-format
+msgid "Remove \"%(username)s\"?"
+msgstr "Удалить «%(username)s»?"
+
+#: app/templates/app/team_member_remove_confirm.html:11
+#, python-format
+msgid ""
+"This action will permanently remove <strong>%(username)s</strong> from the "
+"team <strong>%(team)s</strong>. This cannot be undone."
+msgstr ""
+"This action will permanently remove <strong>%(username)s</strong> from the "
+"team <strong>%(team)s</strong>. This cannot be undone."
+
+#: app/templates/app/team_member_remove_confirm.html:17
+msgid "Remove member"
+msgstr "Удалить участника"
+
+#: app/templates/registration/login.html:10
+#: app/templates/registration/register.html:10
+msgid "Account"
+msgstr "Аккаунт"
+
+#: app/templates/registration/login.html:11
+msgid "Log in to your workspace"
+msgstr "Войдите в рабочее пространство"
+
+#: app/templates/registration/login.html:12
+msgid "Use the account you create during registration."
+msgstr "Используйте аккаунт, созданный при регистрации."
+
+#: app/templates/registration/login.html:22
+#: app/templates/registration/register.html:22
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: app/templates/registration/login.html:28
+#: app/templates/registration/register.html:34
+msgid "Password"
+msgstr "Пароль"
+
+#: app/templates/registration/login.html:60
+msgid "No account yet?"
+msgstr "Еще нет аккаунта?"
+
+#: app/templates/registration/login.html:61
+msgid "Create one here"
+msgstr "Создайте его здесь"
+
+#: app/templates/registration/register.html:11
+msgid "Create your TaskTracker account"
+msgstr "Создайте аккаунт TaskTracker"
+
+#: app/templates/registration/register.html:12
+msgid "Registration also creates your first personal workspace."
+msgstr "Регистрация также создает ваше первое личное рабочее пространство."
+
+#: app/templates/registration/register.html:28
+msgid "Email"
+msgstr "Email"
+
+#: app/templates/registration/register.html:59
+msgid "Confirm password"
+msgstr "Подтвердите пароль"
+
+#: app/templates/registration/register.html:87
+msgid "Already registered?"
+msgstr "Уже зарегистрированы?"
+
+#: app/templates/registration/register.html:88
+msgid "Log in here"
+msgstr "Войдите здесь"
+
+#: app/views.py:49
+msgid "Mon"
+msgstr "Пн"
+
+#: app/views.py:50
+msgid "Tue"
+msgstr "Вт"
+
+#: app/views.py:51
+msgid "Wed"
+msgstr "Ср"
+
+#: app/views.py:52
+msgid "Thu"
+msgstr "Чт"
+
+#: app/views.py:53
+msgid "Fri"
+msgstr "Пт"
+
+#: app/views.py:54
+#, fuzzy
+#| msgid "State"
+msgid "Sat"
+msgstr "Сб"
+
+#: app/views.py:55
+msgid "Sun"
+msgstr "Вс"
+
+#: app/views.py:59
+msgid "Early"
+msgstr "Раннее утро"
+
+#: app/views.py:60
+msgid "Morning"
+msgstr "Утро"
+
+#: app/views.py:61
+msgid "Midday"
+msgstr "День"
+
+#: app/views.py:62
+msgid "Afternoon"
+msgstr "Полдень"
+
+#: app/views.py:63
+msgid "Evening"
+msgstr "Вечер"
+
+#: app/views.py:64
+msgid "Night"
+msgstr "Ночь"
+
+#: app/views.py:119
+msgid "Database tables are not ready yet. Run migrations and try again."
+msgstr ""
+"Таблицы базы данных еще не готовы. Выполните миграции и попробуйте снова."
+
+#: app/views.py:218
+msgid "Could not create the account right now. Please try again."
+msgstr "Не удалось создать аккаунт прямо сейчас. Попробуйте еще раз."
+
+#: app/views.py:221
+msgid "Account created successfully. You are now logged in."
+msgstr "Аккаунт создан. Вы вошли в систему."
+
+#: app/views.py:245 app/views.py:280
+msgid "You are already a member of a team."
+msgstr "Вы уже состоите в команде."
+
+#: app/views.py:266
+#, python-format
+msgid "Team \"%(name)s\" created successfully."
+msgstr "Команда «%(name)s» создана."
+
+#: app/views.py:269
+msgid "Could not create the team right now. Please try again."
+msgstr "Не удалось создать команду прямо сейчас. Попробуйте еще раз."
+
+#: app/views.py:271 app/views.py:329
+msgid "Team name is required."
+msgstr "Название команды обязательно."
+
+#: app/views.py:290
+msgid "You are already a member of this team."
+msgstr "Вы уже участник этой команды."
+
+#: app/views.py:298
+#, python-format
+msgid "Successfully joined team \"%(name)s\"."
+msgstr "Вы вступили в команду «%(name)s»."
+
+#: app/views.py:301
+msgid "Invalid invite code."
+msgstr "Неверный код приглашения."
+
+#: app/views.py:303
+msgid "Could not join the team right now. Please try again."
+msgstr "Не удалось вступить в команду прямо сейчас. Попробуйте еще раз."
+
+#: app/views.py:305
+msgid "Invite code is required."
+msgstr "Код приглашения обязателен."
+
+#: app/views.py:313
+msgid "Join a team to edit its details."
+msgstr "Вступите в команду, чтобы редактировать ее данные."
+
+#: app/views.py:318
+msgid "Only team owners can edit team details."
+msgstr "Только владельцы команды могут редактировать данные команды."
+
+#: app/views.py:334
+#, python-format
+msgid "Team \"%(name)s\" updated successfully."
+msgstr "Команда «%(name)s» обновлена."
+
+#: app/views.py:340 app/views.py:354
+msgid "Member id required."
+msgstr "Требуется ID участника."
+
+#: app/views.py:344 app/views.py:358 app/views.py:1083
+msgid "Member not found."
+msgstr "Участник не найден."
+
+#: app/views.py:346 app/views.py:1087
+msgid "Cannot remove the team owner."
+msgstr "Нельзя удалить владельца команды."
+
+#: app/views.py:363
+#, python-format
+msgid "%(username)s promoted to team admin."
+msgstr "%(username)s назначен администратором команды."
+
+#: app/views.py:366
+msgid "Could not update the team right now. Please try again."
+msgstr "Не удалось обновить команду прямо сейчас. Попробуйте еще раз."
+
+#: app/views.py:379
+msgid "Task table is missing. Run migrations to load tasks."
+msgstr "Таблица задач отсутствует. Выполните миграции, чтобы загрузить задачи."
+
+#: app/views.py:423
+msgid "Project table is missing. Run migrations."
+msgstr "Таблица проектов отсутствует. Выполните миграции."
+
+#: app/views.py:439
+msgid "Join a team before creating projects."
+msgstr "Вступите в команду перед созданием проектов."
+
+#: app/views.py:451
+#, python-format
+msgid "Project \"%(name)s\" created successfully."
+msgstr "Проект «%(name)s» создан."
+
+#: app/views.py:463
+msgid "Create project"
+msgstr "Создать проект"
+
+#: app/views.py:464 app/views.py:623
+msgid "Create"
+msgstr "Создать"
+
+#: app/views.py:465
+msgid "Create a new workspace for your team to collaborate."
+msgstr "Создайте новое рабочее пространство для командной работы."
+
+#: app/views.py:480 app/views.py:527 app/views.py:585
+msgid "You don't have access to this project."
+msgstr "У вас нет доступа к этому проекту."
+
+#: app/views.py:518
+msgid "Join a team before editing projects."
+msgstr "Вступите в команду перед редактированием проектов."
+
+#: app/views.py:535
+msgid "Only the team owner or project lead can edit this project."
+msgstr ""
+"Только владелец команды или тимлид проекта может редактировать этот проект."
+
+#: app/views.py:543
+#, python-format
+msgid "Project \"%(name)s\" updated successfully."
+msgstr "Проект «%(name)s» обновлен."
+
+#: app/views.py:557 app/views.py:664
+msgid "Save"
+msgstr "Сохранить"
+
+#: app/views.py:558
+msgid "Update this project's name and description."
+msgstr "Обновите название и описание проекта."
+
+#: app/views.py:576 app/views.py:633
+msgid "Join a team before creating tasks."
+msgstr "Вступите в команду перед созданием задач."
+
+#: app/views.py:588
+msgid "Could not load project."
+msgstr "Не удалось загрузить проект."
+
+#: app/views.py:596
+msgid "Only the team owner or project lead can create tasks."
+msgstr "Только владелец команды или тимлид проекта может создавать задачи."
+
+#: app/views.py:611
+#, python-format
+msgid "Task \"%(title)s\" created successfully."
+msgstr "Задача «%(title)s» создана."
+
+#: app/views.py:623
+msgid "Create task"
+msgstr "Создать задачу"
+
+#: app/views.py:652
+msgid "Task updated successfully."
+msgstr "Задача обновлена."
+
+#: app/views.py:655
+msgid "Cannot edit a completed task."
+msgstr "Нельзя редактировать выполненную задачу."
+
+#: app/views.py:664
+msgid "Edit task"
+msgstr "Редактировать задачу"
+
+#: app/views.py:680
+msgid "Tasks can only be moved forward to the next column."
+msgstr "Задачи можно перемещать только вперед в следующую колонку."
+
+#: app/views.py:686
+msgid "Only task assignees can move tasks."
+msgstr "Перемещать задачи могут только их исполнители."
+
+#: app/views.py:696
+#, python-format
+msgid "\"%(title)s\" completed successfully."
+msgstr "«%(title)s» выполнена."
+
+#: app/views.py:700
+msgid "Database tables are not ready yet."
+msgstr "Таблицы базы данных еще не готовы."
+
+#: app/views.py:706
+#, python-format
+msgid "\"%(title)s\" moved to %(status)s."
+msgstr "«%(title)s» перемещена в %(status)s."
+
+#: app/views.py:724
+#, python-format
+msgid "Task \"%(title)s\" was deleted."
+msgstr "Задача «%(title)s» удалена."
+
+#: app/views.py:959
+msgid "Your profile has been updated."
+msgstr "Профиль обновлен."
+
+#: app/views.py:1073 app/views.py:1114
+msgid "Join a team to manage it."
+msgstr "Вступите в команду, чтобы управлять ей."
+
+#: app/views.py:1078
+msgid "Only team owners can remove members."
+msgstr "Только владельцы команды могут удалять участников."
+
+#: app/views.py:1096
+#, python-format
+msgid "Member \"%(username)s\" removed from the team."
+msgstr "Участник «%(username)s» удален из команды."
+
+#: app/views.py:1099
+msgid "Could not remove the member right now. Please try again."
+msgstr "Не удалось удалить участника прямо сейчас. Попробуйте еще раз."
+
+#: app/views.py:1119
+msgid "Only team owners can delete the team."
+msgstr "Только владельцы команды могут удалить команду."
+
+#: app/views.py:1125
+msgid "Remove all other members before deleting the team."
+msgstr "Удалите остальных участников перед удалением команды."
+
+#: app/views.py:1131
+#, python-format
+msgid "Team \"%(name)s\" deleted."
+msgstr "Команда «%(name)s» удалена."
+
+#: app/views.py:1134
+msgid "Could not delete the team right now. Please try again."
+msgstr "Не удалось удалить команду прямо сейчас. Попробуйте еще раз."
+
+#~ msgid "Language"
+#~ msgstr "Язык"

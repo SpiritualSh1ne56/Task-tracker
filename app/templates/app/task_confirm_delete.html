@@ -1,28 +1,29 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Delete {{ task.title }} | TaskTracker{% endblock %}
+{% block title %}{% trans "Delete" %} {{ task.title }} | TaskTracker{% endblock %}
 
 {% block content %}
     <section class="screen-pill">
         <div>
-            <strong>Delete task</strong>
+            <strong>{% trans "Delete task" %}</strong>
             <span>{{ task.title }}</span>
         </div>
-        <a class="text-link" href="{{ task.get_absolute_url }}">Back</a>
+        <a class="text-link" href="{{ task.get_absolute_url }}">{% trans "Back" %}</a>
     </section>
 
     <div class="editor-shell">
         <section class="form-card">
             <div>
-                <div class="eyebrow">Delete task</div>
-                <h1>Delete "{{ task.title }}"?</h1>
-                <p class="helper">This action still removes the task permanently.</p>
+                <div class="eyebrow">{% trans "Delete task" %}</div>
+                <h1>{% blocktranslate with title=task.title %}Delete "{{ title }}"?{% endblocktranslate %}</h1>
+                <p class="helper">{% trans "This action still removes the task permanently." %}</p>
 
                 <form method="post" style="margin-top: 1rem;">
                     {% csrf_token %}
                     <div class="card-actions" style="flex-wrap: nowrap;">
-                        <button type="submit" class="danger">Delete task</button>
-                        <a href="{{ task.get_absolute_url }}" class="text-link" style="margin-bottom: 0;">Cancel</a>
+                        <button type="submit" class="danger">{% trans "Delete task" %}</button>
+                        <a href="{{ task.get_absolute_url }}" class="text-link" style="margin-bottom: 0;">{% trans "Cancel" %}</a>
                     </div>
                 </form>
             </div>

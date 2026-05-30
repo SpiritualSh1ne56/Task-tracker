@@ -1,12 +1,17 @@
-import os
+import os, math
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
+
+
+def calculate_level(xp, current_level=1):
+    return math.floor((-85 + math.sqrt(85**2 + 20*(90+xp)))/10)
 
 
 def avatar_upload_path(instance, filename):
@@ -19,22 +24,22 @@ class Profile(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name="profile",
-        verbose_name="Пользователь"
+        verbose_name=_("User")
     )
-    bio = models.TextField(blank=True, verbose_name="О себе")
-    avatar = models.ImageField(upload_to=avatar_upload_path, blank=True, verbose_name="Аватар")
+    bio = models.TextField(blank=True, verbose_name=_("Bio"))
+    avatar = models.ImageField(upload_to=avatar_upload_path, blank=True, verbose_name=_("Avatar"))
     timezone = models.CharField(
         max_length=50,
         default="Europe/Moscow",
-        verbose_name="Часовой пояс"
+        verbose_name=_("Timezone")
     )
     github = models.CharField(max_length=100, blank=True, verbose_name="GitHub")
-    display_name = models.CharField(max_length=100, blank=True, verbose_name="Отображаемое имя")
-    coins = models.PositiveIntegerField(default=0, verbose_name="Монеты")
+    display_name = models.CharField(max_length=100, blank=True, verbose_name=_("Display name"))
+    coins = models.PositiveIntegerField(default=0, verbose_name=_("Coins"))
 
     class Meta:
-        verbose_name = "Профиль"
-        verbose_name_plural = "Профили"
+        verbose_name = _("Profile")
+        verbose_name_plural = _("Profiles")
 
     def save(self, *args, **kwargs):
         display_name = (self.display_name or "").strip()
@@ -51,24 +56,24 @@ class Profile(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Профиль {self.user}"
+        return _("Profile %(user)s") % {"user": self.user}
 
 
 class Team(models.Model):
-    name = models.CharField(max_length=100, verbose_name="Название команды")
-    description = models.TextField(blank=True, verbose_name="Описание")
-    invite_code = models.CharField(max_length=8, unique=True, verbose_name="Код приглашения")
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    name = models.CharField(max_length=100, verbose_name=_("Team name"))
+    description = models.TextField(blank=True, verbose_name=_("Description"))
+    invite_code = models.CharField(max_length=8, unique=True, verbose_name=_("Invite code"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     owner = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="owned_teams",
-        verbose_name="Владелец"
+        verbose_name=_("Owner")
     )
 
     class Meta:
-        verbose_name = "Команда"
-        verbose_name_plural = "Команды"
+        verbose_name = _("Team")
+        verbose_name_plural = _("Teams")
 
     def __str__(self):
         return self.name
@@ -76,33 +81,33 @@ class Team(models.Model):
 
 class TeamMember(models.Model):
     class Role(models.TextChoices):
-        OWNER = "owner", "Владелец"
-        ADMIN = "admin", "Администратор"
-        MEMBER = "member", "Участник"
+        OWNER = "owner", _("Owner")
+        ADMIN = "admin", _("Administrator")
+        MEMBER = "member", _("Member")
 
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="team_memberships",
-        verbose_name="Пользователь"
+        verbose_name=_("User")
     )
     team = models.ForeignKey(
         Team,
         on_delete=models.CASCADE,
         related_name="members",
-        verbose_name="Команда"
+        verbose_name=_("Team")
     )
     role = models.CharField(
         max_length=10,
         choices=Role.choices,
         default=Role.MEMBER,
-        verbose_name="Роль"
+        verbose_name=_("Role")
     )
-    joined_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата вступления")
+    joined_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Joined at"))
 
     class Meta:
-        verbose_name = "Участник команды"
-        verbose_name_plural = "Участники команды"
+        verbose_name = _("Team member")
+        verbose_name_plural = _("Team members")
         unique_together = ("user", "team")
 
     def __str__(self):
@@ -110,18 +115,18 @@ class TeamMember(models.Model):
 
 
 class Tag(models.Model):
-    name = models.CharField(max_length=50, unique=True, verbose_name="Название")
-    color = models.CharField(max_length=7, default="#3B82F6", verbose_name="Цвет")
+    name = models.CharField(max_length=50, unique=True, verbose_name=_("Name"))
+    color = models.CharField(max_length=7, default="#3B82F6", verbose_name=_("Color"))
     team = models.ForeignKey(
         Team,
         on_delete=models.CASCADE,
         related_name="tags",
-        verbose_name="Команда"
+        verbose_name=_("Team")
     )
 
     class Meta:
-        verbose_name = "Тег"
-        verbose_name_plural = "Теги"
+        verbose_name = _("Tag")
+        verbose_name_plural = _("Tags")
         unique_together = ("name", "team")
 
     def __str__(self):
@@ -129,25 +134,29 @@ class Tag(models.Model):
 
 
 class Project(models.Model):
-    name = models.CharField(max_length=150, verbose_name="Название")
-    description = models.TextField(blank=True, verbose_name="Описание")
+    name = models.CharField(max_length=150, verbose_name=_("Name"))
+    description = models.TextField(blank=True, verbose_name=_("Description"))
+    visible_tasks_per_column = models.PositiveSmallIntegerField(
+        default=4,
+        verbose_name=_("Visible tasks per column"),
+    )
     team = models.ForeignKey(
         Team,
         on_delete=models.CASCADE,
         related_name="projects",
-        verbose_name="Команда"
+        verbose_name=_("Team")
     )
     teamlead = models.ForeignKey(
         TeamMember,
         on_delete=models.PROTECT,
         related_name="led_projects",
-        verbose_name="Тимлид"
+        verbose_name=_("Teamlead")
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
 
     class Meta:
-        verbose_name = "Проект"
-        verbose_name_plural = "Проекты"
+        verbose_name = _("Project")
+        verbose_name_plural = _("Projects")
         ordering = ["-created_at"]
         unique_together = ("team", "name")
 
@@ -158,7 +167,7 @@ class Project(models.Model):
         super().clean()
         if self.teamlead_id and self.team_id and self.teamlead.team_id != self.team_id:
             raise ValidationError(
-                {"teamlead": "Тимлид проекта должен быть участником выбранной команды."}
+                {"teamlead": _("The project lead must be a member of the selected team.")}
             )
 
     def save(self, *args, **kwargs):
@@ -180,37 +189,37 @@ class Project(models.Model):
 
 class Task(models.Model):
     class Priority(models.TextChoices):
-        LOW = "low", "Низкий"
-        MEDIUM = "medium", "Средний"
-        HIGH = "high", "Высокий"
-        URGENT = "urgent", "Срочный"
-        IMPORTANT = "very important", "Очень срочный"
+        LOW = "low", _("Low")
+        MEDIUM = "medium", _("Medium")
+        HIGH = "high", _("High")
+        URGENT = "urgent", _("Urgent")
+        IMPORTANT = "very important", _("Very urgent")
 
     class Status(models.TextChoices):
-        TODO = "todo", "К выполнению"
-        IN_PROGRESS = "in_progress", "В работе"
-        REVIEW = "review", "На проверке"
-        DONE = "done", "Выполнено"
+        TODO = "todo", _("To do")
+        IN_PROGRESS = "in_progress", _("In progress")
+        REVIEW = "review", _("In review")
+        DONE = "done", _("Done")
 
-    title = models.CharField(max_length=200, verbose_name="Название")
-    description = models.TextField(blank=True, verbose_name="Описание")
+    title = models.CharField(max_length=200, verbose_name=_("Title"))
+    description = models.TextField(blank=True, verbose_name=_("Description"))
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.TODO,
-        verbose_name="Статус"
+        verbose_name=_("Status")
     )
     priority = models.CharField(
         max_length=14,
         choices=Priority.choices,
         default=Priority.MEDIUM,
-        verbose_name="Приоритет"
+        verbose_name=_("Priority")
     )
     team = models.ForeignKey(
         Team,
         on_delete=models.CASCADE,
         related_name="tasks",
-        verbose_name="Команда"
+        verbose_name=_("Team")
     )
     project = models.ForeignKey(
         Project,
@@ -218,7 +227,7 @@ class Task(models.Model):
         null=True,
         blank=True,
         related_name="tasks",
-        verbose_name="Проект"
+        verbose_name=_("Project")
     )
     assignee = models.ForeignKey(
         TeamMember,
@@ -226,26 +235,26 @@ class Task(models.Model):
         null=True,
         blank=True,
         related_name="assigned_tasks",
-        verbose_name="Исполнитель"
+        verbose_name=_("Assignee")
     )
     author = models.ForeignKey(
         TeamMember,
         on_delete=models.SET_NULL,
         null=True,
         related_name="created_tasks",
-        verbose_name="Автор"
+        verbose_name=_("Author")
     )
-    tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name="Теги")
-    due_date = models.DateTimeField(default=timezone.now, verbose_name="Срок выполнения")
-    xp_reward = models.PositiveIntegerField(default=10, verbose_name="Награда XP")
-    coins_reward = models.PositiveIntegerField(default=0, verbose_name="Награда монет")
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
-    completed_at = models.DateTimeField(null=True, blank=True, verbose_name="Дата завершения")
+    tags = models.ManyToManyField(Tag, blank=True, related_name="tasks", verbose_name=_("Tags"))
+    due_date = models.DateTimeField(default=timezone.now, verbose_name=_("Due date"))
+    xp_reward = models.PositiveIntegerField(default=10, verbose_name=_("XP reward"))
+    coins_reward = models.PositiveIntegerField(default=0, verbose_name=_("Coin reward"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Completed at"))
 
     class Meta:
-        verbose_name = "Задача"
-        verbose_name_plural = "Задачи"
+        verbose_name = _("Task")
+        verbose_name_plural = _("Tasks")
         ordering = ["-created_at"]
 
     def __str__(self):
@@ -254,7 +263,7 @@ class Task(models.Model):
     def clean(self):
         super().clean()
         if self.project_id and self.team_id and self.project.team_id != self.team_id:
-            raise ValidationError({"project": "Проект должен принадлежать той же команде, что и задача."})
+            raise ValidationError({"project": _("The project must belong to the same team as the task.")})
 
     def get_absolute_url(self):
         return reverse("app:task-detail", args=[self.pk])
@@ -311,6 +320,7 @@ class Achievement(models.Model):
         TEAM = "team", "Команда"
         SPECIAL = "special", "Особое"
 
+    code = models.SlugField(max_length=50, unique=True, blank=True, null=True, verbose_name="Код")
     name = models.CharField(max_length=100, unique=True, verbose_name="Название")
     description = models.TextField(verbose_name="Описание")
     category = models.CharField(
@@ -386,7 +396,7 @@ class UserStats(models.Model):
 
     def add_xp(self, amount):
         self.xp += amount
-        self.level = self.xp // 100 + 1
+        self.level = calculate_level(self.xp, self.level)
         self.save()
 
 

@@ -1,4 +1,5 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
 {% block title %}{{ page_title }} | TaskTracker{% endblock %}
 
@@ -19,7 +20,7 @@
 
     <div class="editor-shell">
         <section class="form-card">
-            <div class="eyebrow">Task editor</div>
+            <div class="eyebrow">{% trans "Task editor" %}</div>
             <h1>{{ page_title }}</h1>
 
             <form method="post" style="display: grid; gap: 1rem; margin-top: 1rem;">
@@ -56,7 +57,7 @@
                         {{ form.xp_reward.errors }}
                     </div>
                     <div class="field">
-                        <label for="id_coins_reward">Монеты Coins</label>
+                        <label for="id_coins_reward">{% trans "Coins" %}</label>
                         {{ form.coins_reward }}
                         {% if form.coins_reward.help_text %}
                             <div class="helper">{{ form.coins_reward.help_text }}</div>
@@ -98,7 +99,7 @@
 
                 <div class="card-actions" style="flex-wrap: nowrap;">
                     <button type="submit">{{ submit_label }}</button>
-                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link" style="margin-bottom: 0;">Cancel</a>
+                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link" style="margin-bottom: 0;">{% trans "Cancel" %}</a>
                 </div>
             </form>
         </section>
@@ -133,5 +134,68 @@
             // Initialize coins on page load
             updateCoins();
         });
+        questions = [
+            "Исправить баг авторизации",
+            "Сверстать страницу профиля",
+            "Реализовать вход через email",
+            "Сделать мобильную версию страницы",
+            "Сделать анимацию загрузки",
+            "Создать API задач",
+            "Создать таблицу пользователей",
+            "Сделать таблицу проектов",
+            "Добавить таблицу команд",
+            "Добавить таблицу участников",
+            "Добавить таблицу логов входа",
+            "Добавить таблицу статистики",
+            "Написать тест фильтрации",
+            "Добавить тест API безопасности",
+            "Написать тест API настроек профиля",
+            "Добавить HTTPS",
+            "Настроить firewall",
+            "Добавить логирование ошибок",
+            "Добавить систему бэкапов",
+            "Добавить мониторинг ошибок",
+            "Настроить мониторинг БД",
+            "Написать README проекта",
+            "Добавить документацию API",
+            "Написать гайд установки",
+            "Описать архитектуру проекта",
+            "Написать changelog",
+            "Сделать описание API",
+            "Описать модели данных",
+            "Описать систему ролей",
+            "Настроить серверную безопасность",
+            "Добавить алерты сервера",
+            "Настроить alert систему",
+            "Настроить бэкап базы",
+            "Реализовать JWT авторизацию",
+            "Написать тест API проектов",
+            "Добавить тест API статистики",
+            "Настроить CI/CD",
+            "Настроить деплой проекта",
+            "Настроить балансировку нагрузки",
+            "Настроить кэширование",
+            "Настроить контейнеры",
+            "Добавить autoscaling",
+            "Добавить SSL сертификаты",
+            "Настроить серверные метрики",
+            "Написать документацию базы данных",
+            "Добавить документацию инфраструктуры",
+            "Добавить документацию CI/CD",
+            "Добавить CDN",
+            "Настроить Docker",
+            "Добавить Redis",
+            "Добавить документацию Redis",
+        ]
+
+        let name = document.getElementById("name");
+        name.placeholder = "Например: " + questions[Math.floor(Math.random() * questions.length)]
+
+        function updatePlaceholder() {
+            if (name.value === '') {
+            name.placeholder = "Например: " + questions[Math.floor(Math.random() * questions.length)]
+            }
+        }
+        name.addEventListener('input', updatePlaceholder);
     </script>
 {% endblock %}

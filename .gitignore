@@ -70,6 +70,7 @@ cover/
 
 # Translations
 *.mo
+!locale/**/LC_MESSAGES/*.mo
 
 # Django stuff:
 
