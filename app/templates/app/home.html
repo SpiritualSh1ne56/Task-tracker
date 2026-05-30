@@ -1,6 +1,7 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Dashboard | TaskTracker{% endblock %}
+{% block title %}{% trans "Dashboard" %} | TaskTracker{% endblock %}
 
 {% load static %}
 {% block extra_css %}
@@ -25,17 +26,17 @@
                         {% endif %}
                     </div>
                     <div class="hero-text">
-                        <h1>Hello, {{ request.user.profile.display_name|default:request.user.username }} 👋</h1>
+                        <h1>{% blocktranslate with name=request.user.profile.display_name|default:request.user.username %}Hello, {{ name }}{% endblocktranslate %} 👋</h1>
                         <p class="hero-subtitle">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
                             </svg>
-                            {{ todo_tasks|default:"0"|add:in_progress_tasks|default:"0" }} active tasks right now.
+                            {% blocktranslate with count=todo_tasks|default:"0"|add:in_progress_tasks|default:"0" %}{{ count }} active tasks right now.{% endblocktranslate %}
                         </p>
                     </div>
                 </div>
                 <div class="hero-badge">
-                    <span>🔥 Let's stay productive!</span>
+                    <span>🔥 {% trans "Let's stay productive!" %}</span>
                 </div>
             </div>
 
@@ -50,7 +51,7 @@
                         </svg>
                     </div>
                     <span class="stat-number">{{ total_tasks|default:"0" }}</span>
-                    <span class="stat-label">Total</span>
+                    <span class="stat-label">{% trans "Total" %}</span>
                 </div>
 
                 <div class="stat-card">
@@ -61,7 +62,7 @@
                         </svg>
                     </div>
                     <span class="stat-number">{{ todo_tasks|default:"0" }}</span>
-                    <span class="stat-label">To do</span>
+                    <span class="stat-label">{% trans "To do" %}</span>
                 </div>
 
                 <div class="stat-card">
@@ -72,7 +73,7 @@
                         </svg>
                     </div>
                     <span class="stat-number">{{ in_progress_tasks|default:"0" }}</span>
-                    <span class="stat-label">In progress</span>
+                    <span class="stat-label">{% trans "In progress" %}</span>
                 </div>
 
                 <div class="stat-card">
@@ -83,7 +84,7 @@
                         </svg>
                     </div>
                     <span class="stat-number">{{ done_tasks|default:"0" }}</span>
-                    <span class="stat-label">Done</span>
+                    <span class="stat-label">{% trans "Done" %}</span>
                 </div>
 
                 <div class="stat-card">
@@ -95,7 +96,7 @@
                         </svg>
                     </div>
                     <span class="stat-number">{{ overdue_tasks|default:"0" }}</span>
-                    <span class="stat-label">Overdue</span>
+                    <span class="stat-label">{% trans "Overdue" %}</span>
                 </div>
             </div>
 
@@ -105,10 +106,10 @@
                 <div class="glass-card content-card">
                     <div class="card-header">
                         <div class="card-label">
-                            <span>RECENT UPDATES</span>
+                            <span>{% trans "RECENT UPDATES" %}</span>
                         </div>
                         <div class="card-title-row">
-                            <h2>Latest activity</h2>
+                            <h2>{% trans "Latest activity" %}</h2>
                         </div>
                     </div>
                     <div class="task-list">
@@ -132,14 +133,14 @@
                                         <line x1="8" y1="2" x2="8" y2="6"/>
                                         <line x1="3" y1="10" x2="21" y2="10"/>
                                     </svg>
-                                    Updated {{ task.updated_at|date:"M j, Y H:i" }}
+                                    {% blocktranslate with date=task.updated_at|date:"M j, Y H:i" %}Updated {{ date }}{% endblocktranslate %}
                                 </p>
                             </div>
                             <span class="task-badge todo">{{ task.get_status_display }}</span>
                         </div>
                         {% empty %}
                         <div class="empty-task">
-                            <p>No recent activity</p>
+                            <p>{% trans "No recent activity" %}</p>
                         </div>
                         {% endfor %}
                     </div>
@@ -149,10 +150,10 @@
                 <div class="glass-card content-card">
                     <div class="card-header">
                         <div class="card-label urgent">
-                            <span>URGENT TASKS</span>
+                            <span>{% trans "URGENT TASKS" %}</span>
                         </div>
                         <div class="card-title-row">
-                            <h2>Deadline focus</h2>
+                            <h2>{% trans "Deadline focus" %}</h2>
                         </div>
                     </div>
                     <div class="task-list">
@@ -173,14 +174,14 @@
                                         <circle cx="12" cy="12" r="10"/>
                                         <polyline points="12 6 12 12 16 14"/>
                                     </svg>
-                                    Due {{ task.due_date|date:"M j, Y" }}
+                                    {% blocktranslate with date=task.due_date|date:"M j, Y" %}Due {{ date }}{% endblocktranslate %}
                                 </p>
                             </div>
                             <span class="task-badge priority-medium">{{ task.get_priority_display }}</span>
                         </div>
                         {% empty %}
                         <div class="empty-task">
-                            <p>No urgent tasks</p>
+                            <p>{% trans "No urgent tasks" %}</p>
                         </div>
                         {% endfor %}
                     </div>

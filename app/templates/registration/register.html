@@ -1,14 +1,15 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Register | TaskTracker{% endblock %}
+{% block title %}{% trans "Register" %} | TaskTracker{% endblock %}
 
 {% block content %}
     <section class="editor-shell">
         <div class="screen-pill">
             <div>
-                <span class="eyebrow">Account</span>
-                <strong>Create your TaskTracker account</strong>
-                <span>Registration also creates your first personal workspace.</span>
+                <span class="eyebrow">{% trans "Account" %}</span>
+                <strong>{% trans "Create your TaskTracker account" %}</strong>
+                <span>{% trans "Registration also creates your first personal workspace." %}</span>
             </div>
         </div>
 
@@ -18,25 +19,25 @@
                 {{ form.non_field_errors }}
 
                 <div class="field">
-                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <label for="{{ form.username.id_for_label }}">{% trans "Username" %}</label>
                     {{ form.username }}
                     {{ form.username.errors }}
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.email.id_for_label }}">Email</label>
+                    <label for="{{ form.email.id_for_label }}">{% trans "Email" %}</label>
                     {{ form.email }}
                     {{ form.email.errors }}
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    <label for="{{ form.password1.id_for_label }}">{% trans "Password" %}</label>
                     <div class="password-field">
                         {{ form.password1 }}
                         <button
                             type="button"
                             class="password-toggle"
-                            aria-label="Show password"
+                            aria-label="{% trans 'Show password' %}"
                             aria-pressed="false"
                             data-password-toggle
                         >
@@ -55,13 +56,13 @@
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                    <label for="{{ form.password2.id_for_label }}">{% trans "Confirm password" %}</label>
                     <div class="password-field">
                         {{ form.password2 }}
                         <button
                             type="button"
                             class="password-toggle"
-                            aria-label="Show password"
+                            aria-label="{% trans 'Show password' %}"
                             aria-pressed="false"
                             data-password-toggle
                         >
@@ -79,12 +80,12 @@
                     {{ form.password2.errors }}
                 </div>
 
-                <button type="submit">Register</button>
+                <button type="submit">{% trans "Register" %}</button>
             </form>
 
             <p class="helper">
-                Already registered?
-                <a href="{% url 'login' %}" class="text-link">Log in here</a>.
+                {% trans "Already registered?" %}
+                <a href="{% url 'login' %}" class="text-link">{% trans "Log in here" %}</a>.
             </p>
         </div>
     </section>

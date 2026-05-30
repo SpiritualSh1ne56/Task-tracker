@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,20 +31,20 @@
                             {% if request.user.is_authenticated %}
                                 {{ request.user.profile.display_name|default:request.user.username }}
                             {% else %}
-                                Not logged in
+                                {% trans "Not logged in" %}
                             {% endif %}
                         </strong>
                         <span>
                             {% if request.user.is_authenticated %}
                                 {% for m in request.user.team_memberships.all %}
                                     {% if m.role == "owner" %}
-                                        Team owner
+                                        {% trans "Team owner" %}
                                     {% else %}
-                                        Team member
+                                        {% trans "Team member" %}
                                     {% endif %}
                                 {% endfor %}
                             {% else %}
-                            Not authorized
+                            {% trans "Not authorized" %}
                             {% endif %}
                         </span>
                     </div>
@@ -55,24 +56,35 @@
 
             <nav class="nav">
                 <div class="nav-main">
-                    <a href="{% url 'app:home' %}">Home</a>
+                    <a href="{% url 'app:home' %}">{% trans "Home" %}</a>
                     {% if request.user.is_authenticated %}
                         {% if request.user.team_memberships.exists %}
-                            <a href="{% url 'app:project-list' %}">Projects</a>
-                            <a href="{% url 'app:team-page' %}">My team</a>
-                            <a href="{% url 'app:rating' %}">Rating</a>
+                            <a href="{% url 'app:project-list' %}">{% trans "Projects" %}</a>
+                            <a href="{% url 'app:team-page' %}">{% trans "My team" %}</a>
+                            <a href="{% url 'app:rating' %}">{% trans "Rating" %}</a>
                         {% else %}
-                            <a href="{% url 'app:team_create' %}">Create Team</a>
-                            <a href="{% url 'app:team_join' %}">Join Team</a>
+                            <a href="{% url 'app:team_create' %}">{% trans "Create Team" %}</a>
+                            <a href="{% url 'app:team_join' %}">{% trans "Join Team" %}</a>
                         {% endif %}
                     {% endif %}
                 </div>
                 <div class="nav-auth">
+                    <form action="{% url 'set_language' %}" method="post" class="language-switcher">
+                        {% csrf_token %}
+                        <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                        <button type="submit" name="language" value="en" class="{% if LANGUAGE_CODE == 'en' %}active{% endif %}" {% if LANGUAGE_CODE == 'en' %}disabled aria-current="true"{% endif %}>
+                            EN
+                        </button>
+
+                        <button type="submit" name="language" value="ru" class="{% if LANGUAGE_CODE == 'ru' %}active{% endif %}" {% if LANGUAGE_CODE == 'ru' %}disabled aria-current="true"{% endif %}>
+                            RU
+                        </button>
+                    </form>
                     {% if request.user.is_authenticated %}
-                        <a href="{% url 'logout' %}">Log out</a>
+                        <a href="{% url 'logout' %}">{% trans "Log out" %}</a>
                     {% else %}
-                        <a href="{% url 'register' %}">Register</a>
-                        <a href="{% url 'login' %}" class="primary">Log in</a>
+                        <a href="{% url 'register' %}">{% trans "Register" %}</a>
+                        <a href="{% url 'login' %}" class="primary">{% trans "Log in" %}</a>
                     {% endif %}
                 </div>
             </nav>
@@ -105,7 +117,7 @@
             const isPasswordHidden = input.type === "password";
 
             input.type = isPasswordHidden ? "text" : "password";
-            button.setAttribute("aria-label", isPasswordHidden ? "Hide password" : "Show password");
+            button.setAttribute("aria-label", isPasswordHidden ? "{% trans 'Hide password' %}" : "{% trans 'Show password' %}");
             button.setAttribute("aria-pressed", String(isPasswordHidden));
         });
     });

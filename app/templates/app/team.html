@@ -1,6 +1,7 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}My Account | TaskTracker{% endblock %}
+{% block title %}{% trans "My team" %} | TaskTracker{% endblock %}
 
 {% load static %}
 {% block extra_css %}
@@ -16,28 +17,28 @@
                 <div class="team-avatar">DT</div>
                 <div class="team-hero-info">
                     <h1>{{ team.name }}</h1>
-                    <p>{{ team.members.count }} Members • {{ tasks_count.done }} Tasks Completed</p>
+                    <p>{% blocktranslate with done=tasks_count.done count members=team.members.count %}{{ members }} Member • {{ done }} Tasks Completed{% plural %}{{ members }} Members • {{ done }} Tasks Completed{% endblocktranslate %}</p>
                 </div>
             </div>
             <div class="team-hero-right" style="display: flex; justify-content: space-between; gap: 3rem; align-items: flex-start;">
                 <div>
-                    <h2>Invite Code</h2>
+                    <h2>{% trans "Invite Code" %}</h2>
                     <div style="display: flex; align-items: center; gap: .5rem;">
                         <p id="invite-code" style="margin: 0;">{{ invite_code }}</p>
                     </div>
                 </div>
                 {% if can_edit_team %}
                     <div style="display:flex; gap:1rem; align-items:center; margin-left:auto;">
-                        <a href="{% url 'app:team-edit' %}" class="text-link">Edit Team</a>
+                        <a href="{% url 'app:team-edit' %}" class="text-link">{% trans "Edit Team" %}</a>
                         {% if team.members.count > 1 %}
                             <button
                                 type="button"
                                 class="text-link"
                                 disabled
-                                title="Remove all other members to enable deletion"
+                                title="{% trans 'Remove all other members to enable deletion' %}"
                                 style="border:1px solid rgba(139,92,246,0.12); padding:8px 12px; border-radius:8px; background:#f8f8fc; display:inline-block; opacity:.55; cursor:not-allowed;"
                             >
-                                Delete Team
+                                {% trans "Delete Team" %}
                             </button>
                         {% else %}
                             <a
@@ -45,7 +46,7 @@
                                 class="text-link"
                                 style="border:1px solid rgba(139,92,246,0.12); padding:8px 12px; border-radius:8px; background:white; display:inline-block;"
                             >
-                                Delete Team
+                                {% trans "Delete Team" %}
                             </a>
                         {% endif %}
                     </div>
@@ -55,11 +56,11 @@
 
         <!-- Team Statistics - Moved to top -->
         <div class="statistics-card">
-            <h3>📈 Team Statistics</h3>
+            <h3>📈 {% trans "Team Statistics" %}</h3>
             <div class="stats-grid">
                 <div class="stat-bar">
                     <div class="stat-bar-header">
-                        <span class="stat-bar-label">Total Completed</span>
+                        <span class="stat-bar-label">{% trans "Total Completed" %}</span>
                         <span class="stat-bar-value green">{{ tasks_count.done }}</span>
                     </div>
                     <div class="stat-bar-track">
@@ -68,7 +69,7 @@
                 </div>
                 <div class="stat-bar">
                     <div class="stat-bar-header">
-                        <span class="stat-bar-label">Total Tasks</span>
+                        <span class="stat-bar-label">{% trans "Total Tasks" %}</span>
                         <span class="stat-bar-value orange">{{ tasks_count.total }}</span>
                     </div>
                     <div class="stat-bar-track">
@@ -77,7 +78,7 @@
                 </div>
                 <div class="stat-bar">
                     <div class="stat-bar-header">
-                        <span class="stat-bar-label">In Progress</span>
+                        <span class="stat-bar-label">{% trans "In Progress" %}</span>
                         <span class="stat-bar-value blue">{{ tasks_count.in_progress }}</span>
                     </div>
                     <div class="stat-bar-track">
@@ -89,7 +90,7 @@
 
         <div class="main-layout">
             <section class="projects-section">
-                <h2>Projects</h2>
+                <h2>{% trans "Projects" %}</h2>
                 {% if team.projects.all %}
                     <div class="projects-list">
                         {% for project in team.projects.all %}
@@ -100,7 +101,7 @@
                                 </div>
                                 <div class="project-info">
                                     <h3>{{ project.name }}</h3>
-                                    <p class="project-created">Created: {{ project.created_at|date:"SHORT_DATE_FORMAT" }}</p>
+                                    <p class="project-created">{% blocktranslate with date=project.created_at|date:"SHORT_DATE_FORMAT" %}Created: {{ date }}{% endblocktranslate %}</p>
                                 </div>
                             </div>
                         </div>
@@ -109,13 +110,13 @@
                 {% else %}
                     <div class="empty-state">
                         <div class="empty-state-icon">📁</div>
-                        <p>No projects yet</p>
-                        <span>Create your first project to get started</span>
+                        <p>{% trans "No projects yet" %}</p>
+                        <span>{% trans "Create your first project to get started" %}</span>
                     </div>
                 {% endif %}
             </section>
             <section class="members-section">
-                <h2>Team Members</h2>
+                <h2>{% trans "Team Members" %}</h2>
                 <div class="members-list">
                     {% for member in members %}
                     <div class="member-card{% if request.user == member.user %} current-user{% endif %}">
@@ -132,15 +133,15 @@
                             <div class="member-info">
                                 <h3>{{ member.user.username }}</h3>
                                 <p class="member-role">{{ member.get_role_display }}</p>
-                                <p class="member-joined">Joined: {{ member.joined_at|date:"SHORT_DATE_FORMAT" }}</p>
+                                <p class="member-joined">{% blocktranslate with date=member.joined_at|date:"SHORT_DATE_FORMAT" %}Joined: {{ date }}{% endblocktranslate %}</p>
                                 <div class="member-stats">
                                     <div class="member-stat">
                                         <div class="member-stat-value">{{ member.completed_tasks }}</div>
-                                        <div class="member-stat-label">Completed</div>
+                                        <div class="member-stat-label">{% trans "Completed" %}</div>
                                     </div>
                                     <div class="member-stat">
                                         <div class="member-stat-value">{{ member.active_tasks }}</div>
-                                        <div class="member-stat-label">Active</div>
+                                        <div class="member-stat-label">{% trans "Active" %}</div>
                                     </div>
                                 </div>
                             </div>

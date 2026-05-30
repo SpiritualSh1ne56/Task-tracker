@@ -1,6 +1,7 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Projects | TaskTracker{% endblock %}
+{% block title %}{% trans "Projects" %} | TaskTracker{% endblock %}
 
 {% block content %}
     <style>
@@ -89,10 +90,10 @@
 
     <section class="screen-pill">
         <div>
-            <strong>Projects</strong>
-            <span>{{ project_count }} project{{ project_count|pluralize }} in your teams.</span>
+            <strong>{% trans "Projects" %}</strong>
+            <span>{% blocktranslate count count=project_count %}{{ count }} project in your teams.{% plural %}{{ count }} projects in your teams.{% endblocktranslate %}</span>
         </div>
-        <a class="button" href="{% url 'app:project-create' %}">New project</a>
+        <a class="button" href="{% url 'app:project-create' %}">{% trans "New project" %}</a>
     </section>
 
     {% if projects %}
@@ -111,10 +112,10 @@
 
                     <div class="project-meta">
                         <div>
-                            📋 <strong>{{ project.task_count }} task{{ project.task_count|pluralize }}</strong>
+                            📋 <strong>{% blocktranslate count count=project.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</strong>
                         </div>
                         <div>
-                            👤 <strong>{{ project.teamlead.user.username }}</strong> (teamlead)
+                            👤 <strong>{{ project.teamlead.user.username }}</strong> ({% trans "teamlead" %})
                         </div>
                     </div>
                 </article>
@@ -122,8 +123,8 @@
         </section>
     {% else %}
         <section class="window empty-state">
-            <strong>No projects yet.</strong>
-            <span>Create your first project to get started.</span>
+            <strong>{% trans "No projects yet." %}</strong>
+            <span>{% trans "Create your first project to get started." %}</span>
         </section>
     {% endif %}
 {% endblock %}

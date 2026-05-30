@@ -1,18 +1,19 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Join Team{% endblock %}
+{% block title %}{% trans "Join Team" %}{% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1>Join a Team</h1>
-    <p>Enter the invite code to join an existing team.</p>
+    <h1>{% trans "Join a Team" %}</h1>
+    <p>{% trans "Enter the invite code to join an existing team." %}</p>
     <form method="post">
         {% csrf_token %}
         <div class="form-group">
-            <label for="invite_code">Invite Code</label>
-            <input type="text" class="form-control spac" id="invite_code" name="invite_code" required placeholder="Enter invite code">
+            <label for="invite_code">{% trans "Invite Code" %}</label>
+            <input type="text" class="form-control spac" id="invite_code" name="invite_code" required placeholder="{% trans 'Enter invite code' %}">
         </div>
-        <button type="submit" class="btn btn-primary spac">Join Team</button>
+        <button type="submit" class="btn btn-primary spac">{% trans "Join Team" %}</button>
     </form>
 </div>
 {% endblock %}

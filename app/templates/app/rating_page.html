@@ -1,6 +1,7 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}My Account | TaskTracker{% endblock %}
+{% block title %}{% trans "Leaderboard" %} | TaskTracker{% endblock %}
 
 {% load static %}
 
@@ -9,13 +10,13 @@
         <!-- Page Header -->
         <header class="page-header">
             <h1 class="page-title">🏆 {{ pagename|default:"Leaderboard" }}</h1>
-            <p class="page-subtitle">Track your progress and compete with others</p>
+            <p class="page-subtitle">{% trans "Track your progress and compete with others" %}</p>
         </header>
 
         <!-- Tabs -->
         <div class="tabs-nav">
-            <button type="button" class="tab-btn active" data-tab="users">👥 Users ({{ user_count }})</button>
-            <button type="button" class="tab-btn" data-tab="teams">🏢 Teams ({{ team_count }})</button>
+            <button type="button" class="tab-btn active" data-tab="users">👥 {% trans "Users" %} ({{ user_count }})</button>
+            <button type="button" class="tab-btn" data-tab="teams">🏢 {% trans "Teams" %} ({{ team_count }})</button>
         </div>
 
         <!-- Users Ranking -->
@@ -36,16 +37,16 @@
                     <div class="leader-info">
                         <h3 class="leader-name">{{ user.name }}
                             {% if request.user.username == user.name or request.user.get_full_name == user.name %}
-                            <span class="badge-you">You</span>
+                            <span class="badge-you">{% trans "You" %}</span>
                             {% endif %}
                         </h3>
-                        <p class="leader-team">{{ user.team_name|default:"No team" }}</p>
+                        <p class="leader-team">{% if user.team_name %}{{ user.team_name }}{% else %}{% trans "No team" %}{% endif %}</p>
                     </div>
                 </div>
                 <div class="leader-stats">
                     <div class="leader-stat">
                         <div class="leader-stat-value">{{ user.level }}</div>
-                        <div class="leader-stat-label">Level</div>
+                        <div class="leader-stat-label">{% trans "Level" %}</div>
                     </div>
                     <div class="leader-stat">
                         <div class="leader-stat-value">{{ user.xp }}</div>
@@ -53,22 +54,22 @@
                     </div>
                     <div class="leader-stat">
                         <div class="leader-stat-value">{{ user.completed_tasks }}</div>
-                        <div class="leader-stat-label">Tasks</div>
+                        <div class="leader-stat-label">{% trans "Tasks" %}</div>
                     </div>
                 </div>
                 <div class="leader-badges">
                     {% if user.current_streak > 0 %}
-                    <span class="badge badge-streak">🔥 {{ user.current_streak }} days</span>
+                    <span class="badge badge-streak">🔥 {% blocktranslate count count=user.current_streak %}{{ count }} day{% plural %}{{ count }} days{% endblocktranslate %}</span>
                     {% endif %}
                     {% if user.completed_today > 0 %}
-                    <span class="badge badge-today">✅ {{ user.completed_today }} today</span>
+                    <span class="badge badge-today">✅ {% blocktranslate count count=user.completed_today %}{{ count }} today{% plural %}{{ count }} today{% endblocktranslate %}</span>
                     {% endif %}
                 </div>
             </div>
             {% empty %}
             <div class="ranking-grid" style="grid-column: span 3;">
                 <div class="leader-card" style="text-align: center; padding: 48px;">
-                    <p style="color: #64748b;">No active leaders yet</p>
+                    <p style="color: #64748b;">{% trans "No active leaders yet" %}</p>
                 </div>
             </div>
             {% endfor %}
@@ -87,7 +88,7 @@
                     </div>
                     <div class="leader-info">
                         <h3 class="leader-name">{{ team.name }}</h3>
-                        <p class="leader-team">{{ team.members_count }} members</p>
+                        <p class="leader-team">{% blocktranslate count count=team.members_count %}{{ count }} member{% plural %}{{ count }} members{% endblocktranslate %}</p>
                     </div>
                 </div>
                 <div class="leader-stats">
@@ -97,7 +98,7 @@
                     </div>
                     <div class="leader-stat">
                         <div class="leader-stat-value">{{ team.total_tasks }}</div>
-                        <div class="leader-stat-label">Tasks</div>
+                        <div class="leader-stat-label">{% trans "Tasks" %}</div>
                     </div>
                     <div class="leader-stat">
                         <div class="leader-stat-value">{{ team.avg_xp }}</div>
@@ -107,7 +108,7 @@
             </div>
             {% empty %}
             <div class="leader-card" style="text-align: center; padding: 48px; grid-column: span 3;">
-                <p style="color: #64748b;">No teams yet</p>
+                    <p style="color: #64748b;">{% trans "No teams yet" %}</p>
             </div>
             {% endfor %}
         </section>
@@ -115,19 +116,19 @@
         <!-- Info Section -->
         <section class="ranking-grid" style="grid-template-columns: 1fr;">
             <div class="info-card">
-                <h3>ℹ️ How points are earned</h3>
+                <h3>ℹ️ {% trans "How points are earned" %}</h3>
                 <div class="info-list">
                     <div class="info-item">
                         <span class="info-item-icon">📝</span>
-                        <span>Task completion: +{{ task_xp|default:"10" }} XP</span>
+                        <span>{% blocktranslate with xp=task_xp|default:"10" %}Task completion: +{{ xp }} XP{% endblocktranslate %}</span>
                     </div>
                     <div class="info-item">
                         <span class="info-item-icon">🔥</span>
-                        <span>Daily activity: streak bonuses</span>
+                        <span>{% trans "Daily activity: streak bonuses" %}</span>
                     </div>
                     <div class="info-item">
                         <span class="info-item-icon">🏆</span>
-                        <span>Achievements: additional XP</span>
+                        <span>{% trans "Achievements: additional XP" %}</span>
                     </div>
                     <div class="info-item">
                         <span class="info-item-icon">📈</span>

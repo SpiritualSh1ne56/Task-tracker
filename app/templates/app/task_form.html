@@ -1,4 +1,5 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
 {% block title %}{{ page_title }} | TaskTracker{% endblock %}
 
@@ -19,7 +20,7 @@
 
     <div class="editor-shell">
         <section class="form-card">
-            <div class="eyebrow">Task editor</div>
+            <div class="eyebrow">{% trans "Task editor" %}</div>
             <h1>{{ page_title }}</h1>
 
             <form method="post" style="display: grid; gap: 1rem; margin-top: 1rem;">
@@ -56,7 +57,7 @@
                         {{ form.xp_reward.errors }}
                     </div>
                     <div class="field">
-                        <label for="id_coins_reward">Монеты Coins</label>
+                        <label for="id_coins_reward">{% trans "Coins" %}</label>
                         {{ form.coins_reward }}
                         {% if form.coins_reward.help_text %}
                             <div class="helper">{{ form.coins_reward.help_text }}</div>
@@ -98,7 +99,7 @@
 
                 <div class="card-actions" style="flex-wrap: nowrap;">
                     <button type="submit">{{ submit_label }}</button>
-                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link" style="margin-bottom: 0;">Cancel</a>
+                    <a href="{% url 'app:project-detail' project.pk %}" class="text-link" style="margin-bottom: 0;">{% trans "Cancel" %}</a>
                 </div>
             </form>
         </section>

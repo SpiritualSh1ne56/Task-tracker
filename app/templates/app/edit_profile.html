@@ -1,6 +1,7 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Edit Profile | TaskTracker{% endblock %}
+{% block title %}{% trans "Edit Profile" %} | TaskTracker{% endblock %}
 
 {% load static %}
 {% block extra_css %}
@@ -12,8 +13,8 @@
     <main class="edit-profile-main">
         <div class="container">
             <div class="edit-profile-card glass-card">
-                <h1>Edit your profile</h1>
-                <p>Update your display name, bio, and GitHub link.</p>
+                <h1>{% trans "Edit your profile" %}</h1>
+                <p>{% trans "Update your display name, bio, and GitHub link." %}</p>
 
                 <form method="post" enctype="multipart/form-data" class="profile-form">
                     {% csrf_token %}
@@ -44,7 +45,7 @@
                     </div>
 
                     <div class="avatar-preview">
-                        <div class="preview-label">Current avatar</div>
+                        <div class="preview-label">{% trans "Current avatar" %}</div>
                         <img id="avatar-preview-img" src="{% if profile.avatar %}{{ profile.avatar.url }}{% endif %}" alt="{{ profile.display_name|default:request.user.username }}" style="{% if not profile.avatar %}display:none;{% endif %}">
                         <div id="avatar-preview-fallback" class="avatar-fallback" style="{% if profile.avatar %}display:none;{% endif %}">
                             {{ profile.display_name|default:request.user.username|slice:":2"|upper }}
@@ -57,10 +58,10 @@
                         {% if profile.avatar %}
                             <div class="avatar-clear-controls">
                                 <button type="button" class="btn btn-secondary avatar-clear-toggle" id="avatar-clear-toggle">
-                                    Clear avatar
+                                    {% trans "Clear avatar" %}
                                 </button>
                                 <div class="avatar-clear-note" id="avatar-clear-note" hidden>
-                                    Avatar will be removed after you click Save changes.
+                                    {% trans "Avatar will be removed after you click Save changes." %}
                                 </div>
                             </div>
                         {% endif %}
@@ -68,8 +69,8 @@
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Save changes</button>
-                        <a href="{% url 'account' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">{% trans "Save changes" %}</button>
+                        <a href="{% url 'account' %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
                     </div>
                 </form>
             </div>
@@ -129,12 +130,12 @@
             if (!clearCheckbox || !clearButton) return;
 
             if (clearCheckbox.checked) {
-                clearButton.textContent = 'Avatar will be cleared';
+                clearButton.textContent = '{% trans "Avatar will be cleared" %}';
                 clearButton.classList.add('btn-danger-soft');
                 if (clearNote) clearNote.hidden = false;
                 showFallback();
             } else {
-                clearButton.textContent = 'Clear avatar';
+                clearButton.textContent = '{% trans "Clear avatar" %}';
                 clearButton.classList.remove('btn-danger-soft');
                 if (clearNote) clearNote.hidden = true;
             }

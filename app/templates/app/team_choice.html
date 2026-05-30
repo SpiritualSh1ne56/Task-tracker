@@ -1,58 +1,59 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Dashboard | TaskTracker{% endblock %}
+{% block title %}{% trans "Dashboard" %} | TaskTracker{% endblock %}
 
 {% block content %}
     <section class="screen-pill">
         <div>
-            <strong>Hello, {{ request.user.username }}</strong>
-            <span>Welcome! Choose a team to start managing tasks.</span>
+            <strong>{% blocktranslate with username=request.user.username %}Hello, {{ username }}{% endblocktranslate %}</strong>
+            <span>{% trans "Welcome! Choose a team to start managing tasks." %}</span>
         </div>
     </section>
 
     <section class="metrics-row">
         <article class="mini-stat">
             <strong>0</strong>
-            <span>Total</span>
+            <span>{% trans "Total" %}</span>
         </article>
         <article class="mini-stat">
             <strong>0</strong>
-            <span>To do</span>
+            <span>{% trans "To do" %}</span>
         </article>
         <article class="mini-stat">
             <strong>0</strong>
-            <span>In progress</span>
+            <span>{% trans "In progress" %}</span>
         </article>
         <article class="mini-stat">
             <strong>0</strong>
-            <span>Done</span>
+            <span>{% trans "Done" %}</span>
         </article>
         <article class="mini-stat">
             <strong>0</strong>
-            <span>Overdue</span>
+            <span>{% trans "Overdue" %}</span>
         </article>
     </section>
 
     <section class="panel-grid">
         <article class="window">
-            <div class="eyebrow">Get started</div>
-            <h2>Choose your team</h2>
+            <div class="eyebrow">{% trans "Get started" %}</div>
+            <h2>{% trans "Choose your team" %}</h2>
             <div class="row">
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-body">
-                            <h5 class="card-title">Create Your Team</h5>
-                            <p class="card-text">Build a new team from scratch and invite members.</p>
-                            <a href="{% url 'app:team_create' %}" class="button">Create Team</a>
+                            <h5 class="card-title">{% trans "Create Your Team" %}</h5>
+                            <p class="card-text">{% trans "Build a new team from scratch and invite members." %}</p>
+                            <a href="{% url 'app:team_create' %}" class="button">{% trans "Create Team" %}</a>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-body">
-                            <h5 class="card-title">Join Existing Team</h5>
-                            <p class="card-text">Enter an invite code to join a team.</p>
-                            <a href="{% url 'app:team_join' %}" class="button">Join Team</a>
+                            <h5 class="card-title">{% trans "Join Existing Team" %}</h5>
+                            <p class="card-text">{% trans "Enter an invite code to join a team." %}</p>
+                            <a href="{% url 'app:team_join' %}" class="button">{% trans "Join Team" %}</a>
                         </div>
                     </div>
                 </div>
@@ -60,11 +61,11 @@
         </article>
 
         <article class="window">
-            <div class="eyebrow">Welcome</div>
+            <div class="eyebrow">{% trans "Welcome" %}</div>
             <h2>TaskTracker</h2>
             <div class="empty-state">
-                <h2>Ready to collaborate?</h2>
-                <p>Join or create a team to start creating tasks and projects.</p>
+                <h2>{% trans "Ready to collaborate?" %}</h2>
+                <p>{% trans "Join or create a team to start creating tasks and projects." %}</p>
             </div>
         </article>
     </section>

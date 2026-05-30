@@ -1,14 +1,15 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Log in | TaskTracker{% endblock %}
+{% block title %}{% trans "Log in" %} | TaskTracker{% endblock %}
 
 {% block content %}
     <section class="editor-shell">
         <div class="screen-pill">
             <div>
-                <span class="eyebrow">Account</span>
-                <strong>Log in to your workspace</strong>
-                <span>Use the account you create during registration.</span>
+                <span class="eyebrow">{% trans "Account" %}</span>
+                <strong>{% trans "Log in to your workspace" %}</strong>
+                <span>{% trans "Use the account you create during registration." %}</span>
             </div>
         </div>
 
@@ -18,19 +19,19 @@
                 {{ form.non_field_errors }}
 
                 <div class="field">
-                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <label for="{{ form.username.id_for_label }}">{% trans "Username" %}</label>
                     {{ form.username }}
                     {{ form.username.errors }}
                 </div>
 
                 <div class="field">
-                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <label for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
                     <div class="password-field">
                         {{ form.password }}
                         <button
                             type="button"
                             class="password-toggle"
-                            aria-label="Show password"
+                            aria-label="{% trans 'Show password' %}"
                             aria-pressed="false"
                             data-password-toggle
                         >
@@ -52,12 +53,12 @@
                     <input type="hidden" name="next" value="{{ next }}">
                 {% endif %}
 
-                <button type="submit">Log in</button>
+                <button type="submit">{% trans "Log in" %}</button>
             </form>
 
             <p class="helper">
-                No account yet?
-                <a href="{% url 'register' %}" class="text-link">Create one here</a>.
+                {% trans "No account yet?" %}
+                <a href="{% url 'register' %}" class="text-link">{% trans "Create one here" %}</a>.
             </p>
         </div>
     </section>

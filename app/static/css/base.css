@@ -338,6 +338,33 @@ button.danger {
   max-height: 300px;
 }
 
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.language-switcher button {
+  min-height: auto;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.language-switcher button.active {
+  background: white;
+  color: #8b5cf6;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
 }
@@ -698,4 +725,49 @@ textarea {
 
 .spac {
   margin: 0.8rem 0;
+}
+
+/* Small language buttons */
+.nav-auth .language-switcher {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+}
+
+/* base style */
+.nav-auth .language-switcher > button {
+    appearance: none;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 9px;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.nav-auth .language-switcher > button.active,
+.nav-auth .language-switcher > button:disabled {
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: default;
+    opacity: 0.65;
+    transform: none;
+}
+
+.nav-auth .language-switcher > button:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.nav-auth .language-switcher > button:not(.active):not(:disabled) {
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    color: white;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+    cursor: pointer;
 }

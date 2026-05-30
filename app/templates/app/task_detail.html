@@ -1,19 +1,20 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
 {% block title %}{{ task.title }} | TaskTracker{% endblock %}
 
 {% block content %}
     <article class="window">
         <div class="task-actions" style="display: flex; justify-content: space-between; gap: 1rem;">
-            <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">Back to project</a>
+            <a class="text-link" href="{% url 'app:project-detail' task.project.pk %}">{% trans "Back to project" %}</a>
             <div style="display: flex; gap: 1rem;">
                 {% for m in request.user.team_memberships.all %}
                     {% if m.team == project.team %}
                         {% if m.role == "owner" or m.pk == project.teamlead_id %}
                             {% if task.status != 'done' %}
-                                <a class="text-link" href="{% url 'app:task-update' task.pk %}">Edit</a>
+                                <a class="text-link" href="{% url 'app:task-update' task.pk %}">{% trans "Edit" %}</a>
                             {% endif %}
-                            <a class="text-link" href="{% url 'app:task-delete' task.pk %}">Delete</a>
+                            <a class="text-link" href="{% url 'app:task-delete' task.pk %}">{% trans "Delete" %}</a>
                         {% endif %}
                     {% endif %}
                 {% endfor %}
@@ -23,9 +24,9 @@
         
         <div class="detail-header">
             <div>
-                <div class="eyebrow">Task detail</div>
+                <div class="eyebrow">{% trans "Task detail" %}</div>
                 <h1>{{ task.title }}</h1>
-                <p class="helper">Last updated {{ task.updated_at|date:"M j, Y H:i" }}</p>
+                <p class="helper">{% blocktranslate with date=task.updated_at|date:"M j, Y H:i" %}Last updated {{ date }}{% endblocktranslate %}</p>
             </div>
             <div class="task-meta">
                 <span class="chip status-{{ task.status }}">{{ task.get_status_display }}</span>
@@ -34,11 +35,11 @@
         </div>
         <section class="detail-layout">
             <aside class="aside-card">
-                <div class="eyebrow">Info</div>
+                <div class="eyebrow">{% trans "Info" %}</div>
                 <div class="meta-grid">
                     <div class="meta-row">
                         <div class="meta-item">
-                            <span>Created</span>
+                            <span>{% trans "Created" %}</span>
                             <strong>{{ task.created_at|date:"M j, Y" }}</strong>
                         </div>
                         <div class="meta-item">
@@ -48,37 +49,37 @@
                     </div>
                     <div class="meta-row">
                         <div class="meta-item">
-                            <span>Coins</span>
+                            <span>{% trans "Coins" %}</span>
                             <strong>🪙 {{ task.coins_reward|default:0 }}</strong>
                         </div>
                         <div class="meta-item">
-                            <span>Due date</span>
-                            <strong>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</strong>
+                            <span>{% trans "Due date" %}</span>
+                            <strong>{% if task.due_date %}{{ task.due_date|date:"M j, Y" }}{% else %}{% trans "Not set" %}{% endif %}</strong>
                         </div>
                     </div>
                     {% if task.assignee and request.user != task.assignee.user %}
                         <div class="meta-row">
                             <div class="meta-item">
-                                <span>Assignee</span>
+                                <span>{% trans "Assignee" %}</span>
                                 <strong>{{ task.assignee.user.username }}</strong>
                             </div>
                         </div>
                     {% endif %}
                     {% if task.is_overdue %}
                         <div class="meta-item">
-                            <span>State</span>
-                            <strong>Overdue</strong>
+                            <span>{% trans "State" %}</span>
+                            <strong>{% trans "Overdue" %}</strong>
                         </div>
                     {% endif %}
                 </div>
             </aside>
 
             <section class="detail-block">
-                <div class="eyebrow">Description</div>
+                <div class="eyebrow">{% trans "Description" %}</div>
                 {% if task.description %}
                     <p class="detail-copy">{{ task.description }}</p>
                 {% else %}
-                    <p class="detail-copy">This task does not have a description yet.</p>
+                    <p class="detail-copy">{% trans "This task does not have a description yet." %}</p>
                 {% endif %}
             </section>
         </section>
