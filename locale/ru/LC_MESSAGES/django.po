@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: TaskTracker\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-30 09:08+0000\n"
+"POT-Creation-Date: 2026-05-30 19:42+0000\n"
 "PO-Revision-Date: 2026-05-30 08:10+0000\n"
 "Last-Translator: TaskTracker Team\n"
 "Language-Team: Russian\n"
@@ -190,7 +190,7 @@ msgstr "Проект"
 
 #: app/models.py:159 app/templates/app/base.html:62
 #: app/templates/app/project_list.html:4 app/templates/app/project_list.html:93
-#: app/templates/app/team.html:93
+#: app/templates/app/team.html:92
 msgid "Projects"
 msgstr "Проекты"
 
@@ -299,7 +299,7 @@ msgid "no bio"
 msgstr "нет описания"
 
 #: app/templates/app/account.html:55 app/templates/app/account.html:240
-#: app/templates/app/team.html:72
+#: app/templates/app/team.html:71
 msgid "Total Tasks"
 msgstr "Всего задач"
 
@@ -390,11 +390,11 @@ msgstr "Пик:"
 msgid "Activity Summary"
 msgstr "Сводка активности"
 
-#: app/templates/app/account.html:244 app/templates/app/team.html:140
+#: app/templates/app/account.html:244 app/templates/app/team.html:139
 msgid "Completed"
 msgstr "Выполнено"
 
-#: app/templates/app/account.html:248 app/templates/app/team.html:81
+#: app/templates/app/account.html:248 app/templates/app/team.html:80
 msgid "In Progress"
 msgstr "В работе"
 
@@ -477,7 +477,7 @@ msgid "Current avatar"
 msgstr "Текущий аватар"
 
 #: app/templates/app/edit_profile.html:61
-#: app/templates/app/edit_profile.html:138
+#: app/templates/app/edit_profile.html:135
 msgid "Clear avatar"
 msgstr "Очистить аватар"
 
@@ -500,7 +500,7 @@ msgstr "Сохранить изменения"
 msgid "Cancel"
 msgstr "Отмена"
 
-#: app/templates/app/edit_profile.html:133
+#: app/templates/app/edit_profile.html:130
 msgid "Avatar will be cleared"
 msgstr "Аватар будет очищен"
 
@@ -790,6 +790,11 @@ msgstr "Состояние"
 msgid "This task does not have a description yet."
 msgstr "У этой задачи пока нет описания."
 
+#: app/templates/app/task_detail.html:181
+msgid ""
+"This task does not have a description yet. Add it, and I will help you analyze the task, highlight the main points, and suggest the next steps."
+msgstr "У этой задачи пока нет описания. Добавь его, и я помогу разобрать задачу, выделить главное и предложить следующие шаги.v"
+
 #: app/templates/app/task_form.html:23
 msgid "Task editor"
 msgstr "Редактор задачи"
@@ -816,42 +821,42 @@ msgstr "Редактировать команду"
 msgid "Remove all other members to enable deletion"
 msgstr "Удалите остальных участников, чтобы включить удаление"
 
-#: app/templates/app/team.html:41 app/templates/app/team.html:49
+#: app/templates/app/team.html:41 app/templates/app/team.html:48
 #: app/templates/app/team_delete_confirm.html:4
 msgid "Delete Team"
 msgstr "Удалить команду"
 
-#: app/templates/app/team.html:59
+#: app/templates/app/team.html:58
 msgid "Team Statistics"
 msgstr "Статистика команды"
 
-#: app/templates/app/team.html:63
+#: app/templates/app/team.html:62
 msgid "Total Completed"
 msgstr "Всего выполнено"
 
-#: app/templates/app/team.html:104
+#: app/templates/app/team.html:103
 #, python-format
 msgid "Created: %(date)s"
 msgstr "Создано: %(date)s"
 
-#: app/templates/app/team.html:113
+#: app/templates/app/team.html:112
 msgid "No projects yet"
 msgstr "Проектов пока нет"
 
-#: app/templates/app/team.html:114
+#: app/templates/app/team.html:113
 msgid "Create your first project to get started"
 msgstr "Создайте первый проект, чтобы начать"
 
-#: app/templates/app/team.html:119
+#: app/templates/app/team.html:118
 msgid "Team Members"
 msgstr "Участники команды"
 
-#: app/templates/app/team.html:136
+#: app/templates/app/team.html:135
 #, python-format
 msgid "Joined: %(date)s"
 msgstr "Вступил: %(date)s"
 
-#: app/templates/app/team.html:144
+#: app/templates/app/team.html:143
 msgid "Active"
 msgstr "Активные"
 

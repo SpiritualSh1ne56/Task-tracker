@@ -178,6 +178,7 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    {% trans "This task does not have a description yet. Add it, and I will help you analyze the task, highlight the main points, and suggest the next steps." as empty_description_ai_message %}
     <script>
         const API_BASE = window.location.origin + '/api';
 
@@ -193,7 +194,7 @@
                 : '';
 
             if (!description) {
-                showResponse('У этой задачи пока нет описания. Добавь его, и я помогу разобрать задачу, выделить главное и предложить следующие шаги.');
+                showResponse('{{ empty_description_ai_message|escapejs }}');
                 loading.style.display = 'none';
                 response.style.display = 'block';
                 return;
