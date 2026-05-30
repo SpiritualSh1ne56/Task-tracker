@@ -44,7 +44,6 @@
                             <a
                                 href="{% url 'app:team-delete' %}"
                                 class="text-link"
-                                style="border:1px solid rgba(139,92,246,0.12); padding:8px 12px; border-radius:8px; background:white; display:inline-block;"
                             >
                                 {% trans "Delete Team" %}
                             </a>
@@ -184,33 +183,6 @@
         /* Header */
         .page-header {
             padding: 24px 0;
-        }
-
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 10px;
-            background: white;
-            color: #8b5cf6;
-            font-size: 14px;
-            font-weight: 500;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-bottom: 20px;
-        }
-
-        .back-btn:hover {
-            background: rgba(139, 92, 246, 0.05);
-            border-color: #8b5cf6;
-        }
-
-        .back-btn svg {
-            width: 16px;
-            height: 16px;
         }
 
         /* Team Hero Card */
@@ -604,21 +576,21 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 10px 20px;
+            padding: 12px 24px;
             border: none;
-            border-radius: 10px;
-            background: var(--gradient-primary);
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--violet), var(--pink));
             color: white;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.25);
         }
 
         .btn-message:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.35);
+            color: white;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
         }
 
         .btn-message svg {
@@ -630,19 +602,21 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 10px 20px;
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 10px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
             background: white;
-            color: #8b5cf6;
-            font-size: 13px;
-            font-weight: 500;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
         .btn-call:hover {
-            background: rgba(139, 92, 246, 0.05);
+            background: #f8fafc;
+            color: #8b5cf6;
         }
 
         .btn-call svg {

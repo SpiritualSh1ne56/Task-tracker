@@ -75,13 +75,162 @@
             </aside>
 
             <section class="detail-block">
-                <div class="eyebrow">{% trans "Description" %}</div>
+                <div class="eyebrow">{% trans "Description" %} <button id="askAiBtn" class="primary" style="margin-left: 0.5rem;">Ask AI</button></div>
                 {% if task.description %}
-                    <p class="detail-copy">{{ task.description }}</p>
+                    <p class="detail-copy" id="description" data-empty="0">{{ task.description }}</p>
                 {% else %}
-                    <p class="detail-copy">{% trans "This task does not have a description yet." %}</p>
+                    <p class="detail-copy" id="description" data-empty="1">{% trans "This task does not have a description yet." %}</p>
                 {% endif %}
             </section>
         </section>
+        <section id="aiResponse" class="detail-block" style="margin-top:1rem; display: none;">
+            <div class="eyebrow">TaskTracker AI</div>
+            <div class="detail-copy markdown-body" id="response"></div>
+        </section>
+        <section id="aiLoading" class="detail-block" style="margin-top:1rem; display: none;">
+            <div class="eyebrow">AI is thinking</div>
+            <div class="loading-spinner">
+                <div class="spinner-dot"></div>
+                <div class="spinner-dot"></div>
+                <div class="spinner-dot"></div>
+            </div>
+        </section>
     </article>
+    <style>
+        .markdown-body {
+            line-height: 1.7;
+        }
+
+        .markdown-body h1,
+        .markdown-body h2,
+        .markdown-body h3 {
+            margin: 1rem 0 0.5rem;
+            color: var(--text, #25243d);
+        }
+
+        .markdown-body p {
+            margin: 0.5rem 0;
+        }
+
+        .markdown-body ul,
+        .markdown-body ol {
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .markdown-body code {
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.4rem;
+            background: rgba(139, 92, 246, 0.12);
+        }
+
+        .markdown-body pre {
+            padding: 1rem;
+            overflow-x: auto;
+            border-radius: 1rem;
+            background: rgba(30, 30, 50, 0.06);
+        }
+
+        .markdown-body pre code {
+            padding: 0;
+            background: transparent;
+        }
+
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .markdown-body th,
+        .markdown-body td {
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+        }
+
+        .markdown-body th {
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .loading-spinner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1.5rem 0;
+        }
+        .spinner-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--accent, #6366f1);
+            animation: spinner-bounce 1.4s ease-in-out infinite both;
+        }
+        .spinner-dot:nth-child(1) { animation-delay: -0.32s; }
+        .spinner-dot:nth-child(2) { animation-delay: -0.16s; }
+        .spinner-dot:nth-child(3) { animation-delay: 0s; }
+        @keyframes spinner-bounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <script>
+        const API_BASE = window.location.origin + '/api';
+
+        document.getElementById('askAiBtn').addEventListener('click', async function() {
+            var loading = document.getElementById('aiLoading');
+            var response = document.getElementById('aiResponse');
+            loading.style.display = 'block';
+            response.style.display = 'none';
+
+            const descEl = document.getElementById('description');
+            const description = descEl && descEl.dataset.empty !== '1'
+                ? descEl.textContent.trim()
+                : '';
+
+            if (!description) {
+                showResponse('У этой задачи пока нет описания. Добавь его, и я помогу разобрать задачу, выделить главное и предложить следующие шаги.');
+                loading.style.display = 'none';
+                response.style.display = 'block';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/llm/invoke/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: description })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showResponse(data.answer);
+                } else {
+                    showResponse('Error:\n' + JSON.stringify(data, null, 2));
+                }
+            } catch (error) {
+                showResponse('Network error:\n' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                response.style.display = 'block';
+            }
+        });
+
+        function showResponse(message) {
+            const responseEl = document.getElementById('response');
+
+            marked.setOptions({
+                gfm: true,
+                breaks: true
+            });
+
+            const html = marked.parse(message || '');
+            responseEl.innerHTML = DOMPurify.sanitize(html);
+        }
+    </script>
 {% endblock %}

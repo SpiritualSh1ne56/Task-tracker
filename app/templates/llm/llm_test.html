@@ -107,6 +107,17 @@
 
     <script>
         const API_BASE = window.location.origin + '/api';
+
+        /* sendBtn.addEventListener(
+            "click",
+            processLoadLLM(),
+        );
+
+        async function processLoadLLM() {
+
+            await sendRequest();
+
+        } */
         
         async function sendRequest() {
             const prompt = document.getElementById('prompt').value.trim();
