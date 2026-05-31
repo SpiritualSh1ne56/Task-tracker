@@ -1,22 +1,23 @@
 {% extends "app/base.html" %}
+{% load i18n %}
 
-{% block title %}Shop | TaskTracker{% endblock %}
+{% block title %}{% trans "Shop" %} | TaskTracker{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="page-header">
-        <h1 class="page-title">🛒 Shop</h1>
-        <p class="page-subtitle">Customise your experience with themes</p>
+        <h1 class="page-title">🛒 {% trans "Shop" %}</h1>
+        <p class="page-subtitle">{% trans "Customise your experience with themes" %}</p>
     </div>
 
     <div class="coins-display">
         <span class="coins-icon">🪙</span>
         <span class="coins-amount">{{ coins }}</span>
-        <span class="coins-label">coins available</span>
+        <span class="coins-label">{% trans "coins available" %}</span>
     </div>
 
     <section class="shop-section">
-        <h2 class="section-title">Available themes</h2>
+        <h2 class="section-title">{% trans "Available themes" %}</h2>
         <div class="shop-grid">
             {% for entry in items_data %}
             <div class="shop-card {% if entry.owned %}owned{% endif %}">
@@ -30,20 +31,20 @@
 
                 <div class="shop-card-footer">
                     {% if entry.is_active %}
-                        <span class="active-badge">Active</span>
+                        <span class="active-badge">{% trans "Active" %}</span>
                     {% elif entry.owned %}
                         <form method="post" style="margin:0">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="activate">
                             <input type="hidden" name="item_id" value="{{ entry.user_style_id }}">
-                            <button type="submit" class="btn-activate">Activate</button>
+                            <button type="submit" class="btn-activate">{% trans "Activate" %}</button>
                         </form>
                     {% elif entry.item.price == 0 %}
                         <form method="post" style="margin:0">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="buy">
                             <input type="hidden" name="item_id" value="{{ entry.item.id }}">
-                            <button type="submit" class="btn-free">Get free</button>
+                            <button type="submit" class="btn-free">{% trans "Get free" %}</button>
                         </form>
                     {% else %}
                         <form method="post" style="margin:0">
