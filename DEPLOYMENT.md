@@ -160,48 +160,6 @@ sudo systemctl reload nginx
 sudo systemctl status nginx
 ```
 
-## Автоматизированное обновление проекта
-
-Для воспроизводимого развёртывания используется скрипт `scripts/deploy.sh`.
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-cd /home/site1/app/tasktracker
-
-git pull
-
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-
-python manage.py migrate
-python manage.py collectstatic --noinput
-python manage.py compilemessages || true
-
-sudo systemctl restart tasktracker
-sudo systemctl reload nginx
-
-python manage.py check
-```
-
-Скрипт выполняет основные действия развёртывания:
-
-* получает новую версию проекта из git;
-* устанавливает зависимости;
-* применяет миграции базы данных;
-* собирает статические файлы;
-* компилирует переводы;
-* перезапускает Gunicorn-сервис;
-* перезагружает Nginx;
-* проверяет корректность Django-проекта.
-
-Запуск:
-
-```bash
-bash scripts/deploy.sh
-```
-
 ## Проверка работоспособности
 
 После развёртывания выполняются команды:
