@@ -1,3 +1,4 @@
+import logging
 import math
 from collections import defaultdict
 
@@ -29,6 +30,8 @@ from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievemen
 from django.contrib.auth import logout as auth_logout
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
+
+logger = logging.getLogger(__name__)
 
 BOARD_COLUMNS = (
     {
@@ -260,9 +263,11 @@ def team_create(request):
                         role=TeamMember.Role.OWNER,
                     )
                     check_member_achievements(membership)
+                logger.info("Team %s created by user %s", team.pk, request.user.pk)
                 messages.success(request, _('Team "%(name)s" created successfully.') % {"name": team.name})
                 return redirect("app:home")
             except DATABASE_ERRORS:
+                logger.exception("Could not create team for user %s", request.user.pk)
                 messages.error(request, _("Could not create the team right now. Please try again."))
         else:
             messages.error(request, _("Team name is required."))
@@ -292,11 +297,14 @@ def team_join(request):
                         role=TeamMember.Role.MEMBER,
                     )
                     check_member_achievements(membership)
+                    logger.info("User %s joined team %s", request.user.pk, team.pk)
                     messages.success(request, _('Successfully joined team "%(name)s".') % {"name": team.name})
                     return redirect("app:home")
             except Team.DoesNotExist:
+                logger.warning("Invalid invite code used by user %s", request.user.pk)
                 messages.error(request, _("Invalid invite code."))
             except DATABASE_ERRORS:
+                logger.exception("Could not join team for user %s", request.user.pk)
                 messages.error(request, _("Could not join the team right now. Please try again."))
         else:
             messages.error(request, _("Invite code is required."))
@@ -445,6 +453,7 @@ def project_create(request):
                 project.teamlead = membership
                 project.save()
                 check_member_achievements(membership)
+                logger.info("Project %s created by user %s in team %s", project.pk, request.user.pk, membership.team_id)
                 messages.success(request, _('Project "%(name)s" created successfully.') % {"name": project.name})
                 return redirect("app:project-detail", pk=project.pk)
         except DATABASE_ERRORS:
@@ -474,6 +483,7 @@ def project_detail(request, pk):
         project = get_object_or_404(Project.objects.select_related("team", "teamlead__user"), pk=pk)
         membership = request.user.team_memberships.filter(team=project.team).first()
         if membership is None:
+            logger.warning("Forbidden project access: user=%s project=%s", request.user.pk, project.pk)
             messages.error(request, _("You don't have access to this project."))
             return redirect("app:project-list")
 
@@ -521,6 +531,7 @@ def project_update(request, pk):
         return _database_unavailable_response(request, "app:project-list")
 
     if membership.team_id != project.team_id:
+        logger.warning("Forbidden project access: user=%s project=%s", request.user.pk, project.pk)
         messages.error(request, _("You don't have access to this project."))
         return redirect("app:project-list")
 
@@ -529,6 +540,7 @@ def project_update(request, pk):
         or membership.pk == project.teamlead_id
     )
     if not can_edit_project:
+        logger.warning("Forbidden project edit: user=%s project=%s", request.user.pk, project.pk)
         messages.error(request, _("Only the team owner or project lead can edit this project."))
         return redirect("app:project-detail", pk=project.pk)
 
@@ -537,6 +549,7 @@ def project_update(request, pk):
             form = ProjectForm(request.POST, instance=project)
             if form.is_valid():
                 form.save()
+                logger.info("Project %s updated by user %s", project.pk, request.user.pk)
                 messages.success(request, _('Project "%(name)s" updated successfully.') % {"name": project.name})
                 return redirect("app:project-detail", pk=project.pk)
         except DATABASE_ERRORS:
@@ -579,9 +592,11 @@ def task_create(request):
         try:
             project = get_object_or_404(Project.objects.select_related("team"), pk=project_id)
             if project.team != membership.team:
+                logger.warning("Forbidden project access: user=%s project=%s", request.user.pk, project.pk)
                 messages.error(request, _("You don't have access to this project."))
                 return redirect("app:project-list")
         except DATABASE_ERRORS:
+            logger.exception("Could not load project %s for user %s", project_id, request.user.pk)
             messages.error(request, _("Could not load project."))
             return redirect("app:project-list")
     
@@ -590,6 +605,7 @@ def task_create(request):
         or membership.pk == project.teamlead_id
     )
     if not can_create_task:
+        logger.warning("Forbidden task create: user=%s project=%s", request.user.pk, project_id)
         messages.error(request, _("Only the team owner or project lead can create tasks."))
         return redirect("app:project-detail", pk=project_id)
 
@@ -605,6 +621,7 @@ def task_create(request):
                 task.coins_reward = task.xp_reward // 10
                 task.save()
                 check_member_achievements(membership)
+                logger.info("Task %s created by user %s in project %s", task.pk, request.user.pk, task.project_id)
                 messages.success(request, _('Task "%(title)s" created successfully.') % {"title": task.title})
                 if project:
                     return redirect("app:project-detail", pk=project.pk)
@@ -636,6 +653,7 @@ def task_update(request, pk):
         return _database_unavailable_response(request)
 
     if request.method == "POST":
+        logger.debug("Task update payload: %s", request.POST.dict())
         try:
             form = TaskForm(request.POST, instance=task, team=membership.team, user=request.user)
             if form.is_valid() and task.status != Task.Status.DONE:
@@ -646,9 +664,11 @@ def task_update(request, pk):
                 task.assignee = form.cleaned_data["assignee"]
                 task.coins_reward = task.xp_reward // 10
                 task.save()
+                logger.info("Task %s updated by user %s", task.pk, request.user.pk)
                 messages.success(request, _("Task updated successfully."))
                 return redirect(task)
             else:
+                logger.warning("Completed task edit attempt: user=%s task=%s", request.user.pk, task.pk)
                 messages.error(request, _("Cannot edit a completed task."))
         except DATABASE_ERRORS:
             return _database_unavailable_response(request)
@@ -673,12 +693,21 @@ def task_move(request, pk):
         allowed_target = _advance_target_status(task.status)
 
         if target_status != allowed_target:
+            logger.warning(
+                "Invalid task move: user=%s task=%s from=%s target=%s allowed=%s",
+                request.user.pk,
+                task.pk,
+                task.status,
+                target_status,
+                allowed_target,
+            )
             return JsonResponse(
                 {"error": _("Tasks can only be moved forward to the next column.")},
                 status=400,
             )
         membership = request.user.team_memberships.filter(team=task.team).first()
         if membership and membership.role == TeamMember.Role.OWNER and task.assignee != membership:
+            logger.warning("Forbidden task move: user=%s task=%s", request.user.pk, task.pk)
             return JsonResponse(
                 {"error": _("Only task assignees can move tasks.")},
                 status=403
@@ -690,10 +719,13 @@ def task_move(request, pk):
             task.completed_at = timezone.now()
             task.save(update_fields=["status", "completed_at", "updated_at"])
             _award_task_completion(task, request.user)
+            logger.info("Task %s completed by user %s", task.pk, request.user.pk)
             messages.success(request, _('"%(title)s" completed successfully.') % {"title": task.title})
         else:
             task.save(update_fields=["status", "updated_at"])
+            logger.info("Task %s moved to %s by user %s", task.pk, task.status, request.user.pk)
     except DATABASE_ERRORS:
+        logger.exception("Could not move task %s by user %s", pk, request.user.pk)
         return JsonResponse({"error": _("Database tables are not ready yet.")}, status=503)
 
     return JsonResponse(
@@ -717,7 +749,9 @@ def task_delete(request, pk):
     if request.method == "POST":
         try:
             task_title = task.title
+            task_id = task.pk
             task.delete()
+            logger.info("Task %s deleted by user %s", task_id, request.user.pk)
             messages.success(request, _('Task "%(title)s" was deleted.') % {"title": task_title})
             return redirect("app:project-detail", pk=task.project.pk)
         except DATABASE_ERRORS:
@@ -1089,7 +1123,9 @@ def team_member_remove_confirm(request, member_id):
         if action == "confirm":
             try:
                 username = member.user.username
+                member_id = member.pk
                 member.delete()
+                logger.info("Member %s removed from team %s by user %s", member_id, team.pk, request.user.pk)
                 messages.success(request, _('Member "%(username)s" removed from the team.') % {"username": username})
                 return redirect("app:team-edit")
             except DATABASE_ERRORS:
@@ -1124,7 +1160,9 @@ def team_delete(request):
 
     if request.method == "POST":
         try:
+            team_id = team.pk
             team.delete()
+            logger.info("Team %s deleted by user %s", team_id, request.user.pk)
             messages.success(request, _('Team "%(name)s" deleted.') % {"name": team.name})
             return redirect("app:team_choice")
         except DATABASE_ERRORS:

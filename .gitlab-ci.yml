@@ -1,0 +1,44 @@
+# .gitlab-ci.yml
+stages:
+  - test
+  - docs
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  DJANGO_DEBUG: "0"
+  DJANGO_USE_HTTPS: "0"
+  OPENROUTER_API_KEY: "ci-dummy-key"
+
+cache:
+  paths:
+    - .cache/pip/
+
+before_script:
+  - python --version
+  - python -m pip install -U pip
+  - python -m pip install -r requirements.txt
+
+tests:
+  stage: test
+  script:
+    - coverage run manage.py test
+    - coverage report --fail-under=50
+    - coverage xml
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+      - htmlcov/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+docs:
+  stage: docs
+  script:
+    - make docs
+  artifacts:
+    when: always
+    paths:
+      - docs/build/html/
