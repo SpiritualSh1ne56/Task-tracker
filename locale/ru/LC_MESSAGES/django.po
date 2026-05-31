@@ -858,7 +858,7 @@ msgstr "Вступил: %(date)s"
 
 #: app/templates/app/team.html:143
 msgid "Active"
-msgstr "Активные"
+msgstr "Активна"
 
 #: app/templates/app/team_choice.html:9
 #, python-format
@@ -1384,6 +1384,22 @@ msgstr "Активировать"
 #: app/templates/app/shop.html:46
 msgid "Get free"
 msgstr "Получить бесплатно"
+
+#: app/templates/app/shop.html:53
+msgid "Light theme"
+msgstr "Светлая тема"
+
+#: app/templates/app/shop.html:58
+msgid "Dark theme"
+msgstr "Тёмная тема"
+
+#: app/templates/app/shop.html:63
+msgid "Standard light theme design"
+msgstr "Стандартная светлая тема оформления"
+
+#: app/templates/app/shop.html:66
+msgid "Dark theme for comfortable night work"
+msgstr "Тёмная тема для комфортной работы в ночное время"
 
 #~ msgid "Language"
 #~ msgstr "Язык"

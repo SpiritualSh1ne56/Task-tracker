@@ -1,5 +1,6 @@
 {% extends "app/base.html" %}
 {% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 {% block title %}{% trans "Shop" %} | TaskTracker{% endblock %}
 
@@ -22,11 +23,29 @@
             {% for entry in items_data %}
             <div class="shop-card {% if entry.owned %}owned{% endif %}">
                 <div class="shop-card-header">
-                    <div class="theme-preview {% if entry.item.title == 'Тёмная тема' %}dark-preview{% else %}light-preview{% endif %}">
-                        <span class="preview-icon">{{ entry.item.title|slice:":1" }}</span>
+                    <div class="theme-preview {% if entry.item.price > 0 %}dark-preview{% else %}light-preview{% endif %}">
+                        <span class="preview-icon">
+                            {% if entry.item.price == 0 %}
+                                {% if LANGUAGE_CODE == "ru" %}С{% else %}L{% endif %}
+                            {% else %}
+                                {% if LANGUAGE_CODE == "ru" %}Т{% else %}D{% endif %}
+                            {% endif %}
+                        </span>
                     </div>
-                    <h3 class="shop-item-title">{{ entry.item.title }}</h3>
-                    <p class="shop-item-desc">{{ entry.item.description }}</p>
+                    <h3 class="shop-item-title">
+                        {% if entry.item.price == 0 %}
+                            {% trans "Light theme" %}
+                        {% else %}
+                            {% trans "Dark theme" %}
+                        {% endif %}
+                    </h3>
+                    <p class="shop-item-desc">
+                        {% if entry.item.price == 0 %}
+                            {% trans "Standard light theme design" %}
+                        {% else %}
+                            {% trans "Dark theme for comfortable night work" %}
+                        {% endif %}
+                    </p>
                 </div>
 
                 <div class="shop-card-footer">
