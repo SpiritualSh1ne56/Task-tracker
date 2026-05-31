@@ -1357,5 +1357,33 @@ msgstr "Команда «%(name)s» удалена."
 msgid "Could not delete the team right now. Please try again."
 msgstr "Не удалось удалить команду прямо сейчас. Попробуйте еще раз."
 
+#: app/templates/app/base.html:868
+msgid "Shop"
+msgstr "Магазин"
+
+#: app/templates/app/shop.html:8
+msgid "Customise your experience with themes"
+msgstr "Настройте свой опыт с темами оформления"
+
+#: app/templates/app/shop.html:14
+msgid "coins available"
+msgstr "монет доступно"
+
+#: app/templates/app/shop.html:19
+msgid "Available themes"
+msgstr "Доступные темы"
+
+#: app/templates/app/shop.html:33
+msgid "Active"
+msgstr "Активна"
+
+#: app/templates/app/shop.html:39
+msgid "Activate"
+msgstr "Активировать"
+
+#: app/templates/app/shop.html:46
+msgid "Get free"
+msgstr "Получить бесплатно"
+
 #~ msgid "Language"
 #~ msgstr "Язык"
