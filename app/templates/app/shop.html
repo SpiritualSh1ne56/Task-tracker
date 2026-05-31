@@ -1,0 +1,247 @@
+{% extends "app/base.html" %}
+
+{% block title %}Shop | TaskTracker{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">🛒 Shop</h1>
+        <p class="page-subtitle">Customise your experience with themes</p>
+    </div>
+
+    <div class="coins-display">
+        <span class="coins-icon">🪙</span>
+        <span class="coins-amount">{{ coins }}</span>
+        <span class="coins-label">coins available</span>
+    </div>
+
+    <section class="shop-section">
+        <h2 class="section-title">Available themes</h2>
+        <div class="shop-grid">
+            {% for entry in items_data %}
+            <div class="shop-card {% if entry.owned %}owned{% endif %}">
+                <div class="shop-card-header">
+                    <div class="theme-preview {% if entry.item.title == 'Тёмная тема' %}dark-preview{% else %}light-preview{% endif %}">
+                        <span class="preview-icon">{{ entry.item.title|slice:":1" }}</span>
+                    </div>
+                    <h3 class="shop-item-title">{{ entry.item.title }}</h3>
+                    <p class="shop-item-desc">{{ entry.item.description }}</p>
+                </div>
+
+                <div class="shop-card-footer">
+                    {% if entry.is_active %}
+                        <span class="active-badge">Active</span>
+                    {% elif entry.owned %}
+                        <form method="post" style="margin:0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="activate">
+                            <input type="hidden" name="item_id" value="{{ entry.user_style_id }}">
+                            <button type="submit" class="btn-activate">Activate</button>
+                        </form>
+                    {% elif entry.item.price == 0 %}
+                        <form method="post" style="margin:0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="buy">
+                            <input type="hidden" name="item_id" value="{{ entry.item.id }}">
+                            <button type="submit" class="btn-free">Get free</button>
+                        </form>
+                    {% else %}
+                        <form method="post" style="margin:0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="buy">
+                            <input type="hidden" name="item_id" value="{{ entry.item.id }}">
+                            <button type="submit" class="btn-buy" {% if coins < entry.item.price %}disabled{% endif %}>
+                                🪙 {{ entry.item.price }}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<style>
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
+
+    .page-subtitle {
+        color: var(--muted);
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .coins-display {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 16px;
+        background: var(--white);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--shadow);
+        margin-bottom: 28px;
+    }
+
+    .coins-icon {
+        font-size: 22px;
+    }
+
+    .coins-amount {
+        font-size: 22px;
+        font-weight: 700;
+        color: #78350f;
+    }
+
+    .coins-label {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 16px;
+    }
+
+    .shop-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .shop-card {
+        padding: 24px;
+        border-radius: 20px;
+        background: var(--white);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease;
+    }
+
+    .shop-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .shop-card.owned {
+        border: 2px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .theme-preview {
+        width: 100%;
+        height: 120px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+
+    .light-preview {
+        background: linear-gradient(135deg, #eef6ff, #f7f2ff);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .dark-preview {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        border: 1px solid rgba(144, 140, 170, 0.3);
+    }
+
+    .preview-icon {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
+    .shop-item-title {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+
+    .shop-item-desc {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .shop-card-footer {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(111, 106, 136, 0.12);
+    }
+
+    .active-badge {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.15);
+        color: #059669;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-activate,
+    .btn-buy,
+    .btn-free {
+        width: 100%;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-activate {
+        background: linear-gradient(90deg, var(--violet), var(--pink));
+        color: white;
+    }
+
+    .btn-activate:hover {
+        box-shadow: 0 8px 20px rgba(183, 102, 255, 0.3);
+    }
+
+    .btn-buy {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2));
+        color: #78350f;
+    }
+
+    .btn-buy:hover:not(:disabled) {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(251, 191, 36, 0.35));
+    }
+
+    .btn-buy:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .btn-free {
+        background: rgba(16, 185, 129, 0.15);
+        color: #059669;
+    }
+
+    .btn-free:hover {
+        background: rgba(16, 185, 129, 0.25);
+    }
+</style>
+{% endblock %}

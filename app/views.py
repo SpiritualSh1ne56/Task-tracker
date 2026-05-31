@@ -25,7 +25,7 @@ from .models import Team, TeamMember
 
 from .forms import RegisterForm, ProfileForm, TaskForm, ProjectForm
 from .achievements import check_member_achievements, update_completion_streak
-from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievement, UserStats, Project, calculate_level
+from .models import Achievement, Profile, Task, Team, TeamMember, UserAchievement, UserStats, Project, calculate_level, ShopItem, UserStyle
 from django.contrib.auth import logout as auth_logout
 
 DATABASE_ERRORS = (IntegrityError, OperationalError, ProgrammingError)
@@ -168,9 +168,6 @@ def main(request):
 
     if not request.user.is_authenticated:
         return render(request, "app/home.html", _dashboard_context())
-
-    if not request.user.team_memberships.exists():
-        return redirect("app:team_choice")
 
     all_tasks = Task.objects.filter(
         assignee__user=request.user
@@ -1211,6 +1208,78 @@ def rating_page(request: WSGIRequest):
     }
 
     return render(request, "app/rating_page.html", context)
+
+@login_required
+def shop_page(request):
+    light_theme, _ = ShopItem.objects.get_or_create(
+        title="Светлая тема",
+        defaults=dict(
+            description="Стандартная светлая тема оформления",
+            type=ShopItem.ItemType.THEME,
+            price=0,
+        ),
+    )
+    dark_theme, _ = ShopItem.objects.get_or_create(
+        title="Тёмная тема",
+        defaults=dict(
+            description="Тёмная тема для комфортной работы в ночное время",
+            type=ShopItem.ItemType.THEME,
+            price=500,
+        ),
+    )
+
+    items_qs = ShopItem.objects.filter(type=ShopItem.ItemType.THEME, is_active=True)
+    user_styles = UserStyle.objects.filter(
+        user=request.user, style__type=ShopItem.ItemType.THEME
+    ).select_related("style")
+    style_by_item = {us.style_id: us for us in user_styles}
+    profile, _ = Profile.objects.get_or_create(
+        user=request.user,
+        defaults={"display_name": request.user.username},
+    )
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        item_id = request.POST.get("item_id")
+
+        if action == "buy" and item_id:
+            item = get_object_or_404(ShopItem, pk=item_id, type=ShopItem.ItemType.THEME, is_active=True)
+            if int(item_id) in style_by_item:
+                messages.info(request, "У вас уже есть этот товар.")
+            elif profile.coins < item.price:
+                messages.error(request, f"Недостаточно монет. Нужно {item.price} 🪙.")
+            else:
+                profile.coins -= item.price
+                profile.save(update_fields=["coins"])
+                UserStyle.objects.create(
+                    user=request.user, style=item,
+                    is_active=(item.price == 0)
+                )
+                messages.success(request, f"Вы купили «{item.title}»!")
+
+        elif action == "activate" and item_id:
+            style = get_object_or_404(UserStyle, pk=item_id, user=request.user)
+            style.activate()
+            messages.success(request, f"Тема «{style.style.title}» активирована.")
+
+        return redirect("app:shop")
+
+    items_data = []
+    for item in items_qs:
+        us = style_by_item.get(item.id)
+        items_data.append({
+            "item": item,
+            "owned": us is not None,
+            "user_style_id": us.id if us else None,
+            "is_active": us.is_active if us else False,
+        })
+
+    context = {
+        "items_data": items_data,
+        "coins": profile.coins,
+    }
+    return render(request, "app/shop.html", context)
+
 
 def profile(request: WSGIRequest):
     context = {}
