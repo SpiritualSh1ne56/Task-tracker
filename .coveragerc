@@ -1,0 +1,31 @@
+[run]
+branch = True
+source =
+    app
+    api
+    ai
+    tasktracker_proj
+omit =
+    */migrations/*
+    */tests.py
+    */.venv/*
+    manage.py
+    */settings.py
+    */asgi.py
+    */wsgi.py
+
+[report]
+show_missing = True
+skip_covered = True
+fail_under = 60
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    pass
+
+[html]
+directory = htmlcov
+
+[xml]
+output = coverage.xml

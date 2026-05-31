@@ -1,8 +1,10 @@
+from datetime import datetime, time
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.forms.widgets import ClearableFileInput
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 from .models import Profile, Task, Project, TeamMember
 
@@ -19,7 +21,7 @@ class RegisterForm(UserCreationForm):
         fields = ("username", "email", "password1", "password2")
         widgets = {
             "username": forms.TextInput(attrs={"placeholder": "alex"}),
-            "email": forms.EmailInput(attrs={"placeholder": "alex@http_client.com"}),
+            "email": forms.EmailInput(attrs={"placeholder": "alex@example.com"}),
         }
 
     def clean_email(self):
@@ -108,6 +110,22 @@ class TaskForm(forms.ModelForm):
         if self.user is not None and obj.user_id == self.user.pk:
             label = _("%(label)s (You)") % {"label": label}
         return label
+    
+    def clean_due_date(self):
+        value = self.cleaned_data.get("due_date")
+
+        if value is None:
+            return value
+
+        if isinstance(value, datetime):
+            due_datetime = value
+        else:
+            due_datetime = datetime.combine(value, time.min)
+
+        if timezone.is_naive(due_datetime):
+            due_datetime = timezone.make_aware(due_datetime, timezone.get_current_timezone())
+
+        return due_datetime
 
     class Meta:
         model = Task

@@ -1,17 +1,26 @@
-.. Tasktracker documentation master file, created by
-   sphinx-quickstart on Sun Feb 22 16:05:00 2026.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
-
-Tasktracker documentation
+TaskTracker documentation
 =========================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+TaskTracker — Django-приложение для командной работы над задачами с проектами,
+командами, ролями, геймификацией, REST API и встроенным AI-помощником.
 
+Эта документация собирается автоматически через Sphinx: ручные страницы лежат в
+``docs/source/``, а API reference подтягивается из Python-кода через autodoc.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: Project docs
 
+   overview
+   setup
+   architecture
+   api_http
+   development
+   deployment
+   docs_automation
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Code reference
+
+   reference/index

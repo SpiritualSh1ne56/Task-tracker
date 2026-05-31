@@ -1,3 +1,5 @@
+from datetime import datetime
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -9,36 +11,33 @@ User = get_user_model()
 
 
 class RegistrationFlowTests(TestCase):
-    def test_register_creates_user_profile_and_team_membership(self):
+    def test_register_creates_user_profile_and_redirects_to_team_choice(self):
         response = self.client.post(
             reverse("register"),
             {
                 "username": "alice",
-                "email": "alice@http_client.com",
+                "email": "alice@example.com",
                 "password1": "StrongPass123",
                 "password2": "StrongPass123",
             },
         )
 
-        self.assertRedirects(response, reverse("login"))
+        self.assertRedirects(response, reverse("app:team_choice"))
         user = User.objects.get(username="alice")
-        self.assertEqual(user.email, "alice@http_client.com")
+        self.assertEqual(user.email, "alice@example.com")
         self.assertTrue(Profile.objects.filter(user=user).exists())
 
-        membership = TeamMember.objects.select_related("team").get(user=user)
-        self.assertEqual(membership.role, TeamMember.Role.OWNER)
-        self.assertEqual(membership.team.owner, user)
-        self.assertTrue(Team.objects.filter(owner=user).exists())
+        # Registration no longer creates a team automatically.
+        # The user is logged in and sent to the create/join team choice page.
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertFalse(TeamMember.objects.filter(user=user).exists())
+        self.assertFalse(Team.objects.filter(owner=user).exists())
 
     def test_login_works_with_registered_user(self):
-        self.client.post(
-            reverse("register"),
-            {
-                "username": "bob",
-                "email": "bob@http_client.com",
-                "password1": "AnotherPass123",
-                "password2": "AnotherPass123",
-            },
+        User.objects.create_user(
+            username="bob",
+            email="bob@example.com",
+            password="AnotherPass123",
         )
 
         response = self.client.post(
@@ -49,7 +48,7 @@ class RegistrationFlowTests(TestCase):
             },
         )
 
-        self.assertRedirects(response, reverse("app:home"))
+        self.assertRedirects(response, reverse("app:home"), fetch_redirect_response=False)
         self.assertEqual(int(self.client.session["_auth_user_id"]), User.objects.get(username="bob").pk)
 
     def test_homepage_shows_zero_tasks_when_not_logged_in(self):
@@ -74,10 +73,12 @@ class RegistrationFlowTests(TestCase):
         self.assertEqual(response.context["total_tasks"], 0)
         self.assertEqual(list(response.context["recent_tasks"]), [])
 
-    def test_anonymous_user_is_redirected_from_task_pages_to_login(self):
-        response = self.client.get(reverse("app:task-list"))
+    def test_anonymous_user_is_redirected_from_project_pages_to_login(self):
+        project_list_url = reverse("app:project-list")
 
-        self.assertRedirects(response, f"{reverse('login')}?next={reverse('app:task-list')}")
+        response = self.client.get(project_list_url)
+
+        self.assertRedirects(response, f"{reverse('login')}?next={project_list_url}")
 
     def test_user_only_sees_own_tasks(self):
         first_user = User.objects.create_user(username="first", password="FirstPass123")
@@ -107,25 +108,37 @@ class RegistrationFlowTests(TestCase):
             role=TeamMember.Role.OWNER,
         )
 
+        own_project = Project.create_for_member(
+            first_member,
+            name="First project",
+            description="Visible project",
+        )
+        other_project = Project.create_for_member(
+            second_member,
+            name="Second project",
+            description="Hidden project",
+        )
         own_task = Task.objects.create(
             title="First task",
             team=first_team,
+            project=own_project,
             author=first_member,
             assignee=first_member,
         )
         other_task = Task.objects.create(
             title="Second task",
             team=second_team,
+            project=other_project,
             author=second_member,
             assignee=second_member,
         )
 
         self.client.force_login(first_user)
-        list_response = self.client.get(reverse("app:task-list"))
+        list_response = self.client.get(reverse("app:project-list"))
         detail_response = self.client.get(reverse("app:task-detail", args=[other_task.pk]))
 
-        self.assertContains(list_response, "First task")
-        self.assertNotContains(list_response, "Second task")
+        self.assertContains(list_response, "First project")
+        self.assertNotContains(list_response, "Second project")
         self.assertEqual(detail_response.status_code, 404)
         self.assertEqual(self.client.get(reverse("app:task-detail", args=[own_task.pk])).status_code, 200)
 
@@ -319,7 +332,7 @@ class TaskAssigneeFlowTests(TestCase):
             author=self.owner_member,
             assignee=self.owner_member,
             priority=Task.Priority.MEDIUM,
-            due_date="2026-05-20T00:00:00Z",
+            due_date=timezone.make_aware(datetime(2026, 5, 20)),
             xp_reward=20,
             coins_reward=2,
         )
@@ -591,7 +604,7 @@ class AccountViewTests(TestCase):
         )
 
         self.client.force_login(user)
-        response = self.client.get(reverse("app:account"))
+        response = self.client.get(reverse("account"))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["team_count"], 2)
@@ -645,4 +658,8 @@ class TeamDeleteFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Delete team")
-        self.assertNotContains(response, "disabled")
+        self.assertContains(
+            response,
+            '<button type="submit" class="danger">Delete team</button>',
+            html=True,
+        )
